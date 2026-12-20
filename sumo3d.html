@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잠실 공연 퇴장 택시 시뮬 · SUMO 3D</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<style>
+  :root { --glass: rgba(10,14,24,.8); --line: rgba(148,163,184,.22); --ink:#e5e7eb; --mute:#94a3b8; --ok:#34d399; }
+  * { box-sizing:border-box }
+  html, body { margin:0; height:100%; background:#05070c; color:var(--ink); overflow:hidden;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+  #map { position:absolute; inset:0 }
+  .panel { position:absolute; background:var(--glass); backdrop-filter: blur(10px); border:1px solid var(--line);
+    border-radius:14px; padding:12px 14px; box-shadow:0 10px 30px rgba(0,0,0,.35) }
+  #top { top:12px; left:50%; transform:translateX(-50%); display:flex; gap:14px; align-items:center; padding:8px 14px }
+  #clock { font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; min-width:88px }
+  #scrub { width:300px }
+  #left { top:12px; left:12px; width:290px; max-height:calc(100% - 24px); overflow:auto }
+  #right { top:12px; right:12px; width:330px; max-height:calc(100% - 24px); overflow:auto }
+  #feed { bottom:12px; left:12px; width:350px; font-size:12.5px; line-height:1.6 }
+  #cam { position:absolute; bottom:34px; right:12px; display:flex; flex-direction:column; gap:8px; align-items:flex-end }
+  #cam .panel { position:static }
+  h1 { font-size:15px; margin:0 0 4px } h2 { font-size:12px; margin:12px 0 7px; color:var(--mute); font-weight:600 }
+  .sub { font-size:12px; color:var(--mute); line-height:1.5 }
+  .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:#065f46; color:#a7f3d0; margin-left:4px; vertical-align:2px }
+  button { font:inherit; font-size:12.5px; color:var(--ink); background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:9px; padding:6px 10px; cursor:pointer }
+  button:hover { background:rgba(255,255,255,.12) } button.on { background:#f8fafc; color:#0b1220; border-color:#f8fafc; font-weight:700 }
+  button:disabled { opacity:.35; cursor:default }
+  button:focus-visible, input:focus-visible { outline:2px solid #60a5fa; outline-offset:2px }
+  .seg { display:flex; gap:6px; flex-wrap:wrap }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .kpi { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:7px 10px }
+  .kpi b { display:block; font-size:19px; font-variant-numeric:tabular-nums } .kpi span { font-size:11.5px; color:var(--mute) }
+  table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums }
+  th, td { padding:5px 4px; text-align:right; border-bottom:1px solid var(--line) } th:first-child, td:first-child { text-align:left }
+  th { color:var(--mute); font-weight:600 } th.cur, td.cur { background:rgba(249,115,22,.16) } td.best { color:var(--ok); font-weight:700 }
+  #headline { font-size:13px; line-height:1.5; margin-top:8px; padding:8px 10px; border-radius:10px; background:rgba(52,211,153,.1); border:1px solid rgba(52,211,153,.3) }
+  .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute) }
+  .sw { display:inline-block; width:18px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px }
+  #feed .t { color:var(--mute); font-variant-numeric:tabular-nums; margin-right:6px }
+  #busy { position:absolute; inset:0; display:grid; place-items:center; background:rgba(5,7,12,.6); font-size:18px; font-weight:700; z-index:10 }
+  /* 운전석 계기판 */
+  #dash { display:none; position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:min(760px, 92vw);
+    background:linear-gradient(180deg, rgba(8,11,19,.55), rgba(8,11,19,.92)); border:1px solid var(--line); border-radius:18px; padding:12px 18px;
+    grid-template-columns: 150px 1fr 190px; gap:16px; align-items:center }
+  #dash .spd { text-align:center } #dash .spd b { font-size:46px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1 } #dash .spd span { font-size:12px; color:var(--mute) }
+  #dash .mid { font-size:13px; line-height:1.6 } #dash .mid .st { font-size:15px; font-weight:700 }
+  #dash .meter { text-align:right; font-variant-numeric:tabular-nums } #dash .meter b { font-size:22px; color:#fbbf24 } #dash .meter div { font-size:12px; color:var(--mute) }
+  #dash .bar { height:6px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:6px } #dash .bar i { display:block; height:100%; background:#fbbf24 }
+  .kbd { font-size:11px; color:var(--mute) } kbd { border:1px solid var(--line); border-radius:4px; padding:0 4px; font-family:inherit }
+  a { color:#93c5fd }
+  body.pov #left, body.pov #right, body.pov #feed, body.pov #cam .legend { display:none }
+  body.pov #dash { bottom:96px }
+  @media (max-width: 1150px) { #right, #feed { display:none } }
+</style>
+</head>
+<body>
+<div id="map" aria-label="서울 3D 지도 위 SUMO 차량 이동"></div>
+<div id="busy" role="status">SUMO 결과 불러오는 중…</div>
+
+<div id="top" class="panel">
+  <div id="clock">22:00</div>
+  <div>
+    <div class="seg" role="group" aria-label="재생">
+      <button id="play" title="재생/일시정지 (Space)">⏸</button>
+      <button data-speed="5">5×</button><button data-speed="20">20×</button><button data-speed="60">60×</button><button data-speed="180">180×</button>
+      <button id="restart" title="처음부터 (R)">⟲</button>
+    </div>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="시간 이동">
+  </div>
+</div>
+
+<div id="left" class="panel">
+  <h1>잠실 공연 퇴장 → 집까지 <span class="badge">SUMO 기준</span></h1>
+  <div class="sub">교통 시뮬레이터 SUMO가 서울 도로망(차선·신호 1,360개·혼잡) 위에서 택시와 일반 차량을 실제로 움직인 결과입니다. 배차·합승 규칙은 우리 서비스 로직.</div>
+  <h2>방식 <span class="kbd"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></h2>
+  <div class="seg" role="group" aria-label="정책"><button data-pol="A">A 1콜 1승객</button><button data-pol="B">B 합승만</button><button data-pol="C">C 합승+구역 배정</button></div>
+  <h2>합승 동의율</h2>
+  <div class="seg" role="group" aria-label="합승 동의율"><button data-opt="nyc">NYC 실측</button><button data-opt="60">60% (가정)</button></div>
+  <div id="miss" class="sub" style="color:#fbbf24;margin-top:6px" role="status"></div>
+  <h2>조건 (고정)</h2>
+  <div class="sub" id="cond"></div>
+  <p class="sub" style="margin-top:10px">조건을 바꿔 바로 돌려 보는 건 <a href="3d.html">빠른 계산 모드</a>(브라우저 근사), 근거·출처는 <a href="index.html">분석 화면</a>.</p>
+</div>
+
+<div id="right" class="panel">
+  <div class="kpis">
+    <div class="kpi"><b id="k-wait">0</b><span>못 탄 사람</span></div>
+    <div class="kpi"><b id="k-road">0</b><span>손님 태우고 달리는 택시</span></div>
+    <div class="kpi"><b id="k-home">0</b><span>집 도착</span></div>
+    <div class="kpi"><b id="k-bg">0</b><span>잠실 일대 일반 차량</span></div>
+  </div>
+  <h2>시간대별 못 탄 사람 (A·B·C, 같은 동의율)</h2>
+  <canvas id="chart" width="620" height="220" style="width:100%"></canvas>
+  <h2>결과 (SUMO 실제 이동 시간 기준)</h2>
+  <table id="score"></table>
+  <div id="headline"></div>
+</div>
+
+<div id="feed" class="panel" aria-live="polite"><h2 style="margin-top:0">실시간 소식</h2><div id="events"></div></div>
+
+<div id="cam">
+  <div class="panel legend">
+    <span><i class="sw" style="background:#7dd3fc"></i>승차장으로 가는 택시</span>
+    <span><i class="sw" style="background:#38bdf8"></i>혼자 손님 태운 택시</span>
+    <span><i class="sw" style="background:#fbbf24"></i>합승 손님 태운 택시</span>
+    <span><i class="sw" style="background:#a78bfa"></i>잠실로 돌아오는 기사</span>
+    <span><i class="sw" style="background:#64748b"></i>일반 차량 (잠실 2.5km)</span>
+    <span><i class="sw" style="background:#f472b6;height:9px;width:9px;border-radius:50%"></i>승객 (도보·대기)</span>
+  </div>
+  <div class="panel seg" role="group" aria-label="카메라">
+    <button id="c-seoul">서울 전체</button><button id="c-jamsil">잠실 승차장</button>
+    <button id="c-pick" title="합승 택시 하나 고르기 (F)">택시 고르기</button>
+    <button id="c-chase" title="뒤에서 따라가기 (V)">추적 시점</button><button id="c-pov" title="운전석 시점 (V)">기사 시점</button>
+    <button id="c-off" title="따라가기 끝 (Esc)">그만</button>
+  </div>
+</div>
+
+<div id="dash" role="region" aria-label="운전석 계기판">
+  <div class="spd"><b id="d-spd">0</b><br><span>km/h</span></div>
+  <div class="mid"><div class="st" id="d-st"></div><div id="d-next"></div><div class="sub" id="d-route"></div><div class="bar"><i id="d-prog" style="width:0"></i></div></div>
+  <div class="meter"><div>이번 운행 요금</div><b id="d-fare">0원</b><div id="d-share"></div></div>
+</div>
+
+<script src="sumo/meta.js"></script>
+<script>
+const M = window.SUMO_META, $ = s => document.querySelector(s), nz = M.zones.length;
+const P = M.params;
+let pol = "C", opt = "nyc", speed = 20, playing = true, t = 0, viz = null, follow = null, view = "chase", camBear = null;
+const key = () => pol === "A" ? "A" : `${pol}_${opt}`;
+const fmt = s => { const m = Math.floor(s / 60), h = 22 + Math.floor(m / 60); return `${String(h % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+const hash = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const D2R = Math.PI / 180, MLAT = 111320;
+const won = v => Math.round(v).toLocaleString() + "원";
+$("#cond").innerHTML = `관객 ${P.people.toLocaleString()}명 · 기사 유입 최대 분당 ${P.taxi_per_min_max}대 · 내려준 기사 ${P.return_p * 100}% 복귀 · 일반 차량 시간당 ${P.bg_veh_per_h.toLocaleString()}대(잠실 4km) · 시드 ${M.seed}<br>승차장 칸 ${M.zones.map(z => `${z.id} ${z.slots}`).join(" / ")} (모두 가정)`;
+
+// ---------- 도로 모양 ----------
+const E = M.edges.map(([len, pts]) => { const cum = [0];
+  for (let i = 1; i < pts.length; i++) { const k = Math.cos(pts[i][1] * D2R); cum.push(cum[i - 1] + Math.hypot((pts[i][0] - pts[i - 1][0]) * k, pts[i][1] - pts[i - 1][1]) * MLAT); }
+  return { pts, cum, L: cum[cum.length - 1] || 1, len: len || 1 }; });
+function onEdge(e, pos) { // 차선 위치(m) → 경위도
+  const ed = E[e], d = Math.max(0, Math.min(ed.L, pos * ed.L / ed.len));
+  let i = 1; while (i < ed.cum.length - 1 && ed.cum[i] < d) i++;
+  const a = ed.pts[i - 1], b = ed.pts[i] || a, seg = (ed.cum[i] - ed.cum[i - 1]) || 1, f = (d - ed.cum[i - 1]) / seg;
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+function expand(kf) { // [(t, edge, pos)] → 경로 점·시각
+  const path = [], ts = [];
+  for (let i = 0; i < kf.length; i++) {
+    const [t0, e0, p0] = kf[i];
+    path.push(onEdge(e0, p0)); ts.push(t0);
+    if (i + 1 === kf.length) break;
+    const [t1, e1, p1] = kf[i + 1];
+    if (e1 === e0) continue;
+    const ed = E[e0], s0 = p0 * ed.L / ed.len, pts = [], ds = [];
+    for (let j = 1; j < ed.pts.length; j++) if (ed.cum[j] > s0) { pts.push(ed.pts[j]); ds.push(ed.cum[j] - s0); }
+    const rest = ed.L - s0, e1d = E[e1], s1 = p1 * e1d.L / e1d.len, first = e1d.pts[0], tot = rest + s1 || 1;
+    pts.forEach((p, j) => { path.push(p); ts.push(t0 + (t1 - t0) * ds[j] / tot); });
+    for (let j = 1; j < e1d.pts.length - 1; j++) if (e1d.cum[j] < s1) { path.push(e1d.pts[j]); ts.push(t0 + (t1 - t0) * (rest + e1d.cum[j]) / tot); }
+    if (Math.hypot(first[0] - pts.at(-1)?.[0], first[1] - pts.at(-1)?.[1]) > 1e-7) { path.push(first); ts.push(t0 + (t1 - t0) * rest / tot); }
+  }
+  return { path, ts };
+}
+function at(tr, t) { // 위치·진행 방향(도)
+  const ts = tr.ts; if (!ts.length || t < ts[0] || t > ts[ts.length - 1]) return null;
+  let lo = 0, hi = ts.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; }
+  const f = ts[hi] > ts[lo] ? (t - ts[lo]) / (ts[hi] - ts[lo]) : 0, a = tr.path[lo], b = tr.path[hi];
+  const pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  let j = hi; while (j < tr.path.length - 1 && Math.hypot(tr.path[j][0] - a[0], tr.path[j][1] - a[1]) < 2e-6) j++;
+  let k = lo; while (k > 0 && Math.hypot(tr.path[k][0] - tr.path[j][0], tr.path[k][1] - tr.path[j][1]) < 2e-6) k--;
+  const p1 = tr.path[k], p2 = tr.path[j], kx = Math.cos(pos[1] * D2R);
+  const hd = Math.atan2((p2[0] - p1[0]) * kx, p2[1] - p1[1]) / D2R;
+  return { pos, hd, lo };
+}
+function slice(full, a, b) { // 시간 구간 [a,b]만 잘라 낸 경로
+  const path = [], ts = [], pa = at(full, a), pb = at(full, b);
+  if (pa) { path.push(pa.pos); ts.push(a); }
+  full.ts.forEach((x, i) => { if (x > a && x < b) { path.push(full.path[i]); ts.push(x); } });
+  if (pb) { path.push(pb.pos); ts.push(b); }
+  return { path, ts };
+}
+
+// ---------- 시나리오 불러오기 ----------
+function load(k) {
+  if (window.SUMO_RUNS?.[k]) return Promise.resolve(SUMO_RUNS[k]);
+  return new Promise((ok, no) => { const s = document.createElement("script"); s.src = `sumo/${k}.js`; s.onload = () => ok(SUMO_RUNS[k]); s.onerror = no; document.head.appendChild(s); });
+}
+const COL = { 0: [125, 211, 252], 1: [125, 211, 252], 2: [56, 189, 248], 3: [167, 139, 250] }, POOL = [251, 191, 36];
+async function setRun() {
+  document.querySelectorAll("[data-pol]").forEach(b => b.classList.toggle("on", b.dataset.pol === pol));
+  document.querySelectorAll("[data-opt]").forEach(b => { b.classList.toggle("on", b.dataset.opt === opt); b.disabled = pol === "A"; });
+  $("#miss").textContent = M.keys.includes(key()) ? "" : `${key()} 시나리오는 SUMO 안에서 도로 교착이 생겨 결과에서 뺐어요. 지금 화면은 ${viz ? viz.key : "-"}`;
+  if (!M.keys.includes(key())) return;
+  $("#busy").textContent = "SUMO 결과 불러오는 중…"; $("#busy").style.display = "grid";
+  const R = await load(key());
+  build(R); $("#busy").style.display = "none"; stopFollow(); renderScore();
+}
+function build(R) {
+  const trips = [], cars = [], arrivals = [], feed = [];
+  for (const tx of R.taxis) {
+    const full = expand(tx.kf), pooled = tx.m.length > 1;
+    tx.full = full; tx.pooled = pooled;
+    const ph = [...tx.ph, [full.ts.at(-1) + 1, -1]];
+    for (let i = 0; i + 1 < ph.length; i++) { const [a, p] = ph[i], b = ph[i + 1][0]; if (b <= a) continue;
+      const s = slice(full, a, b); if (s.path.length > 1) trips.push({ ...s, color: p === 2 && pooled ? POOL : COL[p], w: p === 2 ? 1 : .7 }); }
+    cars.push({ tr: full, taxi: tx, color: pooled ? [251, 191, 36] : [250, 204, 21] });
+    for (const m of tx.m) if (m[5] >= 0) { const d = M.dests[m[1]], a = hash(tx.id * 7 + m[1]) * 6.283, r = .004 + hash(tx.id + m[2]) * .012;
+      arrivals.push({ t: m[5] + m[6], size: m[0], dest: m[1], pos: [d.lon + Math.cos(a) * r * 1.25, d.lat + Math.sin(a) * r] }); }
+    const names = tx.m.map(m => M.dests[m[1]].name).join(" → ");
+    tx.names = names;
+    if (pooled && tx.t[2] != null) feed.push({ t: tx.t[2], html: `🚕 <b>합승 출발</b> ${M.zones[tx.z].id}구역 → ${names} · ${tx.m.reduce((s, m) => s + m[0], 0)}명, ${won(tx.m.reduce((s, m) => s + m[8] - m[7], 0))} 절약` });
+    if (tx.src === "return") feed.push({ t: tx.t[0], html: `🔁 돌아온 기사 #${tx.id}가 ${M.zones[tx.z].id}구역 손님 배정` });
+  }
+  const bgs = R.bg.map(kf => expand(kf));
+  for (const b of bgs) if (b.path.length > 1) trips.push({ ...b, color: [100, 116, 139], w: .45 });
+  arrivals.sort((a, b) => a.t - b.t);
+  let cum = 0; const total = R.metrics.people;
+  for (const a of arrivals) { const before = cum; cum += a.size; for (const m of [.25, .5, .75, 1]) if (before < total * m && cum >= total * m)
+    feed.push({ t: a.t, html: `🏠 <b>${m * 100}% 집 도착</b> (${cum.toLocaleString()}명)` }); }
+  feed.sort((a, b) => a.t - b.t);
+  const end = Math.max(...R.taxis.map(x => x.full.ts.at(-1) || 0));
+  viz = { R, trips, cars, bgs, arrivals, feed, end, key: key() };
+  t = Math.min(t, end);
+}
+
+// ---------- 지도 ----------
+const map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/dark",
+  center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, maxPitch: 85, antialias: true, attributionControl: { compact: true } });
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+const overlay = new deck.MapboxOverlay({ interleaved: true, layers: [] });
+map.addControl(overlay);
+map.on("load", () => {
+  const src = Object.entries(map.getStyle().sources).find(([, s]) => s.type === "vector")?.[0];
+  if (src) map.addLayer({ id: "bld3d", type: "fill-extrusion", source: src, "source-layer": "building", minzoom: 12.5,
+    paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 8], 0, "#1c2533", 60, "#2b3a52", 200, "#3b5274"],
+             "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .88 } });
+  map.setFog?.({});
+});
+
+const st = [M.stadium[1], M.stadium[0]];
+function box(pos, hd, L, W) { // 진행 방향으로 돌린 차 모양 사각형
+  const k = Math.cos(pos[1] * D2R), c = Math.cos(hd * D2R), s = Math.sin(hd * D2R);
+  return [[L / 2, W / 2], [L / 2, -W / 2], [-L / 2, -W / 2], [-L / 2, W / 2]].map(([f, r]) =>
+    [pos[0] + (f * s + r * c) / (MLAT * k), pos[1] + (f * c - r * s) / MLAT]);
+}
+function layers() {
+  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / 30))], z = map.getZoom();
+  const boxes = [], dots = [];
+  for (const c of viz.cars) { const h = at(c.tr, t); if (!h) continue; if (follow && view === "pov" && c.taxi === follow) continue;
+    boxes.push({ poly: box(h.pos, h.hd, 4.8, 1.9), color: c.color, h: 1.55, tip: c.taxi, taxi: c.taxi }); dots.push({ pos: h.pos, color: c.color, taxi: c.taxi }); }
+  if (z > 13) for (const b of viz.bgs) { const h = at(b, t); if (h) boxes.push({ poly: box(h.pos, h.hd, 4.5, 1.8), color: [203, 213, 225], h: 1.45 }); }
+  const people = [], zc = new Array(nz).fill(0);
+  for (const [size, zi, treq, tat, tb] of R.parties) {
+    if (t < treq || (tb >= 0 && t >= tb)) continue;
+    const zp = M.zones[zi].curb, ws = tat - R.walk_s[zi], a0 = hash(treq * 13 + tat) * 6.283;
+    const ring = [st[0] + Math.cos(a0) * .0016, st[1] + Math.sin(a0) * .0012];
+    let pos;
+    if (t < ws) pos = ring;
+    else if (t < tat) { const f = (t - ws) / (tat - ws); pos = [ring[0] + (zp[0] - ring[0]) * f, ring[1] + (zp[1] - ring[1]) * f]; }
+    else { const k = zc[zi]++, a = k * 2.39996, r = .00005 * Math.sqrt(k + 4); pos = [zp[0] + Math.cos(a) * r * 1.25, zp[1] + Math.sin(a) * r]; }
+    people.push({ pos, size });
+  }
+  const home = new Map(), pulses = [];
+  for (const a of viz.arrivals) { if (a.t > t) break; home.set(a.dest, (home.get(a.dest) || 0) + a.size); if (t - a.t < 150) pulses.push({ pos: a.pos, age: (t - a.t) / 150 }); }
+  const homeCols = M.dests.map((d, i) => ({ pos: [d.lon, d.lat], n: home.get(i) || 0, name: d.name }));
+  const zoneCols = M.zones.flatMap((zz, i) => [
+    { pos: zz.curb, h: tl.zone_people[i] * .15, color: [244, 114, 182, 210] },
+    { pos: [zz.curb[0] + .0004, zz.curb[1]], h: tl.zone_taxi_q[i] * 1.2, color: [250, 204, 21, 210] }]);
+  const font = "Malgun Gothic, Apple SD Gothic Neo, sans-serif";
+  return [
+    new deck.ColumnLayer({ id: "home", data: homeCols, getPosition: d => d.pos, getElevation: d => d.n, elevationScale: 45, radius: 650, diskResolution: 24,
+      getFillColor: d => [52, 211, 153, d.n ? 200 : 35], extruded: true, updateTriggers: { getElevation: t, getFillColor: t } }),
+    new deck.ScatterplotLayer({ id: "pulse", data: pulses, getPosition: d => d.pos, getRadius: d => 150 + d.age * 900, stroked: true, filled: false,
+      getLineColor: d => [52, 211, 153, 255 * (1 - d.age)], lineWidthMinPixels: 1.5, updateTriggers: { getRadius: t, getLineColor: t } }),
+    new deck.TripsLayer({ id: "trips", data: viz.trips, getPath: d => d.path, getTimestamps: d => d.ts, getColor: d => d.color, getWidth: d => d.w * 8,
+      widthMinPixels: 1.2, widthMaxPixels: 7, trailLength: 300, currentTime: t, fadeTrail: true, capRounded: true, jointRounded: true, opacity: .85 }),
+    new deck.ScatterplotLayer({ id: "dots", data: z < 14.5 ? dots : [], getPosition: d => d.pos, getFillColor: d => d.color, getRadius: 20, radiusMinPixels: 2.2, radiusMaxPixels: 6,
+      pickable: true, onClick: ({ object }) => { if (object) startFollow(object.taxi, view); return true; } }),
+    new deck.PolygonLayer({ id: "cars", data: z >= 14.5 ? boxes : [], getPolygon: d => d.poly, getFillColor: d => d.color, extruded: true, getElevation: d => d.h,
+      pickable: true, onClick: ({ object }) => { if (object?.taxi) startFollow(object.taxi, view); return true; }, material: { ambient: .6, diffuse: .6, shininess: 40 } }),
+    new deck.ScatterplotLayer({ id: "people", data: people, getPosition: d => d.pos, getRadius: d => 0.6 + d.size * .35, radiusMinPixels: 1.2, radiusMaxPixels: 6,
+      getFillColor: [244, 114, 182, 230] }),
+    new deck.ColumnLayer({ id: "zones", data: zoneCols, getPosition: d => d.pos, getElevation: d => d.h, elevationScale: 1, radius: 12,
+      getFillColor: d => d.color, extruded: true, updateTriggers: { getElevation: t } }),
+    new deck.TextLayer({ id: "zl", visible: z > 13.5, data: M.zones.map((zz, i) => ({ pos: zz.curb, txt: `${zz.id} ${zz.street || ""} · 대기 ${tl.zone_people[i]}명 · 택시줄 ${tl.zone_taxi_q[i]}` })),
+      getPosition: d => d.pos, getText: d => d.txt, getSize: 13, getColor: [255, 255, 255], characterSet: "auto", fontFamily: font, getPixelOffset: [0, -24],
+      outlineWidth: 3, outlineColor: [5, 7, 12, 230], fontSettings: { sdf: true }, updateTriggers: { getText: t } }),
+    new deck.TextLayer({ id: "hl", visible: z < 14, data: homeCols.filter(d => d.n), getPosition: d => d.pos, getText: d => `${d.name} ${d.n}`, getSize: 11.5, getColor: [209, 250, 229],
+      characterSet: "auto", fontFamily: font, getPixelOffset: [0, 14], outlineWidth: 3, outlineColor: [5, 7, 12, 230], fontSettings: { sdf: true }, updateTriggers: { getText: t } }),
+  ];
+}
+
+// ---------- 따라가기 · 기사 시점 ----------
+function startFollow(tx, v) { follow = tx; view = v || "chase"; camBear = null; document.body.classList.toggle("pov", view === "pov");
+  $("#dash").style.display = "grid"; ["chase", "pov"].forEach(k => $("#c-" + k).classList.toggle("on", view === k)); }
+function stopFollow() { follow = null; document.body.classList.remove("pov"); $("#dash").style.display = "none"; ["chase", "pov"].forEach(k => $("#c-" + k).classList.remove("on")); }
+function pickTaxi() {
+  const moving = viz.R.taxis.filter(x => x.pooled && x.t[3] != null && t >= x.t[3] && t < x.t[4] - 240);
+  return moving.length ? moving[Math.floor(Math.random() * moving.length)] : viz.R.taxis.find(x => x.t[4] > t && x.full.ts[0] <= t) || null;
+}
+function offset(p, hd, m) { const k = Math.cos(p[1] * D2R); return [p[0] + Math.sin(hd * D2R) * m / (MLAT * k), p[1] + Math.cos(hd * D2R) * m / MLAT]; }
+function camera() {
+  const h = at(follow.full, t); if (!h) { if (t > follow.full.ts.at(-1)) stopFollow(); return; }
+  camBear = camBear == null ? h.hd : camBear + (((h.hd - camBear + 540) % 360) - 180) * .12; // 방향은 부드럽게
+  const eye = view === "pov" ? offset(h.pos, camBear, 0.4) : offset(h.pos, camBear, -38), look = offset(h.pos, camBear, view === "pov" ? 60 : 25);
+  const alt = view === "pov" ? 1.6 : 16;
+  if (map.calculateCameraOptionsFromTo) {
+    const o = map.calculateCameraOptionsFromTo(maplibregl.LngLat.convert(eye), alt, maplibregl.LngLat.convert(look), view === "pov" ? 1.2 : 0);
+    map.jumpTo({ ...o, pitch: Math.min(o.pitch, 85) });
+  } else map.jumpTo({ center: look, bearing: camBear, pitch: view === "pov" ? 82 : 62, zoom: view === "pov" ? 19.5 : 17.2 });
+}
+function dash() {
+  const x = follow, h1 = at(x.full, t), h0 = at(x.full, t - 2);
+  const v = h1 && h0 ? Math.hypot((h1.pos[0] - h0.pos[0]) * Math.cos(h1.pos[1] * D2R), h1.pos[1] - h0.pos[1]) * MLAT / 2 * 3.6 : 0;
+  $("#d-spd").textContent = Math.round(v);
+  const [ts, tslot, tb, td, te] = x.t, n = x.m.reduce((s, m) => s + m[0], 0);
+  let st, next = "";
+  if (t < (tslot ?? 1e9)) { st = `🚖 ${M.zones[x.z].id}구역 승차장으로 가는 중`; next = `손님 ${x.m.length}팀 ${n}명이 기다림`; }
+  else if (t < (td ?? 1e9)) { st = tb != null && t >= tb ? "🧳 손님 탑승 중" : `⏳ ${M.zones[x.z].id}구역 정차, 손님 기다리는 중`; next = `${x.m.length}팀 ${n}명 · ${x.names}`; }
+  else if (t < te) { const left = x.m.filter(m => m[5] > t), nx = left[0];
+    st = `${x.pooled ? "🟧 합승" : "🟦 혼자"} 운행 중 · 손님 ${left.reduce((s, m) => s + m[0], 0)}명 탑승`;
+    next = nx ? `다음 하차 <b>${M.dests[nx[1]].name}</b> · ${Math.max(0, Math.round((nx[5] - t) / 60))}분 후` : ""; }
+  else { st = x.src === "return" || viz.R.taxis.some(y => y.src === "return" && y.t[0] > te) ? "🔁 운행 끝, 잠실로 복귀" : "✅ 운행 끝"; }
+  $("#d-st").textContent = st; $("#d-next").innerHTML = next;
+  $("#d-route").textContent = `택시 #${x.id} · ${x.src === "return" ? "돌아온 기사" : "새 기사"} · ${M.zones[x.z].id}구역 → ${x.names}`;
+  $("#d-prog").style.width = (td != null && t >= td ? Math.min(100, (t - td) / (te - td) * 100) : 0) + "%";
+  $("#d-fare").textContent = won(x.fare);
+  $("#d-share").innerHTML = x.pooled ? x.m.map(m => `${M.dests[m[1]].name} ${won(m[7])} <s>${won(m[8])}</s>`).join("<br>") : "혼자 탑승";
+}
+
+// ---------- HUD ----------
+function hud() {
+  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / 30))];
+  $("#clock").textContent = fmt(t); $("#k-wait").textContent = tl.waiting.toLocaleString();
+  let road = 0, homeN = 0, bg = 0;
+  for (const x of R.taxis) if (x.t[3] != null && t >= x.t[3] && t < x.t[4]) road++;
+  for (const a of viz.arrivals) { if (a.t > t) break; homeN += a.size; }
+  for (const b of viz.bgs) if (b.ts[0] <= t && t <= b.ts.at(-1)) bg++;
+  $("#k-road").textContent = road.toLocaleString(); $("#k-home").textContent = homeN.toLocaleString(); $("#k-bg").textContent = bg.toLocaleString();
+  $("#scrub").value = Math.round(1000 * t / viz.end);
+  $("#events").innerHTML = viz.feed.filter(e => e.t <= t).slice(-6).reverse().map(e => `<div><span class="t">${fmt(e.t)}</span>${e.html}</div>`).join("") || '<div class="sub">퇴장이 시작되면 소식이 올라옵니다.</div>';
+  chart(); if (follow) dash();
+}
+const sumKeys = () => ["A", `B_${opt}`, `C_${opt}`].filter(k => M.summary?.[k]);
+function chart() {
+  const c = $("#chart"), g = c.getContext("2d"), w = c.width, h = c.height, L = 46, B = 26, T = 8, ks = sumKeys(), cols = { A: "#94a3b8", B: "#60a5fa", C: "#f97316" };
+  g.clearRect(0, 0, w, h); if (!ks.length) return;
+  const xmax = Math.max(...ks.map(k => M.summary[k].timeline.at(-1).t)), ymax = Math.max(...ks.flatMap(k => M.summary[k].timeline.map(x => x.waiting))) * 1.05 || 1;
+  g.font = "17px sans-serif"; g.fillStyle = "#94a3b8"; g.strokeStyle = "rgba(148,163,184,.18)";
+  for (let i = 0; i <= 3; i++) { const y = T + (h - T - B) * i / 3; g.beginPath(); g.moveTo(L, y); g.lineTo(w, y); g.stroke(); g.textAlign = "right"; g.fillText(Math.round(ymax * (1 - i / 3)).toLocaleString(), L - 6, y + 6); }
+  for (let m = 0; m * 60 <= xmax; m += 30) { g.textAlign = "center"; g.fillText(fmt(m * 60), L + (w - L) * m * 60 / xmax, h - 4); }
+  for (const k of ks) { g.strokeStyle = cols[k[0]]; g.lineWidth = k === key() ? 4 : 2; g.beginPath();
+    M.summary[k].timeline.forEach((x, j) => { const X = L + (w - L) * x.t / xmax, Y = T + (h - T - B) * (1 - x.waiting / ymax); j ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); }
+  const X = L + (w - L) * Math.min(t, xmax) / xmax; g.strokeStyle = "#fff"; g.setLineDash([5, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, T); g.lineTo(X, h - B); g.stroke(); g.setLineDash([]);
+}
+function renderScore() {
+  const ks = sumKeys(); if (!ks.length) return;
+  const rows = [["home_avg_min", "집 도착 평균(분)"], ["home_p95_min", "95% 집 도착(분)"], ["last_home_min", "마지막 집 도착(분)"], ["wait_avg_min", "평균 대기(분)"],
+    ["ride_avg_min", "차 안 시간(분)"], ["taxi_trips", "택시 운행"], ["pooled_people_share", "합승 비율"]];
+  $("#score").innerHTML = `<tr><th>지표</th>${ks.map(k => `<th class="${k === key() ? "cur" : ""}">${k[0]}</th>`).join("")}</tr>` + rows.map(([m, l]) => {
+    const vals = ks.map(k => M.summary[k].metrics[m]), best = m === "pooled_people_share" ? Math.max(...vals) : Math.min(...vals);
+    return `<tr><td>${l}</td>${vals.map((v, i) => `<td class="${v === best ? "best" : ""} ${ks[i] === key() ? "cur" : ""}">${m === "pooled_people_share" ? (v * 100).toFixed(0) + "%" : v.toLocaleString()}</td>`).join("")}</tr>`; }).join("");
+  const a = M.summary.A?.metrics, c = M.summary[`C_${opt}`]?.metrics;
+  $("#headline").innerHTML = a && c ? (a.home_avg_min > c.home_avg_min
+    ? `SUMO 기준, C 방식이면 A보다 <b>평균 ${(a.home_avg_min - c.home_avg_min).toFixed(1)}분 빨리</b> 집에 도착하고 마지막 손님은 <b>${Math.round(a.last_home_min - c.last_home_min)}분 먼저</b> 귀가.`
+    : `SUMO 기준, 이 조건에서는 C의 이점이 없음 (평균 ${(a.home_avg_min - c.home_avg_min).toFixed(1)}분).`) : "";
+}
+
+// ---------- 조작 ----------
+document.querySelectorAll("[data-pol]").forEach(b => b.onclick = () => { pol = b.dataset.pol; setRun(); });
+document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => { opt = b.dataset.opt; setRun(); });
+const setSpeed = v => { speed = v; document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("on", +b.dataset.speed === v)); };
+document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => setSpeed(+b.dataset.speed));
+const togglePlay = () => { playing = !playing; $("#play").textContent = playing ? "⏸" : "▶"; };
+$("#play").onclick = togglePlay;
+$("#restart").onclick = () => { t = 0; playing = true; $("#play").textContent = "⏸"; };
+$("#scrub").oninput = e => { t = viz.end * e.target.value / 1000; };
+$("#c-seoul").onclick = () => { stopFollow(); map.flyTo({ center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, duration: 1800 }); };
+$("#c-jamsil").onclick = () => { stopFollow(); const c = M.zones[0].curb; map.flyTo({ center: [(c[0] + st[0]) / 2, (c[1] + st[1]) / 2], zoom: 16, pitch: 62, bearing: -25, duration: 1800 }); };
+$("#c-pick").onclick = () => { const x = pickTaxi(); if (x) startFollow(x, view === "pov" ? "pov" : "chase"); };
+$("#c-chase").onclick = () => { const x = follow || pickTaxi(); if (x) startFollow(x, "chase"); };
+$("#c-pov").onclick = () => { const x = follow || pickTaxi(); if (x) { startFollow(x, "pov"); if (speed > 20) setSpeed(5); } };
+$("#c-off").onclick = () => { stopFollow(); map.easeTo({ pitch: 60, zoom: 14, duration: 800 }); };
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); } else if (e.key === "r" || e.key === "R") $("#restart").onclick();
+  else if ("123".includes(e.key)) { pol = "ABC"[+e.key - 1]; setRun(); }
+  else if (e.key === "f" || e.key === "F") $("#c-pick").onclick();
+  else if (e.key === "v" || e.key === "V") (view === "pov" ? $("#c-chase") : $("#c-pov")).onclick();
+  else if (e.key === "Escape") $("#c-off").onclick();
+});
+
+if (!M.keys.includes(key())) { pol = M.keys.at(-1)[0]; if (pol !== "A") opt = M.keys.at(-1).split("_")[1]; }
+setSpeed(20); setRun();
+let last = performance.now(), lastHud = 0;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (viz) {
+    if (playing) { t += dt * speed; if (t > viz.end) { t = viz.end; playing = false; $("#play").textContent = "▶"; } }
+    if (follow) camera();
+    overlay.setProps({ layers: layers() });
+    if (now - lastHud > 150) { hud(); lastHud = now; }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

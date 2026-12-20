@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잠실 공연 퇴장 택시 시뮬 3D</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<style>
+  :root { --glass: rgba(12,17,28,.78); --line: rgba(148,163,184,.22); --ink:#e5e7eb; --mute:#94a3b8;
+          --solo:#38bdf8; --pool:#fbbf24; --ret:#a78bfa; --ok:#34d399; --A:#94a3b8; --B:#60a5fa; --C:#f97316; }
+  * { box-sizing:border-box }
+  html, body { margin:0; height:100%; background:#05070c; color:var(--ink); overflow:hidden;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+  #map { position:absolute; inset:0 }
+  .panel { position:absolute; background:var(--glass); backdrop-filter: blur(10px); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,.35) }
+  #top { top:14px; left:50%; transform:translateX(-50%); display:flex; gap:14px; align-items:center; padding:10px 16px }
+  #clock { font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.5px; min-width:92px }
+  #prog { width:260px } #prog input { width:100% }
+  #left { top:14px; left:14px; width:300px; max-height:calc(100% - 28px); overflow:auto }
+  #right { top:14px; right:14px; width:340px; max-height:calc(100% - 28px); overflow:auto }
+  #feed { bottom:14px; left:14px; width:360px; font-size:12.5px; line-height:1.6 }
+  #cam { bottom:14px; right:14px; display:flex; flex-direction:column; gap:8px; align-items:flex-end }
+  h1 { font-size:15px; margin:0 0 2px } h2 { font-size:12px; margin:14px 0 8px; color:var(--mute); font-weight:600; letter-spacing:.3px }
+  .sub { font-size:12px; color:var(--mute); line-height:1.5 }
+  button { font:inherit; font-size:12.5px; color:var(--ink); background:rgba(255,255,255,.06); border:1px solid var(--line);
+    border-radius:9px; padding:6px 10px; cursor:pointer } button:hover { background:rgba(255,255,255,.12) }
+  button.on { background:#f8fafc; color:#0b1220; border-color:#f8fafc; font-weight:700 }
+  button.go { width:100%; margin-top:12px; padding:10px; font-size:14px; font-weight:800; background:linear-gradient(90deg,#f97316,#fbbf24); color:#1a1205; border:0 }
+  button:focus-visible, input:focus-visible { outline:2px solid #60a5fa; outline-offset:2px }
+  .seg { display:flex; gap:6px; flex-wrap:wrap }
+  .row { margin:10px 0 } .row label { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px }
+  .row label b { font-variant-numeric:tabular-nums } input[type=range] { width:100%; accent-color:#f97316 }
+  .tag { font-size:10.5px; padding:1px 6px; border-radius:6px; background:rgba(251,191,36,.15); color:#fcd34d; margin-left:4px }
+  .tag.real { background:rgba(52,211,153,.15); color:#6ee7b7 }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .kpi { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:8px 10px }
+  .kpi b { display:block; font-size:20px; font-variant-numeric:tabular-nums } .kpi span { font-size:11.5px; color:var(--mute) }
+  table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums }
+  th, td { padding:5px 4px; text-align:right; border-bottom:1px solid var(--line) } th:first-child, td:first-child { text-align:left }
+  th { color:var(--mute); font-weight:600 } tr.cur td { background:rgba(249,115,22,.14) } td.best { color:var(--ok); font-weight:700 }
+  #headline { font-size:13px; line-height:1.5; margin-top:8px; padding:8px 10px; border-radius:10px; background:rgba(52,211,153,.1); border:1px solid rgba(52,211,153,.3) }
+  .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute) }
+  .sw { display:inline-block; width:18px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px }
+  #feed .ev { opacity:.95 } #feed .t { color:var(--mute); font-variant-numeric:tabular-nums; margin-right:6px }
+  #follow { display:none; font-size:12.5px; line-height:1.6; max-width:300px }
+  #busy { position:absolute; inset:0; display:none; place-items:center; background:rgba(5,7,12,.55); font-size:18px; font-weight:700; z-index:10 }
+  .kbd { font-size:11px; color:var(--mute) } kbd { border:1px solid var(--line); border-radius:4px; padding:0 4px; font-family:inherit }
+  a { color:#93c5fd }
+  @media (max-width: 1100px) { #right { display:none } #feed { display:none } }
+</style>
+</head>
+<body>
+<div id="map" aria-label="서울 3D 지도 위 택시 이동"></div>
+<div id="busy" role="status">시뮬 계산 중…</div>
+
+<div id="top" class="panel">
+  <div id="clock">22:00</div>
+  <div>
+    <div class="seg" role="group" aria-label="재생">
+      <button id="play" title="재생/일시정지 (Space)">⏸</button>
+      <button data-speed="30">30×</button><button data-speed="60">60×</button><button data-speed="120">120×</button><button data-speed="300">300×</button>
+      <button id="restart" title="처음부터 (R)">⟲</button>
+    </div>
+    <div id="prog"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="시간 이동"></div>
+  </div>
+</div>
+
+<div id="left" class="panel">
+  <h1>잠실 공연 퇴장 → 집까지</h1>
+  <div class="sub">주경기장 22:00 종료. 조건을 바꾸고 시뮬을 돌려 보세요. 세 방식이 같은 인파로 동시에 계산됩니다.</div>
+  <h2>지금 보는 방식 <span class="kbd"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></h2>
+  <div class="seg" role="group" aria-label="정책">
+    <button data-pol="A">A 1콜 1승객</button><button data-pol="B">B 합승만</button><button data-pol="C">C 합승+구역 배정</button>
+  </div>
+  <h2>조건</h2>
+  <div class="row"><label for="s-people">택시 찾는 관객<span class="tag">가정</span><b id="v-people"></b></label><input id="s-people" type="range" min="1000" max="8000" step="500"></div>
+  <div class="row"><label for="s-optin">합승 동의율<b id="v-optin"></b></label><input id="s-optin" type="range" min="0" max="100" step="1">
+    <div class="seg" style="margin-top:6px"><button id="p-nyc">NYC 실측 <span class="tag real">실측</span></button><button id="p-60">60% (할인 보장 가정)</button></div></div>
+  <div class="row"><label for="s-taxi">기사 유입 (최대, 분당)<span class="tag">가정</span><b id="v-taxi"></b></label><input id="s-taxi" type="range" min="6" max="40" step="1"></div>
+  <div class="row"><label for="s-ret">내려준 기사가 돌아오는 비율<span class="tag">가정</span><b id="v-ret"></b></label><input id="s-ret" type="range" min="0" max="100" step="5"></div>
+  <div class="row"><label for="s-gate">역 쪽 A구역 쏠림 (A·B 방식)<span class="tag">가정</span><b id="v-gate"></b></label><input id="s-gate" type="range" min="25" max="85" step="5"></div>
+  <div class="row"><label for="s-seed">시드<b></b></label><div class="seg"><input id="s-seed" type="number" min="1" max="9999" style="width:90px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px"><button id="dice" title="무작위 시드">🎲</button></div></div>
+  <button class="go" id="go">▶ 이 조건으로 시뮬</button>
+  <p class="sub" style="margin-top:10px">퇴장 시각 분포·합승 동의율은 NYC 2019-10 실측, 도로·이동 시간은 OSM·OSRM 실측(혼잡 미반영). 그 외는 가정. 근거와 표는 <a href="index.html">분석 화면</a>.</p>
+</div>
+
+<div id="right" class="panel">
+  <div class="kpis">
+    <div class="kpi"><b id="k-wait">0</b><span>못 탄 사람</span></div>
+    <div class="kpi"><b id="k-road">0</b><span>달리는 택시</span></div>
+    <div class="kpi"><b id="k-home">0</b><span>집 도착</span></div>
+    <div class="kpi"><b id="k-pool">0</b><span>합승 출발 (대)</span></div>
+  </div>
+  <h2>시간대별 못 탄 사람</h2>
+  <canvas id="chart" width="620" height="230" style="width:100%"></canvas>
+  <h2>결과 (계산 완료 기준)</h2>
+  <table id="score"></table>
+  <div id="headline"></div>
+</div>
+
+<div id="feed" class="panel" aria-live="polite"><h2 style="margin-top:0">실시간 소식</h2><div id="events"></div></div>
+
+<div id="cam">
+  <div id="follow" class="panel"></div>
+  <div class="panel legend">
+    <span><i class="sw" style="background:var(--solo)"></i>혼자 타는 택시</span>
+    <span><i class="sw" style="background:var(--pool)"></i>합승 택시</span>
+    <span><i class="sw" style="background:var(--ret)"></i>잠실로 돌아오는 기사</span>
+    <span><i class="sw" style="background:#f472b6;height:10px;width:10px;border-radius:50%"></i>승객 (도보·대기)</span>
+    <span><i class="sw" style="background:var(--ok);height:10px;width:10px"></i>구별 집 도착 인원</span>
+  </div>
+  <div class="panel seg" role="group" aria-label="카메라">
+    <button id="c-seoul">서울 전체</button><button id="c-jamsil">잠실 승차장</button><button id="c-follow">택시 따라가기</button><button id="c-spin">회전</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+const G = SIM.game, $ = s => document.querySelector(s), nz = G.zones.length;
+const P0 = { ...G.params, optin: G.optin_nyc };
+const ui = { people: P0.people, optin: Math.round(P0.optin * 1000) / 10, taxi: P0.taxi_per_min_max, ret: P0.return_p * 100, gate: P0.gate_pref[0] * 100, seed: 7 };
+let pol = "C", speed = 60, playing = true, t = 0, results = null, viz = null, follow = null, spin = false;
+const fmt = s => { const m = Math.floor(s / 60), h = 22 + Math.floor(m / 60); return `${String(h % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+const ptOf = i => i < nz ? [G.zones[i].lon, G.zones[i].lat] : [G.dests[i - nz].lon, G.dests[i - nz].lat];
+const nameOf = i => i < nz ? G.zones[i].id + "구역" : G.dests[i - nz].name;
+const hash = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- 지도 ----------
+const map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/dark",
+  center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, maxPitch: 75, antialias: true, attributionControl: { compact: true } });
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+const overlay = new deck.MapboxOverlay({ interleaved: true, layers: [],
+  getTooltip: ({ object }) => object && object.tip && { text: object.tip, style: { background: "rgba(12,17,28,.92)", color: "#e5e7eb", fontSize: "12px", borderRadius: "8px" } } });
+map.addControl(overlay);
+map.on("load", () => {
+  const src = Object.entries(map.getStyle().sources).find(([, s]) => s.type === "vector")?.[0];
+  if (src) map.addLayer({ id: "bld3d", type: "fill-extrusion", source: src, "source-layer": "building", minzoom: 12.5,
+    paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["get", "render_height"], 0, "#1c2533", 60, "#2b3a52", 200, "#3b5274"],
+             "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+             "fill-extrusion-opacity": 0.85 } });
+});
+
+// ---------- 시뮬 실행 ----------
+function params() {
+  const g = ui.gate / 100, rest = 1 - g;
+  return { ...P0, people: ui.people, optin: ui.optin / 100, taxi_per_min_max: ui.taxi, return_p: ui.ret / 100, gate_pref: [g, rest * .5, rest * .25, rest * .25] };
+}
+function simulate() {
+  $("#busy").style.display = "grid";
+  setTimeout(() => {
+    const P = params();
+    results = Object.fromEntries(["A", "B", "C"].map(k => [k, NmmSim.run(k, P, G, ui.seed)]));
+    $("#busy").style.display = "none";
+    t = 0; playing = true; follow = null; $("#play").textContent = "⏸";
+    buildViz(); renderScore();
+  }, 30);
+}
+
+// ---------- 화면용 데이터 ----------
+function route(a, b) {
+  if (a === b) return [ptOf(a)];
+  const k = a < b ? `${a}-${b}` : `${b}-${a}`, r = G.routes[k];
+  if (!r) return [ptOf(a), ptOf(b)]; // 경로 모양이 없으면 직선
+  return a < b ? r : [...r].reverse();
+}
+function spread(path, ts, coords, t0, t1) {
+  const cum = [0];
+  for (let i = 1; i < coords.length; i++) { const k = Math.cos(coords[i][1] * Math.PI / 180);
+    cum.push(cum[i - 1] + Math.hypot((coords[i][0] - coords[i - 1][0]) * k, coords[i][1] - coords[i - 1][1])); }
+  const L = cum[cum.length - 1] || 1;
+  coords.forEach((c, i) => { path.push(c); ts.push(t0 + (t1 - t0) * cum[i] / L); });
+}
+function buildViz() {
+  const R = results[pol], trips = [], arrivals = [], feed = [], solo = (p, z) => NmmSim.fare(G.D[z][p.dest] + p.extra * 7, 0, 22);
+  for (const g of R.groups) {
+    const tx = g.taxi, path = [], ts = [], pooled = g.members.length > 1;
+    spread(path, ts, G.inPaths[tx.entry][g.zone].pts, tx.t_spawn, tx.t_arrive);
+    path.push(path[path.length - 1]); ts.push(tx.t_depart);
+    let prev = g.zone, tp = tx.t_depart;
+    for (const p of g.members) {
+      const ta = tx.t_depart + g.ride[p.id];
+      spread(path, ts, route(prev, p.dest), tp, ta);
+      const d = G.dests[p.dest - nz], a = hash(p.id) * 6.283, r = .004 + hash(p.id + 9) * .012;
+      arrivals.push({ t: ta, dest: p.dest, size: p.size, pos: [d.lon + Math.cos(a) * r * 1.25, d.lat + Math.sin(a) * r] });
+      prev = p.dest; tp = ta;
+    }
+    const route_names = g.members.map(p => nameOf(p.dest)).join(" → ");
+    const tip = pooled
+      ? `합승 ${g.members.length}팀 · ${G.zones[g.zone].id}구역 → ${route_names}\n각자 부담 ${g.members.map(p => g.shares[p.id].toLocaleString()).join(" / ")}원 (혼자면 ${g.members.map(p => solo(p, g.zone).toLocaleString()).join(" / ")}원)`
+      : `혼자 · ${G.zones[g.zone].id}구역 → ${route_names} · ${g.fare.toLocaleString()}원`;
+    trips.push({ path, ts, color: pooled ? [251, 191, 36] : [56, 189, 248], g, tip, kind: "trip" });
+    if (tx.t_back) { const rp = [], rt = []; spread(rp, rt, route(prev, g.zone), tx.t_end, tx.t_back);
+      trips.push({ path: rp, ts: rt, color: [167, 139, 250], g, tip: `${nameOf(prev)}에서 잠실로 돌아오는 기사`, kind: "return" }); }
+    if (pooled) feed.push({ t: tx.t_board, html: `🚕 <b>합승 출발</b> ${G.zones[g.zone].id}구역 → ${route_names} · ${g.members.reduce((s, p) => s + p.size, 0)}명, 합계 ${g.members.reduce((s, p) => s + solo(p, g.zone) - g.shares[p.id], 0).toLocaleString()}원 절약` });
+    if (tx.src === "return") feed.push({ t: tx.t_spawn, html: `🔁 돌아온 기사가 ${G.zones[g.zone].id}구역 손님 배정` });
+  }
+  arrivals.sort((a, b) => a.t - b.t);
+  let cum = 0; const total = R.metrics.people;
+  for (const a of arrivals) { const before = cum; cum += a.size; for (const m of [0.25, 0.5, 0.75, 1]) if (before < total * m && cum >= total * m)
+    feed.push({ t: a.t, html: `🏠 <b>${Math.round(m * 100)}% 집 도착</b> (${cum.toLocaleString()}명)` }); }
+  feed.sort((a, b) => a.t - b.t);
+  const end = Math.max(...trips.map(x => x.ts[x.ts.length - 1]));
+  viz = { R, trips, arrivals, feed, end, tripsMain: trips.filter(x => x.kind === "trip") };
+}
+function headAt(tr, t) {
+  const ts = tr.ts; if (t < ts[0] || t > ts[ts.length - 1]) return null;
+  let lo = 0, hi = ts.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; }
+  const f = ts[hi] > ts[lo] ? (t - ts[lo]) / (ts[hi] - ts[lo]) : 0, a = tr.path[lo], b = tr.path[hi];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+
+// ---------- 그리기 ----------
+const st = [G.stadium[1], G.stadium[0]];
+function layers() {
+  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / 30))];
+  const heads = [];
+  for (const tr of viz.trips) { const p = headAt(tr, t); if (p) heads.push({ pos: p, color: tr.color, tip: tr.tip, tr }); }
+  // 승객: 경기장 밖 → 구역으로 걷기 → 구역에서 대기
+  const people = [], zc = new Array(nz).fill(0);
+  for (const p of R.parties) {
+    if (t < p.t_req || (p.t_board >= 0 && t >= p.t_board)) continue;
+    const z = G.zones[p.zone], ws = p.t_at_zone - R.walk[p.zone], a0 = hash(p.id) * 6.283;
+    const ring = [st[0] + Math.cos(a0) * .0016, st[1] + Math.sin(a0) * .0012];
+    let pos;
+    if (t < ws) pos = ring;
+    else if (t < p.t_at_zone) { const f = (t - ws) / (p.t_at_zone - ws); pos = [ring[0] + (z.lon - ring[0]) * f, ring[1] + (z.lat - ring[1]) * f]; }
+    else { const k = zc[p.zone]++, a = k * 2.39996, r = .00006 * Math.sqrt(k + 1); pos = [z.lon + Math.cos(a) * r * 1.25, z.lat + Math.sin(a) * r]; }
+    people.push({ pos, size: p.size });
+  }
+  const home = new Map(), pulses = [];
+  for (const a of viz.arrivals) { if (a.t > t) break; home.set(a.dest, (home.get(a.dest) || 0) + a.size); if (t - a.t < 150) pulses.push({ pos: a.pos, age: (t - a.t) / 150 }); }
+  const homeCols = G.dests.map((d, i) => ({ pos: [d.lon, d.lat], n: home.get(i + nz) || 0, name: d.name }));
+  const zoneCols = G.zones.flatMap((z, i) => [
+    { pos: [z.lon, z.lat], h: tl.zone_people[i], color: [244, 114, 182], tip: `${z.name}\n대기 ${tl.zone_people[i]}명 · 정차 칸 ${z.slots}` },
+    { pos: [z.lon + .0007, z.lat], h: tl.zone_taxi_q[i] * 4, color: [250, 204, 21], tip: `${z.id}구역 진입 대기 택시 ${tl.zone_taxi_q[i]}대` }]);
+  return [
+    new deck.ColumnLayer({ id: "home", data: homeCols, getPosition: d => d.pos, getElevation: d => d.n, elevationScale: 45, radius: 650, diskResolution: 24,
+      getFillColor: d => [52, 211, 153, d.n ? 200 : 40], pickable: true, extruded: true, material: { ambient: .5, diffuse: .6 },
+      updateTriggers: { getElevation: t, getFillColor: t } }),
+    new deck.ScatterplotLayer({ id: "pulse", data: pulses, getPosition: d => d.pos, getRadius: d => 150 + d.age * 900, radiusUnits: "meters",
+      stroked: true, filled: false, getLineColor: d => [52, 211, 153, 255 * (1 - d.age)], lineWidthMinPixels: 1.5, updateTriggers: { getRadius: t, getLineColor: t } }),
+    new deck.TripsLayer({ id: "trips", data: viz.trips, getPath: d => d.path, getTimestamps: d => d.ts, getColor: d => d.color,
+      widthMinPixels: 2.2, widthMaxPixels: 6, getWidth: 18, trailLength: 420, currentTime: t, fadeTrail: true, capRounded: true, jointRounded: true, opacity: .9 }),
+    new deck.ScatterplotLayer({ id: "heads", data: heads, getPosition: d => d.pos, getFillColor: [255, 236, 140], getLineColor: d => d.color,
+      stroked: true, lineWidthMinPixels: 1.5, getRadius: 22, radiusMinPixels: 2.6, radiusMaxPixels: 9, pickable: true,
+      onClick: ({ object }) => { if (object) startFollow(object.tr); return true; } }),
+    new deck.ScatterplotLayer({ id: "people", data: people, getPosition: d => d.pos, getRadius: d => 2 + d.size, radiusMinPixels: 1.2, radiusMaxPixels: 5,
+      getFillColor: [244, 114, 182, 220] }),
+    new deck.ColumnLayer({ id: "zones", data: zoneCols, getPosition: d => d.pos, getElevation: d => d.h, elevationScale: 1.6, radius: 32,
+      getFillColor: d => d.color, pickable: true, extruded: true, updateTriggers: { getElevation: t } }),
+    new deck.TextLayer({ id: "zlabel", data: G.zones.map((z, i) => ({ pos: [z.lon, z.lat], txt: `${z.id} ${tl.zone_people[i]}명 · 택시줄 ${tl.zone_taxi_q[i]}` })),
+      getPosition: d => d.pos, getText: d => d.txt, getSize: 13, getColor: [255, 255, 255], characterSet: "auto", fontFamily: "Malgun Gothic, Apple SD Gothic Neo, sans-serif",
+      getPixelOffset: [0, -22], outlineWidth: 3, outlineColor: [5, 7, 12, 230], fontSettings: { sdf: true }, billboard: true, updateTriggers: { getText: t } }),
+    new deck.TextLayer({ id: "hlabel", data: homeCols.filter(d => d.n), getPosition: d => d.pos, getText: d => `${d.name} ${d.n}`, getSize: 11.5,
+      getColor: [209, 250, 229], characterSet: "auto", fontFamily: "Malgun Gothic, Apple SD Gothic Neo, sans-serif", getPixelOffset: [0, 14],
+      outlineWidth: 3, outlineColor: [5, 7, 12, 230], fontSettings: { sdf: true }, updateTriggers: { getText: t } }),
+  ];
+}
+
+// ---------- HUD ----------
+function hud() {
+  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / 30))];
+  $("#clock").textContent = fmt(t);
+  $("#k-wait").textContent = tl.waiting.toLocaleString();
+  let road = 0, homeN = 0, pool = 0;
+  for (const tr of viz.tripsMain) { const tx = tr.g.taxi; if (t >= tx.t_depart && t < tx.t_end) road++; if (tr.g.members.length > 1 && tx.t_board != null && t >= tx.t_board) pool++; }
+  for (const a of viz.arrivals) { if (a.t > t) break; homeN += a.size; }
+  $("#k-road").textContent = road.toLocaleString(); $("#k-home").textContent = homeN.toLocaleString(); $("#k-pool").textContent = pool.toLocaleString();
+  $("#scrub").value = Math.round(1000 * t / viz.end);
+  $("#events").innerHTML = viz.feed.filter(e => e.t <= t).slice(-6).reverse().map(e => `<div class="ev"><span class="t">${fmt(e.t)}</span>${e.html}</div>`).join("") || '<div class="sub">퇴장이 시작되면 소식이 올라옵니다.</div>';
+  chart();
+  if (follow) followCard();
+}
+function chart() {
+  const c = $("#chart"), g = c.getContext("2d"), w = c.width, h = c.height, L = 46, B = 26, T = 8;
+  const ks = ["A", "B", "C"], cols = ["#94a3b8", "#60a5fa", "#f97316"];
+  const xmax = Math.max(...ks.map(k => results[k].timeline.at(-1).t)), ymax = Math.max(...ks.flatMap(k => results[k].timeline.map(x => x.waiting))) * 1.05 || 1;
+  g.clearRect(0, 0, w, h); g.font = "17px sans-serif"; g.fillStyle = "#94a3b8"; g.strokeStyle = "rgba(148,163,184,.18)";
+  for (let i = 0; i <= 3; i++) { const y = T + (h - T - B) * i / 3; g.beginPath(); g.moveTo(L, y); g.lineTo(w, y); g.stroke(); g.textAlign = "right"; g.fillText(Math.round(ymax * (1 - i / 3)).toLocaleString(), L - 6, y + 6); }
+  for (let m = 0; m * 60 <= xmax; m += 30) { g.textAlign = "center"; g.fillText(fmt(m * 60), L + (w - L) * m * 60 / xmax, h - 4); }
+  ks.forEach((k, i) => { g.strokeStyle = cols[i]; g.lineWidth = k === pol ? 4 : 2; g.beginPath();
+    results[k].timeline.forEach((x, j) => { const X = L + (w - L) * x.t / xmax, Y = T + (h - T - B) * (1 - x.waiting / ymax); j ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); });
+  const X = L + (w - L) * Math.min(t, xmax) / xmax; g.strokeStyle = "#fff"; g.setLineDash([5, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, T); g.lineTo(X, h - B); g.stroke(); g.setLineDash([]);
+}
+function renderScore() {
+  const rows = [["home_avg_min", "집 도착 평균(분)"], ["home_p95_min", "95% 집 도착(분)"], ["last_home_min", "마지막 집 도착(분)"], ["wait_avg_min", "평균 대기(분)"], ["taxi_trips", "택시 운행"], ["pooled_people_share", "합승 비율"]];
+  const ks = ["A", "B", "C"], lab = { A: "A 1콜1승객", B: "B 합승만", C: "C 합승+배정" };
+  $("#score").innerHTML = `<tr><th>지표</th>${ks.map(k => `<th>${k}</th>`).join("")}</tr>` + rows.map(([m, l]) => {
+    const vals = ks.map(k => results[k].metrics[m]), best = m === "pooled_people_share" ? Math.max(...vals) : Math.min(...vals);
+    return `<tr><td>${l}</td>${vals.map(v => `<td class="${v === best ? "best" : ""}">${m === "pooled_people_share" ? (v * 100).toFixed(0) + "%" : v.toLocaleString()}</td>`).join("")}</tr>`; }).join("");
+  const a = results.A.metrics, c = results.C.metrics, d = (a.home_avg_min - c.home_avg_min).toFixed(1), e = (a.last_home_min - c.last_home_min).toFixed(0);
+  $("#headline").innerHTML = d > 0
+    ? `C 방식이면 A보다 <b>평균 ${d}분 빨리</b> 집에 도착, 마지막 손님은 <b>${e}분 먼저</b> 귀가 (${lab.C}).`
+    : `이 조건에서는 C의 이점이 거의 없음 (평균 차이 ${d}분). 기사 공급이 부족하면 구역 분산 효과가 사라진다.`;
+}
+function startFollow(tr) { follow = tr.kind === "trip" ? tr : null; $("#follow").style.display = follow ? "block" : "none"; }
+function followCard() {
+  const g = follow.g, tx = g.taxi;
+  const phase = t < tx.t_arrive ? "승차장으로 가는 중" : t < tx.t_board ? "승차장에서 손님 기다리는 중" : t < tx.t_depart ? "탑승 중" : t < tx.t_end ? "손님 모셔다 드리는 중" : "운행 끝";
+  $("#follow").innerHTML = `<b>따라가는 택시 #${tx.id}</b> · ${phase}<br>${follow.tip.replace(/\n/g, "<br>")}<br><span class="sub">택시 출발 ${fmt(tx.t_spawn)} · 탑승 ${tx.t_board != null ? fmt(tx.t_board) : "-"} · 마지막 하차 ${fmt(tx.t_end)} · <a href="#" id="unfollow">그만 따라가기</a></span>`;
+  $("#unfollow").onclick = e => { e.preventDefault(); startFollow({}); };
+  const p = headAt(follow, t); if (p) map.jumpTo({ center: p }); else if (t > tx.t_end) startFollow({});
+}
+
+// ---------- 조작 ----------
+const bindRange = (id, key, show) => { const el = $("#s-" + id); el.value = ui[key]; const upd = () => { ui[key] = +el.value; $("#v-" + id).textContent = show(ui[key]); }; el.oninput = upd; upd(); };
+bindRange("people", "people", v => v.toLocaleString() + "명");
+bindRange("optin", "optin", v => v + "%");
+bindRange("taxi", "taxi", v => v + "대");
+bindRange("ret", "ret", v => v + "%");
+bindRange("gate", "gate", v => v + "%");
+const setOpt = v => { $("#s-optin").value = v; $("#s-optin").oninput(); };
+$("#p-nyc").onclick = () => setOpt(Math.round(G.optin_nyc * 1000) / 10);
+$("#p-60").onclick = () => setOpt(60);
+$("#s-seed").value = ui.seed; $("#s-seed").onchange = e => ui.seed = Math.max(1, +e.target.value || 1);
+$("#dice").onclick = () => { ui.seed = 1 + Math.floor(Math.random() * 9999); $("#s-seed").value = ui.seed; };
+$("#go").onclick = simulate;
+const setPol = k => { pol = k; document.querySelectorAll("[data-pol]").forEach(b => b.classList.toggle("on", b.dataset.pol === k)); if (results) { buildViz(); startFollow({}); renderScore(); } };
+document.querySelectorAll("[data-pol]").forEach(b => b.onclick = () => setPol(b.dataset.pol));
+const setSpeed = v => { speed = v; document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("on", +b.dataset.speed === v)); };
+document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => setSpeed(+b.dataset.speed));
+const togglePlay = () => { playing = !playing; $("#play").textContent = playing ? "⏸" : "▶"; };
+$("#play").onclick = togglePlay;
+$("#restart").onclick = () => { t = 0; playing = true; $("#play").textContent = "⏸"; };
+$("#scrub").oninput = e => { t = viz.end * e.target.value / 1000; };
+$("#c-seoul").onclick = () => { startFollow({}); map.flyTo({ center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, duration: 2000 }); };
+$("#c-jamsil").onclick = () => { startFollow({}); map.flyTo({ center: [127.0735, 37.5158], zoom: 15.4, pitch: 62, bearing: -30, duration: 2000 }); };
+$("#c-follow").onclick = () => {
+  const moving = viz.tripsMain.filter(tr => tr.g.members.length > 1 && t >= tr.g.taxi.t_depart && t < tr.g.taxi.t_end - 300);
+  const pick = moving.length ? moving[Math.floor(Math.random() * moving.length)] : viz.tripsMain.find(tr => tr.g.taxi.t_end > t);
+  if (pick) { startFollow(pick); map.flyTo({ center: headAt(pick, t) || ptOf(pick.g.zone), zoom: 14.2, pitch: 60, duration: 1200 }); }
+};
+$("#c-spin").onclick = () => { spin = !spin; $("#c-spin").classList.toggle("on", spin); };
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); } else if (e.key === "r" || e.key === "R") $("#restart").onclick();
+  else if ("123".includes(e.key)) setPol("ABC"[+e.key - 1]);
+});
+
+setPol("C"); setSpeed(60); simulate();
+let last = performance.now(), lastHud = 0;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (viz) {
+    if (playing) { t += dt * speed; if (t > viz.end) { t = viz.end; playing = false; $("#play").textContent = "▶"; } }
+    if (spin && !follow) map.setBearing(map.getBearing() + dt * 4);
+    overlay.setProps({ layers: layers() });
+    if (now - lastHud > 120) { hud(); lastHud = now; }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
