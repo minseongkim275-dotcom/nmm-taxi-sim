@@ -1,0 +1,2288 @@
+{
+  "C-16": {
+    "counts": {
+      "2025-07-01": {
+        "inbound": 2584,
+        "outbound": null
+      },
+      "2025-07-02": {
+        "inbound": 2632,
+        "outbound": 2168
+      },
+      "2025-07-03": {
+        "inbound": 3073,
+        "outbound": 2271
+      },
+      "2025-07-04": {
+        "inbound": 2726,
+        "outbound": 2315
+      },
+      "2025-07-05": {
+        "inbound": 2312,
+        "outbound": 2015
+      },
+      "2025-07-06": {
+        "inbound": 2020,
+        "outbound": 1559
+      },
+      "2025-07-07": {
+        "inbound": 2388,
+        "outbound": null
+      },
+      "2025-07-08": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-09": {
+        "inbound": 3315,
+        "outbound": 2124
+      },
+      "2025-07-10": {
+        "inbound": 3497,
+        "outbound": 2419
+      },
+      "2025-07-11": {
+        "inbound": 3324,
+        "outbound": 2525
+      },
+      "2025-07-12": {
+        "inbound": 2549,
+        "outbound": 2438
+      },
+      "2025-07-13": {
+        "inbound": 1934,
+        "outbound": 1597
+      },
+      "2025-07-14": {
+        "inbound": 2482,
+        "outbound": null
+      },
+      "2025-07-15": {
+        "inbound": 2778,
+        "outbound": null
+      },
+      "2025-07-16": {
+        "inbound": 2510,
+        "outbound": null
+      },
+      "2025-07-17": {
+        "inbound": 2867,
+        "outbound": null
+      },
+      "2025-07-18": {
+        "inbound": 2919,
+        "outbound": null
+      },
+      "2025-07-19": {
+        "inbound": 2435,
+        "outbound": null
+      },
+      "2025-07-20": {
+        "inbound": 2042,
+        "outbound": null
+      },
+      "2025-07-21": {
+        "inbound": 2702,
+        "outbound": 2062
+      },
+      "2025-07-22": {
+        "inbound": 3258,
+        "outbound": 2167
+      },
+      "2025-07-23": {
+        "inbound": 3193,
+        "outbound": 2246
+      },
+      "2025-07-24": {
+        "inbound": 3123,
+        "outbound": 2238
+      },
+      "2025-07-25": {
+        "inbound": 3337,
+        "outbound": 2435
+      },
+      "2025-07-26": {
+        "inbound": 2558,
+        "outbound": 1959
+      },
+      "2025-07-27": {
+        "inbound": 2324,
+        "outbound": 1515
+      },
+      "2025-07-28": {
+        "inbound": 2575,
+        "outbound": 2069
+      },
+      "2025-07-29": {
+        "inbound": 2932,
+        "outbound": 2278
+      },
+      "2025-07-30": {
+        "inbound": 2881,
+        "outbound": 2263
+      },
+      "2025-07-31": {
+        "inbound": 3053,
+        "outbound": 2198
+      },
+      "2025-08-01": {
+        "inbound": 2966,
+        "outbound": 2305
+      },
+      "2025-08-02": {
+        "inbound": 2590,
+        "outbound": 2082
+      },
+      "2025-08-03": {
+        "inbound": 1962,
+        "outbound": 1525
+      },
+      "2025-08-04": {
+        "inbound": 2584,
+        "outbound": null
+      },
+      "2025-08-05": {
+        "inbound": 2929,
+        "outbound": null
+      },
+      "2025-08-06": {
+        "inbound": 2775,
+        "outbound": null
+      },
+      "2025-08-07": {
+        "inbound": 3349,
+        "outbound": 2098
+      },
+      "2025-08-08": {
+        "inbound": 3064,
+        "outbound": 2483
+      },
+      "2025-08-09": {
+        "inbound": 2347,
+        "outbound": 2058
+      },
+      "2025-08-10": {
+        "inbound": 2165,
+        "outbound": 1658
+      },
+      "2025-08-11": {
+        "inbound": 2586,
+        "outbound": 2013
+      },
+      "2025-08-12": {
+        "inbound": 2908,
+        "outbound": 2281
+      },
+      "2025-08-13": {
+        "inbound": 2658,
+        "outbound": null
+      },
+      "2025-08-14": {
+        "inbound": 2831,
+        "outbound": null
+      },
+      "2025-08-15": {
+        "inbound": 2229,
+        "outbound": null
+      },
+      "2025-08-16": {
+        "inbound": 2455,
+        "outbound": null
+      },
+      "2025-08-17": {
+        "inbound": 1873,
+        "outbound": null
+      },
+      "2025-08-18": {
+        "inbound": 2437,
+        "outbound": 2062
+      },
+      "2025-08-19": {
+        "inbound": 3206,
+        "outbound": 2190
+      },
+      "2025-08-20": {
+        "inbound": 3005,
+        "outbound": 2395
+      },
+      "2025-08-21": {
+        "inbound": 3389,
+        "outbound": 2317
+      },
+      "2025-08-22": {
+        "inbound": 3004,
+        "outbound": 2448
+      },
+      "2025-08-23": {
+        "inbound": 2508,
+        "outbound": 2271
+      },
+      "2025-08-24": {
+        "inbound": 1926,
+        "outbound": 1708
+      },
+      "2025-08-25": {
+        "inbound": 2534,
+        "outbound": 2122
+      },
+      "2025-08-26": {
+        "inbound": 3000,
+        "outbound": 2264
+      },
+      "2025-08-27": {
+        "inbound": 2656,
+        "outbound": 2358
+      },
+      "2025-08-28": {
+        "inbound": 1446,
+        "outbound": 2221
+      },
+      "2025-08-29": {
+        "inbound": 3088,
+        "outbound": 2072
+      },
+      "2025-08-30": {
+        "inbound": 2586,
+        "outbound": 2049
+      },
+      "2025-08-31": {
+        "inbound": 2038,
+        "outbound": 1506
+      },
+      "2025-09-01": {
+        "inbound": 2402,
+        "outbound": 2070
+      },
+      "2025-09-02": {
+        "inbound": 2907,
+        "outbound": 2180
+      },
+      "2025-09-03": {
+        "inbound": 2851,
+        "outbound": 2246
+      },
+      "2025-09-04": {
+        "inbound": 2763,
+        "outbound": 2394
+      },
+      "2025-09-05": {
+        "inbound": 3197,
+        "outbound": 2411
+      },
+      "2025-09-06": {
+        "inbound": 2329,
+        "outbound": 2182
+      },
+      "2025-09-07": {
+        "inbound": 2008,
+        "outbound": 1765
+      },
+      "2025-09-08": {
+        "inbound": 2583,
+        "outbound": 2140
+      },
+      "2025-09-09": {
+        "inbound": 2941,
+        "outbound": 2366
+      },
+      "2025-09-10": {
+        "inbound": 2966,
+        "outbound": 2238
+      },
+      "2025-09-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-12": {
+        "inbound": 2936,
+        "outbound": 2095
+      },
+      "2025-09-13": {
+        "inbound": 2680,
+        "outbound": 2445
+      },
+      "2025-09-14": {
+        "inbound": 1969,
+        "outbound": 1703
+      },
+      "2025-09-15": {
+        "inbound": 2390,
+        "outbound": 2227
+      },
+      "2025-09-16": {
+        "inbound": 2520,
+        "outbound": 2111
+      },
+      "2025-09-17": {
+        "inbound": 2671,
+        "outbound": 2190
+      },
+      "2025-09-18": {
+        "inbound": 2958,
+        "outbound": 2466
+      },
+      "2025-09-19": {
+        "inbound": 3007,
+        "outbound": 2159
+      },
+      "2025-09-20": {
+        "inbound": 2439,
+        "outbound": 2473
+      },
+      "2025-09-21": {
+        "inbound": 2033,
+        "outbound": 1747
+      },
+      "2025-09-22": {
+        "inbound": 2765,
+        "outbound": 2213
+      },
+      "2025-09-23": {
+        "inbound": 3053,
+        "outbound": 2316
+      },
+      "2025-09-24": {
+        "inbound": 2735,
+        "outbound": 2134
+      },
+      "2025-09-25": {
+        "inbound": 3002,
+        "outbound": 2064
+      },
+      "2025-09-26": {
+        "inbound": 2720,
+        "outbound": 3017
+      },
+      "2025-09-27": {
+        "inbound": 2627,
+        "outbound": 1728
+      },
+      "2025-09-28": {
+        "inbound": 1970,
+        "outbound": 1659
+      },
+      "2025-09-29": {
+        "inbound": 2917,
+        "outbound": 2381
+      },
+      "2025-09-30": {
+        "inbound": 2989,
+        "outbound": 2399
+      }
+    },
+    "directions": {
+      "inbound": "영동대교남단->영동대교북단",
+      "outbound": "영동대교북단->영동대교남단"
+    },
+    "lat": 37.530295,
+    "lon": 127.057339,
+    "name": "영동대교",
+    "road": "영동대로",
+    "type": "영상"
+  },
+  "C-17": {
+    "counts": {
+      "2025-07-01": {
+        "inbound": 2242,
+        "outbound": 2150
+      },
+      "2025-07-02": {
+        "inbound": 2255,
+        "outbound": 2319
+      },
+      "2025-07-03": {
+        "inbound": 2598,
+        "outbound": 2088
+      },
+      "2025-07-04": {
+        "inbound": 3042,
+        "outbound": 2593
+      },
+      "2025-07-05": {
+        "inbound": 2453,
+        "outbound": 2185
+      },
+      "2025-07-06": {
+        "inbound": 2063,
+        "outbound": 2058
+      },
+      "2025-07-07": {
+        "inbound": 2273,
+        "outbound": 2010
+      },
+      "2025-07-08": {
+        "inbound": 2487,
+        "outbound": 2398
+      },
+      "2025-07-09": {
+        "inbound": 2572,
+        "outbound": 2477
+      },
+      "2025-07-10": {
+        "inbound": 2828,
+        "outbound": 2538
+      },
+      "2025-07-11": {
+        "inbound": 3135,
+        "outbound": 2152
+      },
+      "2025-07-12": {
+        "inbound": 2643,
+        "outbound": 2354
+      },
+      "2025-07-13": {
+        "inbound": 2000,
+        "outbound": 2048
+      },
+      "2025-07-14": {
+        "inbound": 2033,
+        "outbound": 1946
+      },
+      "2025-07-15": {
+        "inbound": 2449,
+        "outbound": 2338
+      },
+      "2025-07-16": {
+        "inbound": 1993,
+        "outbound": 1978
+      },
+      "2025-07-17": {
+        "inbound": 2309,
+        "outbound": 2192
+      },
+      "2025-07-18": {
+        "inbound": 2887,
+        "outbound": 2258
+      },
+      "2025-07-19": {
+        "inbound": 2121,
+        "outbound": 2158
+      },
+      "2025-07-20": {
+        "inbound": 2230,
+        "outbound": 2355
+      },
+      "2025-07-21": {
+        "inbound": 2214,
+        "outbound": 2113
+      },
+      "2025-07-22": {
+        "inbound": 2543,
+        "outbound": 2538
+      },
+      "2025-07-23": {
+        "inbound": 2476,
+        "outbound": 2435
+      },
+      "2025-07-24": {
+        "inbound": 2534,
+        "outbound": 2554
+      },
+      "2025-07-25": {
+        "inbound": 2767,
+        "outbound": 2772
+      },
+      "2025-07-26": {
+        "inbound": 2280,
+        "outbound": 2081
+      },
+      "2025-07-27": {
+        "inbound": 2168,
+        "outbound": 2217
+      },
+      "2025-07-28": {
+        "inbound": 2063,
+        "outbound": 1956
+      },
+      "2025-07-29": {
+        "inbound": 2321,
+        "outbound": 2339
+      },
+      "2025-07-30": {
+        "inbound": 2335,
+        "outbound": 2322
+      },
+      "2025-07-31": {
+        "inbound": 2456,
+        "outbound": 2544
+      },
+      "2025-08-01": {
+        "inbound": 2571,
+        "outbound": 2373
+      },
+      "2025-08-02": {
+        "inbound": 2194,
+        "outbound": 2197
+      },
+      "2025-08-03": {
+        "inbound": 1961,
+        "outbound": 1890
+      },
+      "2025-08-04": {
+        "inbound": 2005,
+        "outbound": 1812
+      },
+      "2025-08-05": {
+        "inbound": 2185,
+        "outbound": 2174
+      },
+      "2025-08-06": {
+        "inbound": 2290,
+        "outbound": 2055
+      },
+      "2025-08-07": {
+        "inbound": 2722,
+        "outbound": 2584
+      },
+      "2025-08-08": {
+        "inbound": 2806,
+        "outbound": 2538
+      },
+      "2025-08-09": {
+        "inbound": 2276,
+        "outbound": 2214
+      },
+      "2025-08-10": {
+        "inbound": 2129,
+        "outbound": 1910
+      },
+      "2025-08-11": {
+        "inbound": 2110,
+        "outbound": 2042
+      },
+      "2025-08-12": {
+        "inbound": 2388,
+        "outbound": 2329
+      },
+      "2025-08-13": {
+        "inbound": 1814,
+        "outbound": 1736
+      },
+      "2025-08-14": {
+        "inbound": 2870,
+        "outbound": 2733
+      },
+      "2025-08-15": {
+        "inbound": 2275,
+        "outbound": 2346
+      },
+      "2025-08-16": {
+        "inbound": 2238,
+        "outbound": 2151
+      },
+      "2025-08-17": {
+        "inbound": 1991,
+        "outbound": 1818
+      },
+      "2025-08-18": {
+        "inbound": 2117,
+        "outbound": 2016
+      },
+      "2025-08-19": {
+        "inbound": 2344,
+        "outbound": 2239
+      },
+      "2025-08-20": {
+        "inbound": 2336,
+        "outbound": 2186
+      },
+      "2025-08-21": {
+        "inbound": 2490,
+        "outbound": 2385
+      },
+      "2025-08-22": {
+        "inbound": 2673,
+        "outbound": 2609
+      },
+      "2025-08-23": {
+        "inbound": 2259,
+        "outbound": 2313
+      },
+      "2025-08-24": {
+        "inbound": 2014,
+        "outbound": 2095
+      },
+      "2025-08-25": {
+        "inbound": 2058,
+        "outbound": 1943
+      },
+      "2025-08-26": {
+        "inbound": 2429,
+        "outbound": 2266
+      },
+      "2025-08-27": {
+        "inbound": 2395,
+        "outbound": 2358
+      },
+      "2025-08-28": {
+        "inbound": 2517,
+        "outbound": 2684
+      },
+      "2025-08-29": {
+        "inbound": 3010,
+        "outbound": 2747
+      },
+      "2025-08-30": {
+        "inbound": 2435,
+        "outbound": 2604
+      },
+      "2025-08-31": {
+        "inbound": 2163,
+        "outbound": 2259
+      },
+      "2025-09-01": {
+        "inbound": 2110,
+        "outbound": 1939
+      },
+      "2025-09-02": {
+        "inbound": 2117,
+        "outbound": 2302
+      },
+      "2025-09-03": {
+        "inbound": 1904,
+        "outbound": 2555
+      },
+      "2025-09-04": {
+        "inbound": 2207,
+        "outbound": 2780
+      },
+      "2025-09-05": {
+        "inbound": 2921,
+        "outbound": 2893
+      },
+      "2025-09-06": {
+        "inbound": 1935,
+        "outbound": 2116
+      },
+      "2025-09-07": {
+        "inbound": 1950,
+        "outbound": 2337
+      },
+      "2025-09-08": {
+        "inbound": 2131,
+        "outbound": 2107
+      },
+      "2025-09-09": {
+        "inbound": 2102,
+        "outbound": 2488
+      },
+      "2025-09-10": {
+        "inbound": 2403,
+        "outbound": 2605
+      },
+      "2025-09-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-12": {
+        "inbound": 2887,
+        "outbound": 2518
+      },
+      "2025-09-13": {
+        "inbound": 2106,
+        "outbound": 2607
+      },
+      "2025-09-14": {
+        "inbound": 2093,
+        "outbound": 2463
+      },
+      "2025-09-15": {
+        "inbound": 2120,
+        "outbound": 2144
+      },
+      "2025-09-16": {
+        "inbound": 2245,
+        "outbound": 2381
+      },
+      "2025-09-17": {
+        "inbound": 2176,
+        "outbound": 2442
+      },
+      "2025-09-18": {
+        "inbound": 2559,
+        "outbound": 2860
+      },
+      "2025-09-19": {
+        "inbound": 2880,
+        "outbound": 2687
+      },
+      "2025-09-20": {
+        "inbound": 2172,
+        "outbound": 2306
+      },
+      "2025-09-21": {
+        "inbound": 2384,
+        "outbound": 2395
+      },
+      "2025-09-22": {
+        "inbound": 2262,
+        "outbound": 2379
+      },
+      "2025-09-23": {
+        "inbound": 2465,
+        "outbound": 2651
+      },
+      "2025-09-24": {
+        "inbound": 2254,
+        "outbound": 2401
+      },
+      "2025-09-25": {
+        "inbound": 2692,
+        "outbound": 3014
+      },
+      "2025-09-26": {
+        "inbound": 2898,
+        "outbound": 2760
+      },
+      "2025-09-27": {
+        "inbound": 2299,
+        "outbound": 2651
+      },
+      "2025-09-28": {
+        "inbound": 1883,
+        "outbound": 1915
+      },
+      "2025-09-29": {
+        "inbound": 2455,
+        "outbound": 2357
+      },
+      "2025-09-30": {
+        "inbound": 2248,
+        "outbound": 2546
+      }
+    },
+    "directions": {
+      "inbound": "청담대교남단->청담대교북단",
+      "outbound": "청담대교북단->청담대교남단"
+    },
+    "lat": 37.525513,
+    "lon": 127.064067,
+    "name": "청담대교",
+    "road": "분당수서로",
+    "type": "영상"
+  },
+  "C-18": {
+    "counts": {
+      "2025-07-01": {
+        "inbound": 1803,
+        "outbound": 1677
+      },
+      "2025-07-02": {
+        "inbound": 1708,
+        "outbound": 1713
+      },
+      "2025-07-03": {
+        "inbound": 1918,
+        "outbound": 1662
+      },
+      "2025-07-04": {
+        "inbound": 2124,
+        "outbound": 1833
+      },
+      "2025-07-05": {
+        "inbound": 1918,
+        "outbound": 1788
+      },
+      "2025-07-06": {
+        "inbound": 1424,
+        "outbound": 1397
+      },
+      "2025-07-07": {
+        "inbound": 1739,
+        "outbound": 1581
+      },
+      "2025-07-08": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-09": {
+        "inbound": 1816,
+        "outbound": 1806
+      },
+      "2025-07-10": {
+        "inbound": 2074,
+        "outbound": 1920
+      },
+      "2025-07-11": {
+        "inbound": 1990,
+        "outbound": 2032
+      },
+      "2025-07-12": {
+        "inbound": 2003,
+        "outbound": 1806
+      },
+      "2025-07-13": {
+        "inbound": 1423,
+        "outbound": 1385
+      },
+      "2025-07-14": {
+        "inbound": 1988,
+        "outbound": 1598
+      },
+      "2025-07-15": {
+        "inbound": 1802,
+        "outbound": 1805
+      },
+      "2025-07-16": {
+        "inbound": 1933,
+        "outbound": 1574
+      },
+      "2025-07-17": {
+        "inbound": 1946,
+        "outbound": 1825
+      },
+      "2025-07-18": {
+        "inbound": 2105,
+        "outbound": 1682
+      },
+      "2025-07-19": {
+        "inbound": 1908,
+        "outbound": 1679
+      },
+      "2025-07-20": {
+        "inbound": 1379,
+        "outbound": 1451
+      },
+      "2025-07-21": {
+        "inbound": 1883,
+        "outbound": 1580
+      },
+      "2025-07-22": {
+        "inbound": 2060,
+        "outbound": 1812
+      },
+      "2025-07-23": {
+        "inbound": 1996,
+        "outbound": 1730
+      },
+      "2025-07-24": {
+        "inbound": 2080,
+        "outbound": 1756
+      },
+      "2025-07-25": {
+        "inbound": 2310,
+        "outbound": 1885
+      },
+      "2025-07-26": {
+        "inbound": 2004,
+        "outbound": 1627
+      },
+      "2025-07-27": {
+        "inbound": 1503,
+        "outbound": 1426
+      },
+      "2025-07-28": {
+        "inbound": 1793,
+        "outbound": 1611
+      },
+      "2025-07-29": {
+        "inbound": 1978,
+        "outbound": 1675
+      },
+      "2025-07-30": {
+        "inbound": 1950,
+        "outbound": 1653
+      },
+      "2025-07-31": {
+        "inbound": 2103,
+        "outbound": 1690
+      },
+      "2025-08-01": {
+        "inbound": 2047,
+        "outbound": 1656
+      },
+      "2025-08-02": {
+        "inbound": 1840,
+        "outbound": 1603
+      },
+      "2025-08-03": {
+        "inbound": 1387,
+        "outbound": 1424
+      },
+      "2025-08-04": {
+        "inbound": 1655,
+        "outbound": 1461
+      },
+      "2025-08-05": {
+        "inbound": 1984,
+        "outbound": 1597
+      },
+      "2025-08-06": {
+        "inbound": 1845,
+        "outbound": 1569
+      },
+      "2025-08-07": {
+        "inbound": 2173,
+        "outbound": 1734
+      },
+      "2025-08-08": {
+        "inbound": 2339,
+        "outbound": 1741
+      },
+      "2025-08-09": {
+        "inbound": 1785,
+        "outbound": 1556
+      },
+      "2025-08-10": {
+        "inbound": 1663,
+        "outbound": 1455
+      },
+      "2025-08-11": {
+        "inbound": 1773,
+        "outbound": 1481
+      },
+      "2025-08-12": {
+        "inbound": 1994,
+        "outbound": 1669
+      },
+      "2025-08-13": {
+        "inbound": 1865,
+        "outbound": 1574
+      },
+      "2025-08-14": {
+        "inbound": 2088,
+        "outbound": 1754
+      },
+      "2025-08-15": {
+        "inbound": 1807,
+        "outbound": 1578
+      },
+      "2025-08-16": {
+        "inbound": 1887,
+        "outbound": 1485
+      },
+      "2025-08-17": {
+        "inbound": 1326,
+        "outbound": 1356
+      },
+      "2025-08-18": {
+        "inbound": 1765,
+        "outbound": 1458
+      },
+      "2025-08-19": {
+        "inbound": 1909,
+        "outbound": 1730
+      },
+      "2025-08-20": {
+        "inbound": 1886,
+        "outbound": 1626
+      },
+      "2025-08-21": {
+        "inbound": 1941,
+        "outbound": 1845
+      },
+      "2025-08-22": {
+        "inbound": 2169,
+        "outbound": 1897
+      },
+      "2025-08-23": {
+        "inbound": 1889,
+        "outbound": 1541
+      },
+      "2025-08-24": {
+        "inbound": 1400,
+        "outbound": 1388
+      },
+      "2025-08-25": {
+        "inbound": 1642,
+        "outbound": 1542
+      },
+      "2025-08-26": {
+        "inbound": 1948,
+        "outbound": 1665
+      },
+      "2025-08-27": {
+        "inbound": 1902,
+        "outbound": 1658
+      },
+      "2025-08-28": {
+        "inbound": 1908,
+        "outbound": 1665
+      },
+      "2025-08-29": {
+        "inbound": 2012,
+        "outbound": 1897
+      },
+      "2025-08-30": {
+        "inbound": 1827,
+        "outbound": 1563
+      },
+      "2025-08-31": {
+        "inbound": 1479,
+        "outbound": 1389
+      },
+      "2025-09-01": {
+        "inbound": 1614,
+        "outbound": 1452
+      },
+      "2025-09-02": {
+        "inbound": 1953,
+        "outbound": 1594
+      },
+      "2025-09-03": {
+        "inbound": 1787,
+        "outbound": 1619
+      },
+      "2025-09-04": {
+        "inbound": 2084,
+        "outbound": 1790
+      },
+      "2025-09-05": {
+        "inbound": 2108,
+        "outbound": 1854
+      },
+      "2025-09-06": {
+        "inbound": 1894,
+        "outbound": 1500
+      },
+      "2025-09-07": {
+        "inbound": 1446,
+        "outbound": 1371
+      },
+      "2025-09-08": {
+        "inbound": 1684,
+        "outbound": 1641
+      },
+      "2025-09-09": {
+        "inbound": 1928,
+        "outbound": 1637
+      },
+      "2025-09-10": {
+        "inbound": 1903,
+        "outbound": 1701
+      },
+      "2025-09-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-12": {
+        "inbound": 2216,
+        "outbound": 2055
+      },
+      "2025-09-13": {
+        "inbound": 1667,
+        "outbound": 1560
+      },
+      "2025-09-14": {
+        "inbound": 1337,
+        "outbound": 1385
+      },
+      "2025-09-15": {
+        "inbound": 1666,
+        "outbound": 1427
+      },
+      "2025-09-16": {
+        "inbound": 1554,
+        "outbound": 1513
+      },
+      "2025-09-17": {
+        "inbound": 1700,
+        "outbound": 1415
+      },
+      "2025-09-18": {
+        "inbound": 1814,
+        "outbound": 1353
+      },
+      "2025-09-19": {
+        "inbound": 2172,
+        "outbound": 1710
+      },
+      "2025-09-20": {
+        "inbound": 1740,
+        "outbound": 1572
+      },
+      "2025-09-21": {
+        "inbound": 1348,
+        "outbound": 1368
+      },
+      "2025-09-22": {
+        "inbound": 1647,
+        "outbound": 1564
+      },
+      "2025-09-23": {
+        "inbound": 1726,
+        "outbound": 1720
+      },
+      "2025-09-24": {
+        "inbound": 1805,
+        "outbound": 1739
+      },
+      "2025-09-25": {
+        "inbound": 1899,
+        "outbound": 1963
+      },
+      "2025-09-26": {
+        "inbound": 1933,
+        "outbound": 1834
+      },
+      "2025-09-27": {
+        "inbound": 1688,
+        "outbound": 1745
+      },
+      "2025-09-28": {
+        "inbound": 1324,
+        "outbound": 1253
+      },
+      "2025-09-29": {
+        "inbound": 1691,
+        "outbound": 1676
+      },
+      "2025-09-30": {
+        "inbound": 1849,
+        "outbound": 1751
+      }
+    },
+    "directions": {
+      "inbound": "잠실대교남단->잠실대교북단",
+      "outbound": "잠실대교북단->잠실대교남단"
+    },
+    "lat": 37.523821,
+    "lon": 127.092036,
+    "name": "잠실대교",
+    "road": "송파대로",
+    "type": "영상"
+  },
+  "D-42": {
+    "counts": {
+      "2025-07-01": {
+        "inbound": 1144,
+        "outbound": 1676
+      },
+      "2025-07-02": {
+        "inbound": 1240,
+        "outbound": 1757
+      },
+      "2025-07-03": {
+        "inbound": 1215,
+        "outbound": 1837
+      },
+      "2025-07-04": {
+        "inbound": 1284,
+        "outbound": 1946
+      },
+      "2025-07-05": {
+        "inbound": 991,
+        "outbound": 1596
+      },
+      "2025-07-06": {
+        "inbound": 863,
+        "outbound": 1222
+      },
+      "2025-07-07": {
+        "inbound": 1158,
+        "outbound": 1737
+      },
+      "2025-07-08": {
+        "inbound": 1211,
+        "outbound": 1884
+      },
+      "2025-07-09": {
+        "inbound": 1238,
+        "outbound": 1856
+      },
+      "2025-07-10": {
+        "inbound": 1214,
+        "outbound": 1688
+      },
+      "2025-07-11": {
+        "inbound": 1413,
+        "outbound": 1942
+      },
+      "2025-07-12": {
+        "inbound": 1109,
+        "outbound": 1731
+      },
+      "2025-07-13": {
+        "inbound": 846,
+        "outbound": 1303
+      },
+      "2025-07-14": {
+        "inbound": 1092,
+        "outbound": 1634
+      },
+      "2025-07-15": {
+        "inbound": 1209,
+        "outbound": 2036
+      },
+      "2025-07-16": {
+        "inbound": 1082,
+        "outbound": 1585
+      },
+      "2025-07-17": {
+        "inbound": 1245,
+        "outbound": 1884
+      },
+      "2025-07-18": {
+        "inbound": 1421,
+        "outbound": 2093
+      },
+      "2025-07-19": {
+        "inbound": 1053,
+        "outbound": 1653
+      },
+      "2025-07-20": {
+        "inbound": 933,
+        "outbound": 1420
+      },
+      "2025-07-21": {
+        "inbound": 1231,
+        "outbound": 1844
+      },
+      "2025-07-22": {
+        "inbound": 1306,
+        "outbound": 1925
+      },
+      "2025-07-23": {
+        "inbound": 1269,
+        "outbound": 1868
+      },
+      "2025-07-24": {
+        "inbound": 1248,
+        "outbound": 1783
+      },
+      "2025-07-25": {
+        "inbound": 1318,
+        "outbound": 1641
+      },
+      "2025-07-26": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-27": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-28": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-29": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-30": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-07-31": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-01": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-02": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-03": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-04": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-05": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-06": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-07": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-08": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-09": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-10": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-12": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-13": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-14": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-15": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-16": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-17": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-18": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-19": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-20": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-21": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-22": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-23": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-24": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-25": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-26": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-27": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-28": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-29": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-30": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-08-31": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-01": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-02": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-03": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-04": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-05": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-06": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-07": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-08": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-09": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-10": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-12": {
+        "inbound": 1326,
+        "outbound": 1854
+      },
+      "2025-09-13": {
+        "inbound": 1139,
+        "outbound": 1654
+      },
+      "2025-09-14": {
+        "inbound": 871,
+        "outbound": 1277
+      },
+      "2025-09-15": {
+        "inbound": 1156,
+        "outbound": 1833
+      },
+      "2025-09-16": {
+        "inbound": 1191,
+        "outbound": 1838
+      },
+      "2025-09-17": {
+        "inbound": 1218,
+        "outbound": 1852
+      },
+      "2025-09-18": {
+        "inbound": 1389,
+        "outbound": 1824
+      },
+      "2025-09-19": {
+        "inbound": 1284,
+        "outbound": 1833
+      },
+      "2025-09-20": {
+        "inbound": 1038,
+        "outbound": 1617
+      },
+      "2025-09-21": {
+        "inbound": 831,
+        "outbound": 1369
+      },
+      "2025-09-22": {
+        "inbound": 1219,
+        "outbound": 1969
+      },
+      "2025-09-23": {
+        "inbound": 1309,
+        "outbound": 1905
+      },
+      "2025-09-24": {
+        "inbound": 1266,
+        "outbound": 1687
+      },
+      "2025-09-25": {
+        "inbound": 1320,
+        "outbound": 1842
+      },
+      "2025-09-26": {
+        "inbound": 1357,
+        "outbound": 1804
+      },
+      "2025-09-27": {
+        "inbound": 1006,
+        "outbound": 1524
+      },
+      "2025-09-28": {
+        "inbound": 815,
+        "outbound": 1269
+      },
+      "2025-09-29": {
+        "inbound": 1253,
+        "outbound": 1770
+      },
+      "2025-09-30": {
+        "inbound": 1308,
+        "outbound": 1847
+      }
+    },
+    "directions": {
+      "inbound": "선릉역->포스코사거리",
+      "outbound": "포스코사거리->선릉역"
+    },
+    "lat": 37.505483,
+    "lon": 127.052134,
+    "name": "테헤란로(선릉역)",
+    "road": "테헤란로",
+    "type": "영상(AI)"
+  },
+  "D-44": {
+    "counts": {
+      "2025-07-01": {
+        "inbound": 896,
+        "outbound": 512
+      },
+      "2025-07-02": {
+        "inbound": 901,
+        "outbound": 517
+      },
+      "2025-07-03": {
+        "inbound": 923,
+        "outbound": 675
+      },
+      "2025-07-04": {
+        "inbound": 1021,
+        "outbound": 666
+      },
+      "2025-07-05": {
+        "inbound": 830,
+        "outbound": 531
+      },
+      "2025-07-06": {
+        "inbound": 845,
+        "outbound": 624
+      },
+      "2025-07-07": {
+        "inbound": 962,
+        "outbound": 471
+      },
+      "2025-07-08": {
+        "inbound": 913,
+        "outbound": 619
+      },
+      "2025-07-09": {
+        "inbound": 970,
+        "outbound": 665
+      },
+      "2025-07-10": {
+        "inbound": 990,
+        "outbound": 732
+      },
+      "2025-07-11": {
+        "inbound": 1040,
+        "outbound": 639
+      },
+      "2025-07-12": {
+        "inbound": 935,
+        "outbound": 503
+      },
+      "2025-07-13": {
+        "inbound": 740,
+        "outbound": 419
+      },
+      "2025-07-14": {
+        "inbound": 889,
+        "outbound": 490
+      },
+      "2025-07-15": {
+        "inbound": 990,
+        "outbound": 538
+      },
+      "2025-07-16": {
+        "inbound": 889,
+        "outbound": 462
+      },
+      "2025-07-17": {
+        "inbound": 944,
+        "outbound": 553
+      },
+      "2025-07-18": {
+        "inbound": 1045,
+        "outbound": 597
+      },
+      "2025-07-19": {
+        "inbound": 870,
+        "outbound": 550
+      },
+      "2025-07-20": {
+        "inbound": 789,
+        "outbound": 419
+      },
+      "2025-07-21": {
+        "inbound": 953,
+        "outbound": 502
+      },
+      "2025-07-22": {
+        "inbound": 957,
+        "outbound": 660
+      },
+      "2025-07-23": {
+        "inbound": 993,
+        "outbound": 634
+      },
+      "2025-07-24": {
+        "inbound": 1029,
+        "outbound": 698
+      },
+      "2025-07-25": {
+        "inbound": 1065,
+        "outbound": 885
+      },
+      "2025-07-26": {
+        "inbound": 906,
+        "outbound": 696
+      },
+      "2025-07-27": {
+        "inbound": 825,
+        "outbound": 597
+      },
+      "2025-07-28": {
+        "inbound": 921,
+        "outbound": 521
+      },
+      "2025-07-29": {
+        "inbound": 958,
+        "outbound": 572
+      },
+      "2025-07-30": {
+        "inbound": 986,
+        "outbound": 531
+      },
+      "2025-07-31": {
+        "inbound": 949,
+        "outbound": 695
+      },
+      "2025-08-01": {
+        "inbound": 925,
+        "outbound": 700
+      },
+      "2025-08-02": {
+        "inbound": 899,
+        "outbound": 535
+      },
+      "2025-08-03": {
+        "inbound": 743,
+        "outbound": 462
+      },
+      "2025-08-04": {
+        "inbound": 953,
+        "outbound": 465
+      },
+      "2025-08-05": {
+        "inbound": 956,
+        "outbound": 693
+      },
+      "2025-08-06": {
+        "inbound": 952,
+        "outbound": 706
+      },
+      "2025-08-07": {
+        "inbound": 1027,
+        "outbound": 770
+      },
+      "2025-08-08": {
+        "inbound": 1064,
+        "outbound": 788
+      },
+      "2025-08-09": {
+        "inbound": 961,
+        "outbound": 558
+      },
+      "2025-08-10": {
+        "inbound": 881,
+        "outbound": 318
+      },
+      "2025-08-11": {
+        "inbound": 981,
+        "outbound": 505
+      },
+      "2025-08-12": {
+        "inbound": 1009,
+        "outbound": 636
+      },
+      "2025-08-13": {
+        "inbound": 888,
+        "outbound": 487
+      },
+      "2025-08-14": {
+        "inbound": 995,
+        "outbound": 612
+      },
+      "2025-08-15": {
+        "inbound": 916,
+        "outbound": 651
+      },
+      "2025-08-16": {
+        "inbound": 878,
+        "outbound": 550
+      },
+      "2025-08-17": {
+        "inbound": 792,
+        "outbound": 400
+      },
+      "2025-08-18": {
+        "inbound": 941,
+        "outbound": 510
+      },
+      "2025-08-19": {
+        "inbound": 1009,
+        "outbound": 718
+      },
+      "2025-08-20": {
+        "inbound": 982,
+        "outbound": 797
+      },
+      "2025-08-21": {
+        "inbound": 1075,
+        "outbound": 627
+      },
+      "2025-08-22": {
+        "inbound": 1046,
+        "outbound": 749
+      },
+      "2025-08-23": {
+        "inbound": 851,
+        "outbound": 522
+      },
+      "2025-08-24": {
+        "inbound": 802,
+        "outbound": 417
+      },
+      "2025-08-25": {
+        "inbound": 943,
+        "outbound": 668
+      },
+      "2025-08-26": {
+        "inbound": 1025,
+        "outbound": 860
+      },
+      "2025-08-27": {
+        "inbound": 1024,
+        "outbound": 845
+      },
+      "2025-08-28": {
+        "inbound": 1096,
+        "outbound": 935
+      },
+      "2025-08-29": {
+        "inbound": 1003,
+        "outbound": 894
+      },
+      "2025-08-30": {
+        "inbound": 871,
+        "outbound": 740
+      },
+      "2025-08-31": {
+        "inbound": 809,
+        "outbound": 537
+      },
+      "2025-09-01": {
+        "inbound": 971,
+        "outbound": 656
+      },
+      "2025-09-02": {
+        "inbound": 981,
+        "outbound": 755
+      },
+      "2025-09-03": {
+        "inbound": 973,
+        "outbound": 663
+      },
+      "2025-09-04": {
+        "inbound": 947,
+        "outbound": 651
+      },
+      "2025-09-05": {
+        "inbound": 984,
+        "outbound": 760
+      },
+      "2025-09-06": {
+        "inbound": 891,
+        "outbound": 699
+      },
+      "2025-09-07": {
+        "inbound": 830,
+        "outbound": 620
+      },
+      "2025-09-08": {
+        "inbound": 944,
+        "outbound": 645
+      },
+      "2025-09-09": {
+        "inbound": 1007,
+        "outbound": 689
+      },
+      "2025-09-10": {
+        "inbound": 980,
+        "outbound": 754
+      },
+      "2025-09-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-12": {
+        "inbound": 967,
+        "outbound": 787
+      },
+      "2025-09-13": {
+        "inbound": 953,
+        "outbound": 593
+      },
+      "2025-09-14": {
+        "inbound": 801,
+        "outbound": 521
+      },
+      "2025-09-15": {
+        "inbound": 964,
+        "outbound": 685
+      },
+      "2025-09-16": {
+        "inbound": 940,
+        "outbound": 628
+      },
+      "2025-09-17": {
+        "inbound": 1009,
+        "outbound": 734
+      },
+      "2025-09-18": {
+        "inbound": 1007,
+        "outbound": 826
+      },
+      "2025-09-19": {
+        "inbound": 946,
+        "outbound": 733
+      },
+      "2025-09-20": {
+        "inbound": 949,
+        "outbound": 608
+      },
+      "2025-09-21": {
+        "inbound": 790,
+        "outbound": 516
+      },
+      "2025-09-22": {
+        "inbound": 1003,
+        "outbound": 617
+      },
+      "2025-09-23": {
+        "inbound": 1017,
+        "outbound": 674
+      },
+      "2025-09-24": {
+        "inbound": 875,
+        "outbound": 653
+      },
+      "2025-09-25": {
+        "inbound": 999,
+        "outbound": 720
+      },
+      "2025-09-26": {
+        "inbound": 1064,
+        "outbound": 768
+      },
+      "2025-09-27": {
+        "inbound": 973,
+        "outbound": 726
+      },
+      "2025-09-28": {
+        "inbound": 765,
+        "outbound": 500
+      },
+      "2025-09-29": {
+        "inbound": 948,
+        "outbound": 601
+      },
+      "2025-09-30": {
+        "inbound": 930,
+        "outbound": 749
+      }
+    },
+    "directions": {
+      "inbound": "아시아선수촌아파트->종합운동장",
+      "outbound": "종합운동장->아시아선수촌아파트"
+    },
+    "lat": 37.510639,
+    "lon": 127.078559,
+    "name": "백제고분로(종합운동장)",
+    "road": "백제고분로",
+    "type": "지자기"
+  },
+  "F-07": {
+    "counts": {
+      "2025-07-01": {
+        "inbound": 2286,
+        "outbound": 2603
+      },
+      "2025-07-02": {
+        "inbound": 2377,
+        "outbound": 2796
+      },
+      "2025-07-03": {
+        "inbound": 2656,
+        "outbound": 2735
+      },
+      "2025-07-04": {
+        "inbound": 2958,
+        "outbound": 2901
+      },
+      "2025-07-05": {
+        "inbound": 2471,
+        "outbound": 2565
+      },
+      "2025-07-06": {
+        "inbound": 2177,
+        "outbound": 2739
+      },
+      "2025-07-07": {
+        "inbound": 2171,
+        "outbound": 2498
+      },
+      "2025-07-08": {
+        "inbound": 2372,
+        "outbound": 2819
+      },
+      "2025-07-09": {
+        "inbound": 2529,
+        "outbound": 2884
+      },
+      "2025-07-10": {
+        "inbound": 2652,
+        "outbound": 2920
+      },
+      "2025-07-11": {
+        "inbound": 2973,
+        "outbound": 2738
+      },
+      "2025-07-12": {
+        "inbound": 2677,
+        "outbound": 2913
+      },
+      "2025-07-13": {
+        "inbound": 2238,
+        "outbound": 2591
+      },
+      "2025-07-14": {
+        "inbound": 1964,
+        "outbound": 2450
+      },
+      "2025-07-15": {
+        "inbound": 2479,
+        "outbound": 2686
+      },
+      "2025-07-16": {
+        "inbound": 2003,
+        "outbound": 2429
+      },
+      "2025-07-17": {
+        "inbound": 2219,
+        "outbound": 2665
+      },
+      "2025-07-18": {
+        "inbound": 2728,
+        "outbound": 2736
+      },
+      "2025-07-19": {
+        "inbound": 2112,
+        "outbound": 2700
+      },
+      "2025-07-20": {
+        "inbound": 2330,
+        "outbound": 2934
+      },
+      "2025-07-21": {
+        "inbound": 2241,
+        "outbound": 2545
+      },
+      "2025-07-22": {
+        "inbound": 2376,
+        "outbound": 2774
+      },
+      "2025-07-23": {
+        "inbound": 2381,
+        "outbound": 2824
+      },
+      "2025-07-24": {
+        "inbound": 2494,
+        "outbound": 2782
+      },
+      "2025-07-25": {
+        "inbound": 2802,
+        "outbound": 2982
+      },
+      "2025-07-26": {
+        "inbound": 2318,
+        "outbound": 2225
+      },
+      "2025-07-27": {
+        "inbound": 2306,
+        "outbound": 2740
+      },
+      "2025-07-28": {
+        "inbound": 2118,
+        "outbound": 2451
+      },
+      "2025-07-29": {
+        "inbound": 2260,
+        "outbound": 2792
+      },
+      "2025-07-30": {
+        "inbound": 2298,
+        "outbound": 2835
+      },
+      "2025-07-31": {
+        "inbound": 2351,
+        "outbound": 2985
+      },
+      "2025-08-01": {
+        "inbound": 2499,
+        "outbound": 2905
+      },
+      "2025-08-02": {
+        "inbound": 2238,
+        "outbound": 2745
+      },
+      "2025-08-03": {
+        "inbound": 2150,
+        "outbound": 2376
+      },
+      "2025-08-04": {
+        "inbound": 2103,
+        "outbound": 2392
+      },
+      "2025-08-05": {
+        "inbound": 2234,
+        "outbound": 2601
+      },
+      "2025-08-06": {
+        "inbound": 2281,
+        "outbound": 2552
+      },
+      "2025-08-07": {
+        "inbound": 2543,
+        "outbound": 2928
+      },
+      "2025-08-08": {
+        "inbound": 2702,
+        "outbound": 2856
+      },
+      "2025-08-09": {
+        "inbound": 2402,
+        "outbound": 2733
+      },
+      "2025-08-10": {
+        "inbound": 2219,
+        "outbound": 2681
+      },
+      "2025-08-11": {
+        "inbound": 2144,
+        "outbound": 2535
+      },
+      "2025-08-12": {
+        "inbound": 2339,
+        "outbound": 2713
+      },
+      "2025-08-13": {
+        "inbound": 1895,
+        "outbound": 2212
+      },
+      "2025-08-14": {
+        "inbound": 2784,
+        "outbound": 3017
+      },
+      "2025-08-15": {
+        "inbound": 2352,
+        "outbound": 2790
+      },
+      "2025-08-16": {
+        "inbound": 2229,
+        "outbound": 2700
+      },
+      "2025-08-17": {
+        "inbound": 2159,
+        "outbound": 2408
+      },
+      "2025-08-18": {
+        "inbound": 2152,
+        "outbound": 2517
+      },
+      "2025-08-19": {
+        "inbound": 2352,
+        "outbound": 2698
+      },
+      "2025-08-20": {
+        "inbound": 2389,
+        "outbound": 2639
+      },
+      "2025-08-21": {
+        "inbound": 2567,
+        "outbound": 2822
+      },
+      "2025-08-22": {
+        "inbound": 2698,
+        "outbound": 2962
+      },
+      "2025-08-23": {
+        "inbound": 2437,
+        "outbound": 2699
+      },
+      "2025-08-24": {
+        "inbound": 2220,
+        "outbound": 2686
+      },
+      "2025-08-25": {
+        "inbound": 2069,
+        "outbound": 2442
+      },
+      "2025-08-26": {
+        "inbound": 2315,
+        "outbound": 2691
+      },
+      "2025-08-27": {
+        "inbound": 2344,
+        "outbound": 2831
+      },
+      "2025-08-28": {
+        "inbound": 2554,
+        "outbound": 2980
+      },
+      "2025-08-29": {
+        "inbound": 2970,
+        "outbound": 3082
+      },
+      "2025-08-30": {
+        "inbound": 2410,
+        "outbound": 3043
+      },
+      "2025-08-31": {
+        "inbound": 2124,
+        "outbound": 2940
+      },
+      "2025-09-01": {
+        "inbound": 2111,
+        "outbound": 2451
+      },
+      "2025-09-02": {
+        "inbound": 2144,
+        "outbound": 2723
+      },
+      "2025-09-03": {
+        "inbound": 1844,
+        "outbound": 2895
+      },
+      "2025-09-04": {
+        "inbound": 2498,
+        "outbound": 3047
+      },
+      "2025-09-05": {
+        "inbound": 2976,
+        "outbound": 3168
+      },
+      "2025-09-06": {
+        "inbound": 2079,
+        "outbound": 2709
+      },
+      "2025-09-07": {
+        "inbound": 2137,
+        "outbound": 2911
+      },
+      "2025-09-08": {
+        "inbound": 2113,
+        "outbound": 2682
+      },
+      "2025-09-09": {
+        "inbound": 2223,
+        "outbound": 2936
+      },
+      "2025-09-10": {
+        "inbound": 2403,
+        "outbound": 2975
+      },
+      "2025-09-11": {
+        "inbound": null,
+        "outbound": null
+      },
+      "2025-09-12": {
+        "inbound": 2913,
+        "outbound": 2984
+      },
+      "2025-09-13": {
+        "inbound": 2181,
+        "outbound": 3159
+      },
+      "2025-09-14": {
+        "inbound": 2191,
+        "outbound": 3142
+      },
+      "2025-09-15": {
+        "inbound": 2157,
+        "outbound": 2599
+      },
+      "2025-09-16": {
+        "inbound": 2228,
+        "outbound": 2814
+      },
+      "2025-09-17": {
+        "inbound": 2161,
+        "outbound": 2903
+      },
+      "2025-09-18": {
+        "inbound": 2594,
+        "outbound": 3168
+      },
+      "2025-09-19": {
+        "inbound": 2922,
+        "outbound": 2948
+      },
+      "2025-09-20": {
+        "inbound": 2254,
+        "outbound": 3048
+      },
+      "2025-09-21": {
+        "inbound": 2507,
+        "outbound": 2953
+      },
+      "2025-09-22": {
+        "inbound": 2242,
+        "outbound": 2763
+      },
+      "2025-09-23": {
+        "inbound": 2433,
+        "outbound": 3048
+      },
+      "2025-09-24": {
+        "inbound": 2295,
+        "outbound": 2896
+      },
+      "2025-09-25": {
+        "inbound": 2583,
+        "outbound": 3116
+      },
+      "2025-09-26": {
+        "inbound": 2888,
+        "outbound": 3126
+      },
+      "2025-09-27": {
+        "inbound": 2314,
+        "outbound": 3152
+      },
+      "2025-09-28": {
+        "inbound": 2077,
+        "outbound": 2521
+      },
+      "2025-09-29": {
+        "inbound": 2410,
+        "outbound": 2787
+      },
+      "2025-09-30": {
+        "inbound": 2492,
+        "outbound": 3145
+      }
+    },
+    "directions": {
+      "inbound": "수서IC->탄천1교",
+      "outbound": "탄천1교->수서IC"
+    },
+    "lat": 37.497648,
+    "lon": 127.087195,
+    "name": "분당수서로",
+    "road": "분당수서로",
+    "type": "영상"
+  }
+}

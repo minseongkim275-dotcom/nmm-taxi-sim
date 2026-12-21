@@ -38,6 +38,20 @@ def parse_request(body):
     return policy, people
 
 
+def district_request(body):
+    policy, people = parse_request(body)
+    if policy != "live":
+        raise ValueError("District replay supports C+ only")
+    return people
+
+
+@lru_cache(maxsize=2)
+def district_bytes(people):
+    from jamsil.service import generate
+
+    return generate(people)
+
+
 @lru_cache(maxsize=6)
 def replay_bytes(policy, people):
     clip = build_replay(policy, people)
@@ -64,12 +78,16 @@ class Viewer(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if urlsplit(self.path).path == "/jamsil/options.json":
+            return self.reply(200, {"max": MAX_PEOPLE if self.server.district else None})
         if urlsplit(self.path).path == "/street/demand/options.json":
             return self.reply(200, options(self.server.custom))
         super().do_GET()
 
     def do_POST(self):
-        if self.path != "/street/demand/replay" or not self.server.custom:
+        district = self.path == "/jamsil/replay"
+        street = self.path == "/street/demand/replay"
+        if not ((district and self.server.district) or (street and self.server.custom)):
             return self.reply(404, {"error": "unavailable"})
         if not local_request(self.headers.get("Host"), self.headers.get("Origin")):
             return self.reply(403, {"error": "local_only"})
@@ -77,13 +95,17 @@ class Viewer(SimpleHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 1024 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Expected a short JSON request")
-            policy, people = parse_request(self.rfile.read(size))
+            body = self.rfile.read(size)
+            if district:
+                people = district_request(body)
+            else:
+                policy, people = parse_request(body)
         except ValueError:
             return self.reply(400, {"error": "invalid"})
         if not RUNNING.acquire(blocking=False):
             return self.reply(409, {"error": "busy"})
         try:
-            payload = replay_bytes(policy, people)
+            payload = district_bytes(people) if district else replay_bytes(policy, people)
         except Exception as exc:
             self.log_error("SUMO replay failed: %s", exc)
             return self.reply(500, {"error": "simulation"})
@@ -95,8 +117,9 @@ class Viewer(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", PORT), Viewer) as server:
         server.custom = bool(shutil.which("sumo") and find_spec("traci") and find_spec("sumolib"))
+        server.district = bool(server.custom and find_spec("pyproj") and find_spec("sumo"))
         mode = "SUMO 직접 입력" if server.custom else "저장된 인원 선택"
-        print(f"http://127.0.0.1:{PORT}/street/ · {mode}", flush=True)
+        print(f"http://127.0.0.1:{PORT}/jamsil/ · {mode}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

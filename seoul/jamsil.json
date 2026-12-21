@@ -1,0 +1,667 @@
+{
+  "center": {
+    "lat": 37.5159,
+    "lon": 127.0736
+  },
+  "day_filter": "Saturday/Sunday",
+  "hour": 22,
+  "license": "공공누리 제1유형 (출처표시)",
+  "license_url": "https://data.seoul.go.kr/dataList/OA-22819/L/1/datasetView.do",
+  "method": "지점·방향별 토일 평균. weekdays는 별도 월~금 평균. 결측은 방향별로 제외한다.",
+  "observations": "seoul/jamsil.observations.json",
+  "observations_sha256": "fd61d105ea6acac648a12926f63d30e7140e342a9e32062ca6f5ad9c86756cc6",
+  "radius_m": 2500,
+  "retrieved_kst": "2026-12-21",
+  "source": "서울특별시 TOPIS 지점별 일자별 교통량 (2025년 7~9월)",
+  "source_manifest": "seoul/d44.meta.json",
+  "source_manifest_sha256": "189b9e730053e8341b1f6ee30c879aefeb4096db3d6fc557df7e67a29c39cb0c",
+  "source_url": "https://topis.seoul.go.kr/refRoom/openRefRoom_2.do",
+  "stations": {
+    "C-16": {
+      "directions": {
+        "inbound": "영동대교남단->영동대교북단",
+        "outbound": "영동대교북단->영동대교남단"
+      },
+      "distance_m": 2149.1,
+      "errors": {
+        "inbound": {
+          "holdout": {
+            "geh_lt_5": 3,
+            "mae": 261.875,
+            "mean_geh": 5.5,
+            "rmse": 280.986
+          },
+          "training": {
+            "geh_lt_5": 8,
+            "mae": 232.79,
+            "mean_geh": 4.916,
+            "rmse": 252.948
+          }
+        },
+        "outbound": {
+          "holdout": {
+            "geh_lt_5": 5,
+            "mae": 275.464,
+            "mean_geh": 6.141,
+            "rmse": 342.436
+          },
+          "training": {
+            "geh_lt_5": 6,
+            "mae": 271.714,
+            "mean_geh": 6.303,
+            "rmse": 297.678
+          }
+        }
+      },
+      "holdout": {
+        "inbound": 2256.875,
+        "outbound": 1962.75
+      },
+      "holdout_days": {
+        "inbound": 8,
+        "outbound": 8
+      },
+      "lat": 37.530295,
+      "lon": 127.057339,
+      "name": "영동대교",
+      "road": "영동대로",
+      "targets": {
+        "inbound": 2256.8888888888887,
+        "outbound": 1852.857142857143
+      },
+      "training_days": {
+        "inbound": 18,
+        "outbound": 14
+      },
+      "type": "영상",
+      "weekdays": {
+        "errors": {
+          "inbound": {
+            "holdout": {
+              "geh_lt_5": 16,
+              "mae": 172.255,
+              "mean_geh": 3.261,
+              "rmse": 213.126
+            },
+            "training": {
+              "geh_lt_5": 23,
+              "mae": 285.785,
+              "mean_geh": 5.422,
+              "rmse": 372.567
+            }
+          },
+          "outbound": {
+            "holdout": {
+              "geh_lt_5": 20,
+              "mae": 138.929,
+              "mean_geh": 2.872,
+              "rmse": 206.701
+            },
+            "training": {
+              "geh_lt_5": 28,
+              "mae": 110.233,
+              "mean_geh": 2.324,
+              "rmse": 134.929
+            }
+          }
+        },
+        "holdout": {
+          "inbound": 2822.5238095238096,
+          "outbound": 2277
+        },
+        "holdout_days": {
+          "inbound": 21,
+          "outbound": 21
+        },
+        "targets": {
+          "inbound": 2855.6511627906975,
+          "outbound": 2246.9
+        },
+        "training_days": {
+          "inbound": 43,
+          "outbound": 30
+        }
+      }
+    },
+    "C-17": {
+      "directions": {
+        "inbound": "청담대교남단->청담대교북단",
+        "outbound": "청담대교북단->청담대교남단"
+      },
+      "distance_m": 1359.9,
+      "errors": {
+        "inbound": {
+          "holdout": {
+            "geh_lt_5": 5,
+            "mae": 168.5,
+            "mean_geh": 3.66,
+            "rmse": 193.489
+          },
+          "training": {
+            "geh_lt_5": 15,
+            "mae": 134,
+            "mean_geh": 2.843,
+            "rmse": 173.42
+          }
+        },
+        "outbound": {
+          "holdout": {
+            "geh_lt_5": 4,
+            "mae": 260.25,
+            "mean_geh": 5.433,
+            "rmse": 295.385
+          },
+          "training": {
+            "geh_lt_5": 14,
+            "mae": 138.278,
+            "mean_geh": 2.976,
+            "rmse": 182.572
+          }
+        }
+      },
+      "holdout": {
+        "inbound": 2102.75,
+        "outbound": 2348.75
+      },
+      "holdout_days": {
+        "inbound": 8,
+        "outbound": 8
+      },
+      "lat": 37.525513,
+      "lon": 127.064067,
+      "name": "청담대교",
+      "road": "분당수서로",
+      "targets": {
+        "inbound": 2201,
+        "outbound": 2161.5
+      },
+      "training_days": {
+        "inbound": 18,
+        "outbound": 18
+      },
+      "type": "영상",
+      "weekdays": {
+        "errors": {
+          "inbound": {
+            "holdout": {
+              "geh_lt_5": 9,
+              "mae": 269.607,
+              "mean_geh": 5.486,
+              "rmse": 307.418
+            },
+            "training": {
+              "geh_lt_5": 26,
+              "mae": 239.148,
+              "mean_geh": 4.836,
+              "rmse": 299.746
+            }
+          },
+          "outbound": {
+            "holdout": {
+              "geh_lt_5": 10,
+              "mae": 282.902,
+              "mean_geh": 5.697,
+              "rmse": 340.655
+            },
+            "training": {
+              "geh_lt_5": 26,
+              "mae": 212.368,
+              "mean_geh": 4.442,
+              "rmse": 256.249
+            }
+          }
+        },
+        "holdout": {
+          "inbound": 2382.6666666666665,
+          "outbound": 2514.714285714286
+        },
+        "holdout_days": {
+          "inbound": 21,
+          "outbound": 21
+        },
+        "targets": {
+          "inbound": 2436.75,
+          "outbound": 2299.2045454545455
+        },
+        "training_days": {
+          "inbound": 44,
+          "outbound": 44
+        }
+      }
+    },
+    "C-18": {
+      "directions": {
+        "inbound": "잠실대교남단->잠실대교북단",
+        "outbound": "잠실대교북단->잠실대교남단"
+      },
+      "distance_m": 1849.2,
+      "errors": {
+        "inbound": {
+          "holdout": {
+            "geh_lt_5": 3,
+            "mae": 192.292,
+            "mean_geh": 4.871,
+            "rmse": 234.081
+          },
+          "training": {
+            "geh_lt_5": 6,
+            "mae": 226.5,
+            "mean_geh": 5.564,
+            "rmse": 240.873
+          }
+        },
+        "outbound": {
+          "holdout": {
+            "geh_lt_5": 6,
+            "mae": 129.431,
+            "mean_geh": 3.368,
+            "rmse": 153.436
+          },
+          "training": {
+            "geh_lt_5": 16,
+            "mae": 113.469,
+            "mean_geh": 2.896,
+            "rmse": 134.129
+          }
+        }
+      },
+      "holdout": {
+        "inbound": 1555.5,
+        "outbound": 1469.25
+      },
+      "holdout_days": {
+        "inbound": 8,
+        "outbound": 8
+      },
+      "lat": 37.523821,
+      "lon": 127.092036,
+      "name": "잠실대교",
+      "road": "송파대로",
+      "targets": {
+        "inbound": 1669.1666666666667,
+        "outbound": 1517.7222222222222
+      },
+      "training_days": {
+        "inbound": 18,
+        "outbound": 18
+      },
+      "type": "영상",
+      "weekdays": {
+        "errors": {
+          "inbound": {
+            "holdout": {
+              "geh_lt_5": 12,
+              "mae": 178.937,
+              "mean_geh": 4.144,
+              "rmse": 210.151
+            },
+            "training": {
+              "geh_lt_5": 38,
+              "mae": 121.412,
+              "mean_geh": 2.749,
+              "rmse": 154.987
+            }
+          },
+          "outbound": {
+            "holdout": {
+              "geh_lt_5": 15,
+              "mae": 139.109,
+              "mean_geh": 3.409,
+              "rmse": 177.345
+            },
+            "training": {
+              "geh_lt_5": 38,
+              "mae": 102.324,
+              "mean_geh": 2.481,
+              "rmse": 127.337
+            }
+          }
+        },
+        "holdout": {
+          "inbound": 1844.4285714285713,
+          "outbound": 1667.047619047619
+        },
+        "holdout_days": {
+          "inbound": 21,
+          "outbound": 21
+        },
+        "targets": {
+          "inbound": 1947.6976744186047,
+          "outbound": 1695.2790697674418
+        },
+        "training_days": {
+          "inbound": 43,
+          "outbound": 43
+        }
+      }
+    },
+    "D-42": {
+      "directions": {
+        "inbound": "선릉역->포스코사거리",
+        "outbound": "포스코사거리->선릉역"
+      },
+      "distance_m": 2219.6,
+      "errors": {
+        "inbound": {
+          "holdout": {
+            "geh_lt_5": 4,
+            "mae": 111.0,
+            "mean_geh": 3.597,
+            "rmse": 120.23
+          },
+          "training": {
+            "geh_lt_5": 6,
+            "mae": 85.167,
+            "mean_geh": 2.74,
+            "rmse": 95.517
+          }
+        },
+        "outbound": {
+          "holdout": {
+            "geh_lt_5": 4,
+            "mae": 146.667,
+            "mean_geh": 3.852,
+            "rmse": 159.122
+          },
+          "training": {
+            "geh_lt_5": 4,
+            "mae": 172.5,
+            "mean_geh": 4.489,
+            "rmse": 185.985
+          }
+        }
+      },
+      "holdout": {
+        "inbound": 950,
+        "outbound": 1451.6666666666667
+      },
+      "holdout_days": {
+        "inbound": 6,
+        "outbound": 6
+      },
+      "lat": 37.505483,
+      "lon": 127.052134,
+      "name": "테헤란로(선릉역)",
+      "road": "테헤란로",
+      "targets": {
+        "inbound": 965.8333333333334,
+        "outbound": 1487.5
+      },
+      "training_days": {
+        "inbound": 6,
+        "outbound": 6
+      },
+      "type": "영상(AI)",
+      "weekdays": {
+        "errors": {
+          "inbound": {
+            "holdout": {
+              "geh_lt_5": 13,
+              "mae": 64.138,
+              "mean_geh": 1.8,
+              "rmse": 75.117
+            },
+            "training": {
+              "geh_lt_5": 19,
+              "mae": 62.571,
+              "mean_geh": 1.776,
+              "rmse": 86.44
+            }
+          },
+          "outbound": {
+            "holdout": {
+              "geh_lt_5": 13,
+              "mae": 44.826,
+              "mean_geh": 1.048,
+              "rmse": 63.994
+            },
+            "training": {
+              "geh_lt_5": 17,
+              "mae": 113.069,
+              "mean_geh": 2.652,
+              "rmse": 135.298
+            }
+          }
+        },
+        "holdout": {
+          "inbound": 1276.6153846153845,
+          "outbound": 1835.2307692307693
+        },
+        "holdout_days": {
+          "inbound": 13,
+          "outbound": 13
+        },
+        "targets": {
+          "inbound": 1238.842105263158,
+          "outbound": 1821.8947368421052
+        },
+        "training_days": {
+          "inbound": 19,
+          "outbound": 19
+        }
+      }
+    },
+    "D-44": {
+      "directions": {
+        "inbound": "아시아선수촌아파트->종합운동장",
+        "outbound": "종합운동장->아시아선수촌아파트"
+      },
+      "distance_m": 730.4,
+      "errors": {
+        "inbound": {
+          "holdout": {
+            "geh_lt_5": 8,
+            "mae": 72.5,
+            "mean_geh": 2.46,
+            "rmse": 80.786
+          },
+          "training": {
+            "geh_lt_5": 18,
+            "mae": 48.722,
+            "mean_geh": 1.677,
+            "rmse": 59.181
+          }
+        },
+        "outbound": {
+          "holdout": {
+            "geh_lt_5": 6,
+            "mae": 83.375,
+            "mean_geh": 3.428,
+            "rmse": 109.96
+          },
+          "training": {
+            "geh_lt_5": 14,
+            "mae": 78.778,
+            "mean_geh": 3.469,
+            "rmse": 102.701
+          }
+        }
+      },
+      "holdout": {
+        "inbound": 869,
+        "outbound": 597.875
+      },
+      "holdout_days": {
+        "inbound": 8,
+        "outbound": 8
+      },
+      "lat": 37.510639,
+      "lon": 127.078559,
+      "name": "백제고분로(종합운동장)",
+      "road": "백제고분로",
+      "targets": {
+        "inbound": 845.9444444444445,
+        "outbound": 521
+      },
+      "training_days": {
+        "inbound": 18,
+        "outbound": 18
+      },
+      "type": "지자기",
+      "weekdays": {
+        "errors": {
+          "inbound": {
+            "holdout": {
+              "geh_lt_5": 21,
+              "mae": 29.673,
+              "mean_geh": 0.952,
+              "rmse": 38.63
+            },
+            "training": {
+              "geh_lt_5": 44,
+              "mae": 45.364,
+              "mean_geh": 1.451,
+              "rmse": 53.882
+            }
+          },
+          "outbound": {
+            "holdout": {
+              "geh_lt_5": 19,
+              "mae": 64.777,
+              "mean_geh": 2.456,
+              "rmse": 82.092
+            },
+            "training": {
+              "geh_lt_5": 26,
+              "mae": 101.136,
+              "mean_geh": 3.974,
+              "rmse": 124.804
+            }
+          }
+        },
+        "holdout": {
+          "inbound": 974.0952380952381,
+          "outbound": 702.2857142857143
+        },
+        "holdout_days": {
+          "inbound": 21,
+          "outbound": 21
+        },
+        "targets": {
+          "inbound": 977.1363636363636,
+          "outbound": 646.5909090909091
+        },
+        "training_days": {
+          "inbound": 44,
+          "outbound": 44
+        }
+      }
+    },
+    "F-07": {
+      "directions": {
+        "inbound": "수서IC->탄천1교",
+        "outbound": "탄천1교->수서IC"
+      },
+      "distance_m": 2357.3,
+      "errors": {
+        "inbound": {
+          "holdout": {
+            "geh_lt_5": 8,
+            "mae": 132.667,
+            "mean_geh": 2.799,
+            "rmse": 151.554
+          },
+          "training": {
+            "geh_lt_5": 17,
+            "mae": 114.704,
+            "mean_geh": 2.385,
+            "rmse": 141.728
+          }
+        },
+        "outbound": {
+          "holdout": {
+            "geh_lt_5": 4,
+            "mae": 301.708,
+            "mean_geh": 5.636,
+            "rmse": 337.873
+          },
+          "training": {
+            "geh_lt_5": 14,
+            "mae": 144.136,
+            "mean_geh": 2.794,
+            "rmse": 200.873
+          }
+        }
+      },
+      "holdout": {
+        "inbound": 2217.5,
+        "outbound": 2949.375
+      },
+      "holdout_days": {
+        "inbound": 8,
+        "outbound": 8
+      },
+      "lat": 37.497648,
+      "lon": 127.087195,
+      "name": "분당수서로",
+      "road": "분당수서로",
+      "targets": {
+        "inbound": 2289.8333333333335,
+        "outbound": 2689.8888888888887
+      },
+      "training_days": {
+        "inbound": 18,
+        "outbound": 18
+      },
+      "type": "영상",
+      "weekdays": {
+        "errors": {
+          "inbound": {
+            "holdout": {
+              "geh_lt_5": 11,
+              "mae": 247.452,
+              "mean_geh": 5.02,
+              "rmse": 304.506
+            },
+            "training": {
+              "geh_lt_5": 28,
+              "mae": 211.068,
+              "mean_geh": 4.29,
+              "rmse": 262.263
+            }
+          },
+          "outbound": {
+            "holdout": {
+              "geh_lt_5": 13,
+              "mae": 229.092,
+              "mean_geh": 4.284,
+              "rmse": 266.664
+            },
+            "training": {
+              "geh_lt_5": 36,
+              "mae": 158.956,
+              "mean_geh": 3.056,
+              "rmse": 193.888
+            }
+          }
+        },
+        "holdout": {
+          "inbound": 2410.9523809523807,
+          "outbound": 2913.0476190476193
+        },
+        "holdout_days": {
+          "inbound": 21,
+          "outbound": 21
+        },
+        "targets": {
+          "inbound": 2408.5,
+          "outbound": 2727.159090909091
+        },
+        "training_days": {
+          "inbound": 44,
+          "outbound": 44
+        }
+      }
+    }
+  },
+  "timezone": "Asia/Seoul",
+  "training": [
+    "2025-07-01",
+    "2025-08-31"
+  ],
+  "unit": "vehicles/hour",
+  "validation": [
+    "2025-09-01",
+    "2025-09-30"
+  ]
+}

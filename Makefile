@@ -53,3 +53,15 @@ sumo-check:
 	node scripts/check-street.mjs
 
 sumo: sumo-batch sumo-replay sumo-ablation
+
+.PHONY: jamsil-network jamsil-replay jamsil-unit
+jamsil-network:
+	$(SUMO_ENV) python3 -m jamsil.network
+	$(SUMO_ENV) python3 -m jamsil.atlas
+
+jamsil-replay:
+	$(SUMO_ENV) python3 -m jamsil.service
+
+jamsil-unit:
+	$(SUMO_ENV) python3 -m unittest seoul.test_jamsil jamsil.test_network jamsil.test_restrictions jamsil.test_junction jamsil.test_flows jamsil.test_atlas jamsil.test_service jamsil.test_web jamsil.access.test_gates jamsil.access.test_extract jamsil.land.test_land jamsil.official.test_official
+	node --test tests/jamsil.test.mjs

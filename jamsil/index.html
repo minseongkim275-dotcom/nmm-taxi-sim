@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a131c">
+<title>잠실 광역 도로망 · 교통 시뮬레이션</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffca45"/><path d="M5 25 12 7h8l7 18" fill="#111a24"/><path d="M16 23v-4m0-3v-3m0-2V9" stroke="#ffca45" stroke-width="2"/></svg>잠실 교통 시뮬레이션</a>
+<nav><a aria-current="page" href="./">광역 도로망</a><a href="../street/">기존 도로 재생</a><a href="../street/#study">정책 비교</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1>잠실종합운동장 일대</h1><p>SUMO 재생 · 주말 22시 · 시드 7 · <strong id="applied">시간당 500명</strong></p></div>
+    <form id="demand">
+      <label for="people">호출 승객 수</label><input id="people" type="number" required min="1" max="1000" value="500" disabled>
+      <button id="submit" class="gold" disabled>적용</button><button type="button" id="reset" disabled>500명 복원</button>
+    </form>
+  </div>
+  <p id="status" role="status"></p>
+  <div class="layout">
+    <section class="panel stage" aria-label="시뮬레이션">
+      <div class="bar" id="presets">
+        <button data-view="main">올림픽로</button><button data-view="N">북측 승차장</button><button data-view="S">남측 승차장</button>
+        <button data-view="junction">사거리</button><button data-view="gates">출입구</button><button data-view="all">광역</button>
+      </div>
+      <div id="map">
+        <canvas id="base" aria-hidden="true"></canvas>
+        <canvas id="moving" aria-label="잠실 도로망과 차로별 SUMO 이동 경로. 마우스로 끌어 이동하고 휠로 확대하세요."></canvas>
+        <div class="zoom"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></div>
+        <span id="scale"></span>
+        <div class="credit">서울시 TOPIS · C-ITS · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
+        <div id="loading" role="status">잠실 도로망과 주행 기록을 불러오는 중입니다.</div>
+      </div>
+      <div class="player">
+        <button id="toggle" class="gold" disabled>재생</button>
+        <time id="clock">22:07:30</time>
+        <input id="seek" type="range" min="450" max="750" step="0.1" value="450" aria-label="재생 위치" disabled>
+        <select aria-label="재생 배속" id="rate"><option value=".5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="5">5배</option><option value="10">10배</option></select>
+      </div>
+      <div class="key"><span>택시</span><span>일반 차량</span><span>보행</span><span>승차 대기</span><small>드래그 이동 · 휠 확대 · 원은 TOPIS 승차장 등록점</small></div>
+    </section>
+    <aside>
+      <section class="panel">
+        <h2>광역 이동 현황</h2>
+        <div class="stats">
+          <div><small>운행 차량</small><b id="cars">–</b></div><div><small>정차 차량</small><b id="stopped">–</b></div>
+          <div><small>택시</small><b id="taxis">–</b></div><div><small>탑승 전 승객</small><b id="walkers">–</b></div>
+        </div>
+        <div class="title"><h2>C+ 최근 배정</h2><strong id="side">–</strong></div>
+        <p id="gate">최근 호출을 확인하는 중입니다.</p>
+        <table class="choice"><thead><tr><th>배정 시점</th><th>북측</th><th>남측</th></tr></thead><tbody id="decision"></tbody></table>
+        <p class="note">출입구별 보행 시간과 승차장 대기 인원, 택시 대기열, 접근 도로 지연을 반영합니다. 수치는 가상 호출 당시의 모의 값입니다.</p>
+      </section>
+      <section class="panel">
+        <h2>지도에 표시</h2>
+        <div id="layers">
+          <label><input type="checkbox" checked name="people">승객</label>
+          <label><input type="checkbox" checked name="access">출입구·승차장</label>
+          <label><input type="checkbox" checked name="signals">교차로·신호</label>
+          <label><input type="checkbox" checked name="detectors">검지기</label>
+          <label><input type="checkbox" name="paths">OSM 보행로 원본</label>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <div class="lower">
+    <section class="panel">
+      <h2>교통량 검지기 6곳</h2>
+      <p>지점 이름을 누르면 지도로 이동합니다. 방향별 기대 대수는 2025년 7~8월 주말 22시 관측 평균을 12로 나눈 값입니다.</p>
+      <div class="scroll"><table><thead><tr><th>지점</th><th>방향</th><th>관측 대/시</th><th>기대 5분</th><th>모의 5분</th></tr></thead><tbody id="counters"></tbody></table></div>
+      <p class="note">22:07:30~22:12:30에 모의 검지기를 통과한 차량을 셉니다. 한 시드의 짧은 구간이라 신호와 도로 진입 지연의 영향을 받습니다. 올림픽로는 테헤란로의 통과율을 적용한 추정 구간입니다.</p>
+    </section>
+    <div>
+      <section class="panel">
+        <h2>서울시 교차로 자료</h2>
+        <select id="crossroads" aria-label="교차로 선택"></select>
+        <p id="cycle"></p><div id="approaches"></div>
+        <p class="note">등록 차로에는 회전 차로가 포함됩니다. 2026년 12월 20일 저녁 신호 이력에서 주기를 추정했습니다. 22시 실측이 없어 녹색 배분과 신호 순서, 교차로 간 시차는 SUMO 설정을 사용합니다.</p>
+      </section>
+      <section class="panel">
+        <h2>지도와 모의 조건</h2>
+        <p id="coverage"></p><p id="foot"></p>
+        <p>노란 띠는 도로에 맞춘 승차 위치입니다. 실제 입구별 이용 비율, 승차면 길이와 행사 당일 통제는 확인되지 않아 모델에서 가정했습니다.</p>
+        <details><summary>출처와 보정 내역</summary>
+        <p><a href="https://www.openstreetmap.org/copyright">OpenStreetMap · ODbL</a>의 도로와 보행로, <a href="https://topis.seoul.go.kr/map/openTaxiMap.do">서울시 TOPIS 승차대</a>와 <a href="https://topis.seoul.go.kr/refRoom/openRefRoom_2.do">지점별 교통량</a>, 서울교통빅데이터플랫폼의 <a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146">차로 연결</a>과 <a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382">신호 이력</a>을 가공했습니다.</p>
+        <p><a href="data/network.json">도로 보정 목록</a> · <a href="official/map.json">교차로 원자료 요약</a> · <a href="../seoul/jamsil.json">방향별 교통량</a> · <a href="data/district.net.xml.gz">SUMO 도로망</a></p>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

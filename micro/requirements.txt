@@ -2,3 +2,4 @@ eclipse-sumo==1.29.0
 sumo-data==1.29.0
 traci==1.29.0
 sumolib==1.29.0
+pyproj==3.6.1

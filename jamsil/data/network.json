@@ -1,0 +1,1069 @@
+{
+  "source": "https://overpass-api.de/api/map?bbox=127.0441,37.4929,127.1031,37.5389",
+  "timestamp": "2026-12-21T05:01:50Z",
+  "osm": {
+    "oneway": 1242,
+    "lanes": 373,
+    "maxspeed": 162,
+    "turn:lanes": 45,
+    "speeds_default": 2823,
+    "lanes_imputed": 167,
+    "curb_sidewalks": 34,
+    "shared_crossings": 45,
+    "restrictions": 96,
+    "signals_osm": 78,
+    "ways": 4833
+  },
+  "approaches": {
+    "changed": 32,
+    "matched": 50,
+    "matches": [
+      {
+        "id": "3005",
+        "side": "N",
+        "way": "37400481",
+        "lanes": 2,
+        "previous": "2",
+        "changed": false,
+        "distance_m": 3.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2214",
+        "side": "NW",
+        "way": "46618900",
+        "lanes": 5,
+        "previous": null,
+        "changed": true,
+        "distance_m": 11.9,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "126",
+        "side": "N",
+        "way": "59097437",
+        "lanes": 5,
+        "previous": "2",
+        "changed": true,
+        "distance_m": 11.6,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "126",
+        "side": "W",
+        "way": "59097448",
+        "lanes": 9,
+        "previous": "6",
+        "changed": true,
+        "distance_m": 11.6,
+        "unassigned_lane_ids": [
+          29
+        ]
+      },
+      {
+        "id": "1691",
+        "side": "NW",
+        "way": "59097519",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 9.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "1691",
+        "side": "SE",
+        "way": "59140584",
+        "lanes": 5,
+        "previous": "5",
+        "changed": false,
+        "distance_m": 5.1,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2949",
+        "side": "S",
+        "way": "70998427",
+        "lanes": 7,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 11.8,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2214",
+        "side": "E",
+        "way": "176776709",
+        "lanes": 5,
+        "previous": "4",
+        "changed": true,
+        "distance_m": 13.1,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "33005",
+        "side": "W",
+        "way": "179976384",
+        "lanes": 3,
+        "previous": null,
+        "changed": true,
+        "distance_m": 1.9,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3005",
+        "side": "E",
+        "way": "179976401",
+        "lanes": 2,
+        "previous": null,
+        "changed": true,
+        "distance_m": 3.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "27",
+        "side": "N",
+        "way": "218683622",
+        "lanes": 8,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 20.4,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "42",
+        "side": "N",
+        "way": "218683625",
+        "lanes": 6,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 6.3,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "29",
+        "side": "E",
+        "way": "218722046",
+        "lanes": 4,
+        "previous": null,
+        "changed": true,
+        "distance_m": 12.1,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2949",
+        "side": "N",
+        "way": "218790197",
+        "lanes": 7,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 16.3,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "126",
+        "side": "S",
+        "way": "218857634",
+        "lanes": 6,
+        "previous": "2",
+        "changed": true,
+        "distance_m": 13.8,
+        "unassigned_lane_ids": [
+          4
+        ]
+      },
+      {
+        "id": "2130",
+        "side": "W",
+        "way": "218899405",
+        "lanes": 7,
+        "previous": "6",
+        "changed": true,
+        "distance_m": 16.4,
+        "unassigned_lane_ids": [
+          5
+        ]
+      },
+      {
+        "id": "1980",
+        "side": "W",
+        "way": "218899413",
+        "lanes": 6,
+        "previous": "6",
+        "changed": false,
+        "distance_m": 21.9,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2130",
+        "side": "NW",
+        "way": "218899418",
+        "lanes": 8,
+        "previous": "6",
+        "changed": true,
+        "distance_m": 15.9,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3022",
+        "side": "S",
+        "way": "218971531",
+        "lanes": 5,
+        "previous": null,
+        "changed": true,
+        "distance_m": 6.8,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3016",
+        "side": "W",
+        "way": "219072249",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 7.5,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "44",
+        "side": "N",
+        "way": "219076295",
+        "lanes": 4,
+        "previous": null,
+        "changed": true,
+        "distance_m": 7.1,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3002",
+        "side": "N",
+        "way": "219835825",
+        "lanes": 4,
+        "previous": null,
+        "changed": true,
+        "distance_m": 6.2,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "27",
+        "side": "W",
+        "way": "219835826",
+        "lanes": 4,
+        "previous": null,
+        "changed": true,
+        "distance_m": 17.4,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3016",
+        "side": "N",
+        "way": "417733899",
+        "lanes": 3,
+        "previous": null,
+        "changed": true,
+        "distance_m": 8.4,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3022",
+        "side": "N",
+        "way": "443035110",
+        "lanes": 4,
+        "previous": null,
+        "changed": true,
+        "distance_m": 8.6,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "3016",
+        "side": "E",
+        "way": "471814498",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 8.4,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "23016",
+        "side": "W",
+        "way": "471814500",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 2.4,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "42",
+        "side": "W",
+        "way": "475472109",
+        "lanes": 3,
+        "previous": null,
+        "changed": true,
+        "distance_m": 6.3,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "44",
+        "side": "E",
+        "way": "475472111",
+        "lanes": 6,
+        "previous": null,
+        "changed": true,
+        "distance_m": 8.9,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "126",
+        "side": "E",
+        "way": "476471362",
+        "lanes": 7,
+        "previous": "6",
+        "changed": true,
+        "distance_m": 13.8,
+        "unassigned_lane_ids": [
+          67
+        ]
+      },
+      {
+        "id": "800",
+        "side": "E",
+        "way": "477689891",
+        "lanes": 5,
+        "previous": "6",
+        "changed": true,
+        "distance_m": 8.0,
+        "unassigned_lane_ids": [
+          65
+        ]
+      },
+      {
+        "id": "1680",
+        "side": "E",
+        "way": "482385996",
+        "lanes": 3,
+        "previous": "3",
+        "changed": false,
+        "distance_m": 11.7,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "1680",
+        "side": "W",
+        "way": "516723471",
+        "lanes": 3,
+        "previous": "3",
+        "changed": false,
+        "distance_m": 4.3,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2948",
+        "side": "S",
+        "way": "517706836",
+        "lanes": 5,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 20.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "33005",
+        "side": "S",
+        "way": "522435819",
+        "lanes": 4,
+        "previous": null,
+        "changed": true,
+        "distance_m": 1.9,
+        "unassigned_lane_ids": [
+          2
+        ]
+      },
+      {
+        "id": "2983",
+        "side": "N",
+        "way": "522490657",
+        "lanes": 8,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 19.6,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2949",
+        "side": "W",
+        "way": "522493460",
+        "lanes": 5,
+        "previous": "5",
+        "changed": false,
+        "distance_m": 16.3,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2966",
+        "side": "N",
+        "way": "579996455",
+        "lanes": 6,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 23.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "2129",
+        "side": "S",
+        "way": "908608597",
+        "lanes": 6,
+        "previous": "5",
+        "changed": true,
+        "distance_m": 10.8,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "44",
+        "side": "W",
+        "way": "988283553",
+        "lanes": 6,
+        "previous": null,
+        "changed": true,
+        "distance_m": 8.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "4787",
+        "side": "S",
+        "way": "1193259437",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 4.5,
+        "unassigned_lane_ids": [
+          4
+        ]
+      },
+      {
+        "id": "4787",
+        "side": "N",
+        "way": "1193259438",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 8.3,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "1698",
+        "side": "N",
+        "way": "1193259442",
+        "lanes": 3,
+        "previous": "3",
+        "changed": false,
+        "distance_m": 21.9,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "21691",
+        "side": "SE",
+        "way": "1193259449",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 14.7,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "1682",
+        "side": "S",
+        "way": "1199529100",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 9.2,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "1682",
+        "side": "W",
+        "way": "1199529111",
+        "lanes": 3,
+        "previous": "3",
+        "changed": false,
+        "distance_m": 2.7,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "1682",
+        "side": "N",
+        "way": "1199529113",
+        "lanes": 4,
+        "previous": "4",
+        "changed": false,
+        "distance_m": 13.1,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "800",
+        "side": "N",
+        "way": "1508343220",
+        "lanes": 2,
+        "previous": "2",
+        "changed": false,
+        "distance_m": 8.0,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "20042",
+        "side": "E",
+        "way": "1532571901",
+        "lanes": 6,
+        "previous": null,
+        "changed": true,
+        "distance_m": 12.1,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "42",
+        "side": "S",
+        "way": "1535477214",
+        "lanes": 7,
+        "previous": "3",
+        "changed": true,
+        "distance_m": 14.6,
+        "unassigned_lane_ids": []
+      }
+    ],
+    "split_ways": 25,
+    "signals_added": 22,
+    "signal_nodes": [
+      {
+        "id": "126",
+        "node": "732440640",
+        "distance_m": 11.6
+      },
+      {
+        "id": "1680",
+        "node": "414685092",
+        "distance_m": 4.3
+      },
+      {
+        "id": "1980",
+        "node": "14191167434",
+        "distance_m": 8.1
+      },
+      {
+        "id": "1981",
+        "node": "14191167436",
+        "distance_m": 7.6
+      },
+      {
+        "id": "2003",
+        "node": "765257944",
+        "distance_m": 5.1
+      },
+      {
+        "id": "2129",
+        "node": "436859330",
+        "distance_m": 10.8
+      },
+      {
+        "id": "2130",
+        "node": "732441246",
+        "distance_m": 15.9
+      },
+      {
+        "id": "2214",
+        "node": "733859260",
+        "distance_m": 11.9
+      },
+      {
+        "id": "2215",
+        "node": "875533131",
+        "distance_m": 13.3
+      },
+      {
+        "id": "2216",
+        "node": "872558200",
+        "distance_m": 7.5
+      },
+      {
+        "id": "22947",
+        "node": "3828399236",
+        "distance_m": 1.0
+      },
+      {
+        "id": "23016",
+        "node": "4659739480",
+        "distance_m": 2.4
+      },
+      {
+        "id": "2949",
+        "node": "4643770714",
+        "distance_m": 11.8
+      },
+      {
+        "id": "2972",
+        "node": "2280678844",
+        "distance_m": 16.6
+      },
+      {
+        "id": "3003",
+        "node": "875533115",
+        "distance_m": 4.2
+      },
+      {
+        "id": "3005",
+        "node": "595750354",
+        "distance_m": 3.0
+      },
+      {
+        "id": "3016",
+        "node": "2282833722",
+        "distance_m": 7.5
+      },
+      {
+        "id": "3022",
+        "node": "734690994",
+        "distance_m": 6.8
+      },
+      {
+        "id": "3048",
+        "node": "3828399480",
+        "distance_m": 6.2
+      },
+      {
+        "id": "42",
+        "node": "595748075",
+        "distance_m": 6.3
+      },
+      {
+        "id": "44",
+        "node": "2279499521",
+        "distance_m": 7.1
+      },
+      {
+        "id": "800",
+        "node": "4659748181",
+        "distance_m": 8.0
+      }
+    ]
+  },
+  "junction": {
+    "approaches": {
+      "N": "59097437#0",
+      "E": "476471362#0",
+      "S": "218857634#0",
+      "W": "59097448#0"
+    },
+    "exits": {
+      "N": "1595174773#1",
+      "E": "1595174774#1",
+      "S": "1078761924#1",
+      "W": "1595174775#2"
+    },
+    "connections": 26
+  },
+  "turn_recovery": {
+    "recovered_ids": [
+      "12480801"
+    ],
+    "recovered": [
+      {
+        "id": "12480801",
+        "ways": {
+          "from": "921219577",
+          "via": "627582868",
+          "to": "921219576"
+        },
+        "via_nodes": [
+          "2280678836",
+          "3734588280"
+        ],
+        "connection": {
+          "from": "921219577#5",
+          "to": "921219576#0",
+          "fromLane": "4",
+          "toLane": "4"
+        }
+      }
+    ],
+    "skipped": {
+      "11955920": "outside_supported_case",
+      "11955921": "outside_supported_case",
+      "11955922": "outside_supported_case",
+      "11955923": "outside_supported_case",
+      "11955924": "outside_supported_case",
+      "12337814": "outside_supported_case",
+      "12366541": "outside_supported_case",
+      "12366542": "outside_supported_case",
+      "12366543": "outside_supported_case",
+      "12366544": "outside_supported_case",
+      "12366545": "outside_supported_case",
+      "12475807": "outside_supported_case",
+      "12482085": "outside_supported_case",
+      "12552075": "outside_supported_case",
+      "12552076": "outside_supported_case",
+      "12552077": "outside_supported_case",
+      "13903067": "outside_supported_case",
+      "14314681": "outside_supported_case",
+      "14924709": "outside_supported_case",
+      "15584448": "outside_supported_case",
+      "15584450": "outside_supported_case",
+      "15584451": "outside_supported_case",
+      "15877224": "outside_supported_case",
+      "16315083": "outside_supported_case",
+      "16315084": "outside_supported_case",
+      "16315094": "outside_supported_case",
+      "16315095": "outside_supported_case",
+      "5464330": "outside_supported_case",
+      "5464331": "outside_supported_case",
+      "5580835": "outside_supported_case",
+      "6594610": "outside_supported_case",
+      "6927649": "outside_supported_case"
+    }
+  },
+  "ignored_restrictions": [
+    "11955920",
+    "11955921",
+    "11955922",
+    "11955923",
+    "11955924",
+    "12337814",
+    "12366541",
+    "12366542",
+    "12366543",
+    "12366544",
+    "12366545",
+    "12475807",
+    "12482085",
+    "12552075",
+    "12552076",
+    "12552077",
+    "13903067",
+    "14314681",
+    "14924709",
+    "15584448",
+    "15584450",
+    "15584451",
+    "15877224",
+    "16315083",
+    "16315084",
+    "16315094",
+    "16315095",
+    "5464330",
+    "5464331",
+    "5580835",
+    "6594610",
+    "6927649"
+  ],
+  "signals": {
+    "changed": 38,
+    "matched": 38,
+    "matches": [
+      {
+        "id": "3003",
+        "tls": "cluster_595760135_875533115",
+        "distance_m": 2.1,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "1123",
+        "tls": "cluster_13357661521_13357661531_13357661535_13357661536_#1more",
+        "distance_m": 2.1,
+        "previous_s": 120,
+        "cycle_s": 159,
+        "changed": true
+      },
+      {
+        "id": "126",
+        "tls": "seoul126",
+        "distance_m": 2.7,
+        "previous_s": 120,
+        "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "44",
+        "tls": "cluster_2279499521_414684892_595750379_595750380",
+        "distance_m": 2.9,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "29",
+        "tls": "cluster_11356103035_11356103036_11356103039_11356103040_#10more",
+        "distance_m": 2.9,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "1691",
+        "tls": "cluster_11076288675_436839042_5837290901_5837290903_#4more",
+        "distance_m": 3.0,
+        "previous_s": 120,
+        "cycle_s": 169,
+        "changed": true
+      },
+      {
+        "id": "800",
+        "tls": "cluster_4659748181_4659748185",
+        "distance_m": 3.3,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "2214",
+        "tls": "cluster_2280678849_2280678850_733859234_733859260_#5more",
+        "distance_m": 3.3,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "33005",
+        "tls": "cluster_595750353_595750392_6718773109",
+        "distance_m": 3.6,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3048",
+        "tls": "cluster_13917078819_3828399480_3828399481",
+        "distance_m": 3.9,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "2949",
+        "tls": "cluster_12364277628_12364277630_12364277637_12364277640_#12more",
+        "distance_m": 4.1,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3022",
+        "tls": "cluster_13357661537_13358779140_13358779141_13358779142_#4more",
+        "distance_m": 4.2,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "23016",
+        "tls": "cluster_13925231400_13925231402_436876608_4659739480",
+        "distance_m": 4.8,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3023",
+        "tls": "cluster_13358779118_13358779134_13358779148_13358779149_#3more",
+        "distance_m": 6.0,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "42",
+        "tls": "cluster_5093795923_595748067_595748075_8952758988",
+        "distance_m": 6.1,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3002",
+        "tls": "cluster_13917078834_595750358_595750359",
+        "distance_m": 6.8,
+        "previous_s": 120,
+        "cycle_s": 159,
+        "changed": true
+      },
+      {
+        "id": "1680",
+        "tls": "cluster_10829592346_10829592355_10829592360_11087433192_#2more",
+        "distance_m": 7.1,
+        "previous_s": 120,
+        "cycle_s": 140,
+        "changed": true
+      },
+      {
+        "id": "2237",
+        "tls": "cluster_3240699901_9429745806",
+        "distance_m": 7.4,
+        "previous_s": 120,
+        "cycle_s": 150,
+        "changed": true
+      },
+      {
+        "id": "3005",
+        "tls": "cluster_595750354_6718773098_6718773103",
+        "distance_m": 7.4,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "2216",
+        "tls": "872558200",
+        "distance_m": 7.5,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3016",
+        "tls": "cluster_13925231412_1814908735_2282833722_4646498111_#1more",
+        "distance_m": 7.7,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "1698",
+        "tls": "733125897",
+        "distance_m": 7.7,
+        "previous_s": 120,
+        "cycle_s": 170,
+        "changed": true
+      },
+      {
+        "id": "1980",
+        "tls": "cluster_14191167434_14191167435_4666472127_5965529939_#1more",
+        "distance_m": 8.3,
+        "previous_s": 120,
+        "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "22947",
+        "tls": "cluster_3828399236_734690982",
+        "distance_m": 9.1,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "21681",
+        "tls": "11328905713",
+        "distance_m": 9.3,
+        "previous_s": 120,
+        "cycle_s": 140,
+        "changed": true
+      },
+      {
+        "id": "23023",
+        "tls": "cluster_13358779135_13358779153_4636880944",
+        "distance_m": 9.8,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "21691",
+        "tls": "cluster_11076288682_1430635632_5837290912",
+        "distance_m": 11.0,
+        "previous_s": 120,
+        "cycle_s": 169,
+        "changed": true
+      },
+      {
+        "id": "2948",
+        "tls": "14013841933",
+        "distance_m": 11.9,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "4868",
+        "tls": "13894950331",
+        "distance_m": 12.0,
+        "previous_s": 120,
+        "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "2003",
+        "tls": "cluster_765257944_765257970",
+        "distance_m": 12.3,
+        "previous_s": 120,
+        "cycle_s": 150,
+        "changed": true
+      },
+      {
+        "id": "27",
+        "tls": "cluster_2279487923_595746637_595746640_6718748887_#2more",
+        "distance_m": 12.9,
+        "previous_s": 120,
+        "cycle_s": 159,
+        "changed": true
+      },
+      {
+        "id": "2215",
+        "tls": "875533131",
+        "distance_m": 13.3,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "1981",
+        "tls": "cluster_12364251898_13894970950_14191167427_14191167428_#3more",
+        "distance_m": 15.5,
+        "previous_s": 120,
+        "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "1682",
+        "tls": "11076288634",
+        "distance_m": 17.5,
+        "previous_s": 120,
+        "cycle_s": 170,
+        "changed": true
+      },
+      {
+        "id": "2972",
+        "tls": "cluster_13925231430_2280678844",
+        "distance_m": 19.4,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "2129",
+        "tls": "cluster_11069243725_11069243726_436859330_5982510510_#3more",
+        "distance_m": 20.3,
+        "previous_s": 120,
+        "cycle_s": 219,
+        "changed": true
+      },
+      {
+        "id": "2966",
+        "tls": "2280854083",
+        "distance_m": 23.0,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "2947",
+        "tls": "734690987",
+        "distance_m": 23.8,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      }
+    ]
+  }
+}

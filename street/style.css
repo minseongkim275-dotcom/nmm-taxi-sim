@@ -8,7 +8,7 @@ header{border-bottom:1px solid var(--line);background:#101a25}
 header .shell,.brand,nav,.row,.heading,.player,.help,.reportTop,footer{display:flex;align-items:center;justify-content:space-between}
 header .shell{min-height:67px;gap:10px}
 .brand{gap:12px;color:var(--text);letter-spacing:-.6px;font-size:18px;font-weight:750}
-nav{gap:25px;font-weight:600}
+nav{gap:25px;font-weight:600;flex-wrap:wrap}
 nav a{color:var(--muted)}
 nav [aria-current]{color:var(--gold)}
 section{padding-top:26px;scroll-margin-top:4px}

@@ -173,7 +173,7 @@ export function drawBase(g,c,data,geometry,map) {
   }
 }
 
-function vehicle(g,p,k) {
+export function vehicle(g,p,k) {
   const taxi=p.kind==="taxi";
   const paint=taxi?gold:carPaint[(p.id.charCodeAt(1)+Number(p.id.slice(-1)))%carPaint.length];
   // All paint, including lights, stays inside the tested 4.6 × 1.8 m rectangle.

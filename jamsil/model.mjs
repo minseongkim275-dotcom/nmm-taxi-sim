@@ -1,0 +1,73 @@
+import {createGeometry, sampleIndex} from "../street/geometry.mjs";
+import {pedestriansAt} from "../street/pedestrians.mjs";
+
+export function lightState(controller,t) {
+  const period=controller.phases.reduce((n,[d])=>n+d,0);
+  let left=((t-controller.offset)%period+period)%period;
+  for(const [duration,state] of controller.phases) {
+    if(left<duration) return state;
+    left-=duration;
+  }
+}
+
+export function joinReplay(atlas,clip) {
+  if(!clip.version || atlas.version!==clip.version) throw Error("도로망과 재생 파일의 버전이 다릅니다. 새로고침해 주세요.");
+  const stops={}, selected=new Set();
+  for(const [side,site] of Object.entries(clip.sites)) {
+    const id=atlas.lanes.findIndex(l=>l.id===site.lane);
+    if(id<0) throw Error("승차장에 연결된 차로를 찾을 수 없습니다.");
+    stops[side]=[id,site.start,site.end];
+    selected.add(id);
+    atlas.lanes.forEach((l,i)=>{if(l.edge===site.edge) selected.add(i)});
+  }
+  // A clip only uses a small portion of the district. Include intermediate
+  // turn lanes a vehicle can traverse between observations.
+  for(const v of clip.vehicles) for(const a of v.track) selected.add(a[1]);
+  const geometryLanes=new Array(atlas.lanes.length);
+  for(const i of selected) {
+    const lane=geometryLanes[i]=atlas.lanes[i];
+    for(const j of lane.next??[]) if(atlas.lanes[j]?.type==="internal") selected.add(j);
+  }
+  const geometry=createGeometry(geometryLanes);
+  return {...atlas,...clip,stops,geometry};
+}
+
+export function moving(scene,t) {
+  const {geometry}=scene, cars=[];
+  let taxis=0, stopped=0;
+  for(const {id,kind,track} of scene.vehicles) {
+    if(t<track[0][0] || t>track.at(-1)[0]) continue;
+    const pose=geometry.vehicleAt(track,t);
+    if(!pose) continue;
+    const i=sampleIndex(track,t), a=track[i], b=track[i+1];
+    const speed=b ? a[3]+(b[3]-a[3])*(t-a[0])/(b[0]-a[0]) : a[3];
+    if(kind==="taxi") taxis++;
+    if(speed<.1) stopped++;
+    cars.push({...pose,id,kind,speed});
+  }
+  const people=pedestriansAt(scene,geometry,t);
+  return {cars,people,taxis,stopped,t};
+}
+
+export function viewport(w,h,x,y,width,height) {
+  return {w,h,x,y,k:Math.min(w/width,h/height)};
+}
+
+export function viewAt(c,x,y,k) {
+  const scale=Math.min(36,Math.max(.035,k));
+  return {...c,k:scale,x:c.x+(x-c.w/2)*(1/c.k-1/scale),y:c.y-(y-c.h/2)*(1/c.k-1/scale)};
+}
+
+const bounds=new WeakMap();
+export function inView(shape,c,margin=6) {
+  if(!bounds.has(shape)) {
+    let west=Infinity,east=-Infinity,north=-Infinity,south=Infinity;
+    for(const [x,y] of shape.points) {
+      west=Math.min(west,x); east=Math.max(east,x); north=Math.max(north,y); south=Math.min(south,y);
+    }
+    bounds.set(shape,[west,south,east,north]);
+  }
+  const [west,south,east,north]=bounds.get(shape);
+  const w=c.w/(2*c.k)+margin,h=c.h/(2*c.k)+margin;
+  return west<=c.x+w && east>=c.x-w && south<=c.y+h && north>=c.y-h;
+}

@@ -53,7 +53,8 @@ def network(source):
     )
 
 
-def trajectories(source, lanes):
+def trajectories(source, lanes, crossings=(":J_c0",)):
+    crossings = frozenset(crossings)
     by_id = {lane["id"]: i for i, lane in enumerate(lanes)}
     vehicles, people = {}, {}
     for _, step in ET.iterparse(source):
@@ -82,7 +83,7 @@ def trajectories(source, lanes):
                     t,
                     round(float(p.get("x")), 2),
                     round(float(p.get("y")), 2),
-                    int(p.get("edge") == ":J_c0"),
+                    int(p.get("edge") in crossings),
                 ]
             )
         step.clear()
