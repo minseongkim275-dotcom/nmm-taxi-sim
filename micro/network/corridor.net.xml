@@ -1,0 +1,158 @@
+<?xml version='1.0' encoding='utf-8'?>
+<net xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.20" junctionCornerDetail="5" junctionLinkDetail="12" limitTurnSpeed="5.50" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+  <location netOffset="0.00,0.00" convBoundary="-592.00,-275.00,543.00,595.00" origBoundary="-592.00,-275.00,543.00,595.00" projParameter="!" />
+  <edge id=":E_w0" function="walkingarea">
+    <lane id=":E_w0_0" index="0" allow="pedestrian" speed="2.78" length="24.90" width="4.50" shape="543.39,121.17 543.56,125.67 542.44,96.29 542.61,100.79" />
+  </edge>
+  <edge id=":J_0" function="internal">
+    <lane id=":J_0_0" index="0" allow="passenger taxi" speed="13.89" length="30.14" width="3.40" shape="-1.18,143.17 -5.00,143.25 -8.20,143.32 -10.93,143.35 -13.30,143.35 -15.47,143.30 -17.57,143.20 -19.73,143.03 -22.10,142.79 -24.80,142.46 -27.97,142.04 -31.76,141.51" />
+    <lane id=":J_0_1" index="1" allow="passenger taxi" speed="13.89" length="30.14" width="3.40" shape="-1.25,139.77 -5.00,139.85 -8.15,139.92 -10.82,139.95 -13.16,139.95 -15.29,139.90 -17.35,139.80 -19.48,139.64 -21.80,139.40 -24.45,139.08 -27.57,138.66 -31.28,138.15" />
+    <lane id=":J_0_2" index="2" allow="passenger taxi" speed="13.89" length="30.14" width="3.40" shape="-1.32,136.37 -5.01,136.45 -8.10,136.51 -10.72,136.55 -13.02,136.55 -15.11,136.50 -17.13,136.40 -19.22,136.24 -21.50,136.01 -24.10,135.69 -27.16,135.28 -30.81,134.78" />
+  </edge>
+  <edge id=":J_3" function="internal">
+    <lane id=":J_3_0" index="0" allow="passenger taxi" speed="13.89" length="35.53" width="3.40" shape="-9.05,117.55 -15.36,152.59" />
+    <lane id=":J_3_1" index="1" allow="passenger taxi" speed="13.89" length="35.53" width="3.40" shape="-12.41,117.01 -18.69,151.91" />
+  </edge>
+  <edge id=":J_5" function="internal">
+    <lane id=":J_5_0" index="0" allow="passenger taxi" speed="13.89" length="28.50" width="3.40" shape="-29.39,124.68 -25.95,125.16 -23.05,125.54 -20.59,125.84 -18.44,126.06 -16.47,126.21 -14.56,126.30 -12.58,126.34 -10.41,126.34 -7.93,126.31 -5.02,126.25 -1.53,126.18" />
+    <lane id=":J_5_1" index="1" allow="passenger taxi" speed="13.89" length="28.50" width="3.40" shape="-29.87,128.04 -26.35,128.53 -23.40,128.92 -20.89,129.23 -18.70,129.45 -16.69,129.61 -14.74,129.70 -12.73,129.74 -10.52,129.74 -7.99,129.71 -5.01,129.65 -1.46,129.58" />
+    <lane id=":J_5_2" index="2" allow="passenger taxi" speed="13.89" length="28.50" width="3.40" shape="-30.34,131.41 -26.76,131.91 -23.75,132.31 -21.20,132.62 -18.96,132.85 -16.91,133.01 -14.92,133.10 -12.87,133.15 -10.62,133.15 -8.04,133.11 -5.01,133.05 -1.39,132.97" />
+  </edge>
+  <edge id=":J_8" function="internal">
+    <lane id=":J_8_0" index="0" allow="passenger taxi" speed="13.89" length="35.25" width="3.40" shape="-25.35,150.56 -19.12,115.94" />
+    <lane id=":J_8_1" index="1" allow="passenger taxi" speed="13.89" length="35.25" width="3.40" shape="-22.02,151.24 -15.76,116.48" />
+  </edge>
+  <edge id=":J_c0" function="crossing" crossingEdges="toW fromW">
+    <lane id=":J_c0_0" index="0" allow="pedestrian" speed="2.78" length="23.40" width="6.00" shape="-29.23,145.10 -25.98,121.92" />
+  </edge>
+  <edge id=":J_w0" function="walkingarea">
+    <lane id=":J_w0_0" index="0" allow="pedestrian" speed="2.78" length="12.12" width="4.50" shape="-13.69,152.92 -9.28,153.82 -1.05,149.37 -1.14,144.87 -4.54,145.16 -7.41,145.87 -9.76,147.00 -11.59,148.55 -12.90,150.53" />
+  </edge>
+  <edge id=":J_w1" function="walkingarea">
+    <lane id=":J_w1_0" index="0" allow="pedestrian" speed="2.78" length="5.38" width="4.50" shape="-1.57,124.48 -1.66,119.98 -2.93,118.53 -7.37,117.82 -7.51,119.89 -7.21,121.58 -6.46,122.88 -5.28,123.80 -3.64,124.33" />
+  </edge>
+  <edge id=":J_w2" function="walkingarea">
+    <lane id=":J_w2_0" index="0" allow="pedestrian" speed="2.78" length="6.80" width="6.00" shape="-20.80,115.67 -25.24,114.96 -28.53,118.54 -29.16,122.99 -26.97,123.06 -25.10,122.62 -23.55,121.66 -22.32,120.18 -21.40,118.18" />
+  </edge>
+  <edge id=":J_w3" function="walkingarea">
+    <lane id=":J_w3_0" index="0" allow="pedestrian" speed="2.78" length="5.08" width="6.00" shape="-31.99,143.20 -32.62,147.65 -31.43,149.33 -27.02,150.22 -26.81,148.32 -27.02,146.71 -27.64,145.39 -28.68,144.36 -30.13,143.63" />
+  </edge>
+  <edge id=":N_w0" function="walkingarea">
+    <lane id=":N_w0_0" index="0" allow="pedestrian" speed="2.78" length="18.10" width="4.50" shape="-112.08,593.97 -116.53,593.29 -94.19,596.71 -98.64,596.03" />
+  </edge>
+  <edge id=":S_w0" function="walkingarea">
+    <lane id=":S_w0_0" index="0" allow="pedestrian" speed="2.78" length="18.10" width="4.50" shape="66.64,-273.75 71.07,-272.92 48.85,-277.08 53.28,-276.25" />
+  </edge>
+  <edge id=":W_w0" function="walkingarea">
+    <lane id=":W_w0_0" index="0" allow="pedestrian" speed="2.78" length="24.90" width="4.50" shape="-589.85,7.81 -588.90,3.41 -595.10,32.15 -594.15,27.75" />
+  </edge>
+  <edge id="fromE" from="E" to="J" priority="-1" shape="543.00,110.98 493.00,112.89 448.00,114.61 403.00,116.33 358.00,118.63 313.00,121.13 268.00,123.53 223.00,126.03 178.00,127.44 133.00,129.35 88.00,131.53 43.00,133.75 -17.00,135.00">
+    <lane id="fromE_0" index="0" allow="pedestrian" speed="13.89" length="545.02" width="4.50" shape="543.48,123.42 493.48,125.33 448.48,127.05 403.56,128.77 358.66,131.06 313.68,133.56 268.68,135.96 223.54,138.47 178.46,139.88 133.57,141.79 88.61,143.97 43.44,146.19 -1.10,147.12" />
+    <lane id="fromE_1" index="1" allow="taxi" speed="13.89" length="545.02" width="3.40" shape="543.32,119.47 493.32,121.38 448.32,123.10 403.38,124.82 358.45,127.12 313.46,129.62 268.46,132.02 223.37,134.52 178.31,135.93 133.39,137.84 88.42,140.02 43.30,142.25 -1.18,143.17" changeLeft="authority" changeRight="authority" />
+    <lane id="fromE_2" index="2" allow="passenger" speed="13.89" length="545.02" width="3.40" shape="543.19,116.08 493.19,117.99 448.19,119.71 403.23,121.43 358.27,123.72 313.28,126.22 268.28,128.62 223.22,131.13 178.19,132.54 133.23,134.44 88.25,136.62 43.18,138.85 -1.25,139.77" changeLeft="authority" changeRight="authority" />
+    <lane id="fromE_3" index="3" allow="passenger" speed="13.89" length="545.02" width="3.40" shape="543.06,112.68 493.06,114.59 448.06,116.31 403.08,118.03 358.09,120.33 313.09,122.83 268.09,125.23 223.07,127.73 178.06,129.14 133.08,131.05 88.08,133.23 43.06,135.45 -1.32,136.37" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="fromN" from="N" to="J" priority="-1" shape="-105.36,595.00 -99.24,555.00 -91.70,510.00 -82.95,465.00 -74.20,420.00 -65.62,375.00 -56.58,330.00 -47.44,285.00 -38.29,240.00 -29.15,195.00 -17.00,135.00">
+    <lane id="fromN_0" index="0" allow="pedestrian" speed="13.89" length="451.81" width="4.50" shape="-114.31,593.63 -108.18,553.57 -100.61,508.39 -91.83,463.27 -83.09,418.29 -74.50,373.26 -65.45,328.21 -56.31,283.20 -47.16,238.20 -38.02,193.20 -29.23,149.78" />
+    <lane id="fromN_1" index="1" allow="passenger taxi" speed="13.89" length="451.81" width="3.40" shape="-110.40,594.23 -104.28,554.19 -96.72,509.09 -87.96,464.03 -79.21,419.04 -70.63,374.02 -61.58,328.99 -52.44,283.98 -43.29,238.98 -34.15,193.99 -25.35,150.56" changeLeft="authority" changeRight="authority" />
+    <lane id="fromN_2" index="2" allow="passenger taxi" speed="13.89" length="451.81" width="3.40" shape="-107.04,594.74 -100.92,554.73 -93.37,509.70 -84.62,464.68 -75.87,419.68 -67.29,374.67 -58.25,329.66 -49.11,284.66 -39.96,239.66 -30.82,194.66 -22.02,151.24" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="fromS" from="S" to="J" priority="-1" shape="59.96,-275.00 53.39,-240.00 45.11,-195.00 35.85,-150.00 26.52,-105.00 17.99,-60.00 9.53,-15.00 1.06,30.00 -7.42,75.00 -17.00,135.00">
+    <lane id="fromS_0" index="0" allow="pedestrian" speed="13.89" length="398.57" width="4.50" shape="68.85,-273.33 62.29,-238.35 53.99,-193.27 44.71,-148.17 35.40,-103.24 26.88,-58.32 18.42,-13.33 9.95,31.67 1.50,76.55 -5.15,118.17" />
+    <lane id="fromS_1" index="1" allow="passenger taxi" speed="13.89" length="398.57" width="3.40" shape="64.97,-274.06 58.40,-239.07 50.12,-194.02 40.84,-148.97 31.52,-104.01 23.00,-59.05 14.54,-14.06 6.07,30.94 -2.40,75.87 -9.05,117.55" changeLeft="authority" changeRight="authority" />
+    <lane id="fromS_2" index="2" allow="passenger taxi" speed="13.89" length="398.57" width="3.40" shape="61.63,-274.69 55.06,-239.69 46.78,-194.67 37.51,-149.66 28.19,-104.67 19.66,-59.68 11.20,-14.69 2.73,30.31 -5.75,75.29 -12.41,117.01" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="fromW" from="W" to="J" priority="-1" shape="-592.00,17.78 -527.00,31.79 -482.00,41.49 -437.00,50.60 -392.00,59.72 -347.00,68.84 -302.00,77.97 -257.00,87.37 -212.00,97.35 -167.00,107.34 -122.00,117.28 -77.00,126.58 -17.00,135.00">
+    <lane id="fromW_0" index="0" allow="pedestrian" speed="13.89" length="572.75" width="4.50" shape="-589.38,5.61 -524.38,19.62 -479.45,29.30 -434.53,38.40 -389.53,47.52 -344.53,56.64 -299.49,65.78 -254.38,75.20 -209.30,85.20 -164.31,95.18 -119.40,105.10 -74.87,114.31 -28.85,120.77" />
+    <lane id="fromW_1" index="1" allow="taxi" speed="13.89" length="572.75" width="3.40" shape="-590.21,9.47 -525.21,23.48 -480.26,33.17 -435.31,42.27 -390.31,51.39 -345.31,60.51 -300.29,69.64 -255.21,79.06 -210.16,89.05 -165.16,99.04 -120.22,108.97 -75.55,118.20 -29.39,124.68" changeLeft="authority" changeRight="authority" />
+    <lane id="fromW_2" index="2" allow="passenger" speed="13.89" length="572.75" width="3.40" shape="-590.93,12.79 -525.93,26.80 -480.96,36.50 -435.99,45.60 -390.99,54.72 -345.99,63.84 -300.97,72.97 -255.93,82.38 -210.90,92.37 -165.90,102.36 -120.93,112.29 -76.13,121.55 -29.87,128.04" changeLeft="authority" changeRight="authority" />
+    <lane id="fromW_3" index="3" allow="passenger" speed="13.89" length="572.75" width="3.40" shape="-591.64,16.12 -526.64,30.13 -481.65,39.83 -436.66,48.93 -391.66,58.05 -346.66,67.17 -301.66,76.30 -256.64,85.71 -211.63,95.69 -166.63,105.68 -121.64,115.62 -76.71,124.90 -30.34,131.41" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="toE" from="J" to="E" priority="-1" shape="-17.00,135.00 43.00,133.75 88.00,131.53 133.00,129.35 178.00,127.44 223.00,126.03 268.00,123.53 313.00,121.13 358.00,118.63 403.00,116.33 448.00,114.61 493.00,112.89 543.00,110.98">
+    <lane id="toE_0" index="0" allow="pedestrian" speed="13.89" length="544.78" width="4.50" shape="-1.62,122.23 42.56,121.31 87.39,119.09 132.43,116.91 177.54,115.00 222.46,113.59 267.32,111.10 312.32,108.70 357.34,106.20 402.44,103.89 447.52,102.17 492.52,100.45 542.52,98.54" />
+    <lane id="toE_1" index="1" allow="taxi" speed="13.89" length="544.78" width="3.40" shape="-1.53,126.18 42.70,125.25 87.58,123.04 132.61,120.86 177.69,118.95 222.63,117.54 267.54,115.04 312.54,112.64 357.55,110.14 402.62,107.84 447.68,106.12 492.68,104.40 542.68,102.49" changeLeft="authority" changeRight="authority" />
+    <lane id="toE_2" index="2" allow="passenger" speed="13.89" length="544.78" width="3.40" shape="-1.46,129.58 42.82,128.65 87.75,126.44 132.77,124.26 177.81,122.34 222.78,120.93 267.72,118.44 312.72,116.04 357.73,113.54 402.77,111.23 447.81,109.51 492.81,107.79 542.81,105.88" changeLeft="authority" changeRight="authority" />
+    <lane id="toE_3" index="3" allow="passenger" speed="13.89" length="544.78" width="3.40" shape="-1.39,132.97 42.94,132.05 87.92,129.83 132.92,127.65 177.94,125.74 222.93,124.33 267.91,121.83 312.91,119.43 357.91,116.93 402.92,114.63 447.94,112.91 492.94,111.19 542.94,109.28" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="toN" from="J" to="N" priority="-1" shape="-17.00,135.00 -29.15,195.00 -38.29,240.00 -47.44,285.00 -56.58,330.00 -65.62,375.00 -74.20,420.00 -82.95,465.00 -91.70,510.00 -99.24,555.00 -105.36,595.00">
+    <lane id="toN_0" index="0" allow="pedestrian" speed="13.89" length="451.30" width="4.50" shape="-11.49,153.37 -20.28,196.80 -29.42,241.80 -38.57,286.80 -47.71,331.79 -56.74,376.74 -65.31,421.71 -74.07,466.73 -82.79,511.61 -90.30,556.43 -96.41,596.37" />
+    <lane id="toN_1" index="1" allow="passenger taxi" speed="13.89" length="451.30" width="3.40" shape="-15.36,152.59 -24.15,196.01 -33.29,241.02 -42.44,286.02 -51.58,331.01 -60.61,375.98 -69.19,420.96 -77.94,465.97 -86.68,510.91 -94.20,555.81 -100.32,595.77" changeLeft="authority" changeRight="authority" />
+    <lane id="toN_2" index="2" allow="passenger taxi" speed="13.89" length="451.30" width="3.40" shape="-18.69,151.91 -27.48,195.34 -36.62,240.34 -45.77,285.34 -54.91,330.34 -63.95,375.33 -72.53,420.32 -81.28,465.32 -90.03,510.30 -97.56,555.27 -103.68,595.26" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="toS" from="J" to="S" priority="-1" shape="-17.00,135.00 -7.42,75.00 1.06,30.00 9.53,-15.00 17.99,-60.00 26.52,-105.00 35.85,-150.00 45.11,-195.00 53.39,-240.00 59.96,-275.00">
+    <lane id="toS_0" index="0" allow="pedestrian" speed="13.89" length="398.86" width="4.50" shape="-23.02,115.32 -16.34,73.45 -7.83,28.33 0.64,-16.67 9.10,-61.68 17.64,-106.76 26.99,-151.83 36.23,-196.73 44.49,-241.65 51.07,-276.67" />
+    <lane id="toS_1" index="1" allow="passenger taxi" speed="13.89" length="398.86" width="3.40" shape="-19.12,115.94 -12.44,74.13 -3.95,29.06 4.52,-15.94 12.98,-60.95 21.52,-105.99 30.86,-151.03 40.10,-195.98 48.38,-240.93 54.95,-275.94" changeLeft="authority" changeRight="authority" />
+    <lane id="toS_2" index="2" allow="passenger taxi" speed="13.89" length="398.86" width="3.40" shape="-15.76,116.48 -9.09,74.71 -0.61,29.69 7.86,-15.31 16.32,-60.32 24.85,-105.33 34.19,-150.34 43.44,-195.33 51.72,-240.31 58.29,-275.31" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <edge id="toW" from="J" to="W" priority="-1" shape="-17.00,135.00 -77.00,126.58 -122.00,117.28 -167.00,107.34 -212.00,97.35 -257.00,87.37 -302.00,77.97 -347.00,68.84 -392.00,59.72 -437.00,50.60 -482.00,41.49 -527.00,31.79 -592.00,17.78">
+    <lane id="toW_0" index="0" allow="pedestrian" speed="13.89" length="573.77" width="4.50" shape="-32.31,145.42 -79.13,138.85 -124.60,129.46 -169.69,119.50 -214.70,109.50 -259.62,99.54 -304.51,90.16 -349.47,81.04 -394.47,71.92 -439.47,62.80 -484.55,53.68 -529.62,43.96 -594.62,29.95" />
+    <lane id="toW_1" index="1" allow="taxi" speed="13.89" length="573.77" width="3.40" shape="-31.76,141.51 -78.45,134.96 -123.78,125.59 -168.84,115.64 -213.84,105.65 -258.79,95.68 -303.71,86.30 -348.69,77.17 -393.69,68.05 -438.69,58.93 -483.74,49.81 -528.79,40.10 -593.79,26.09" changeLeft="authority" changeRight="authority" />
+    <lane id="toW_2" index="2" allow="passenger" speed="13.89" length="573.77" width="3.40" shape="-31.28,138.15 -77.87,131.61 -123.07,122.27 -168.10,112.32 -213.10,102.33 -258.07,92.36 -303.03,82.97 -348.01,73.84 -393.01,64.72 -438.01,55.60 -483.04,46.48 -528.07,36.78 -593.07,22.77" changeLeft="authority" changeRight="authority" />
+    <lane id="toW_3" index="3" allow="passenger" speed="13.89" length="573.77" width="3.40" shape="-30.81,134.78 -77.29,128.26 -122.36,118.94 -167.37,109.00 -212.37,99.01 -257.36,89.03 -302.34,79.64 -347.34,70.51 -392.34,61.39 -437.34,52.27 -482.35,43.15 -527.36,33.45 -592.36,19.44" changeLeft="authority" changeRight="authority" />
+  </edge>
+  <tlLogic id="J" type="static" programID="0" offset="0">
+    <phase duration="52" state="GGGrrGGGrrr" />
+    <phase duration="4" state="yyyrryyyrrr" />
+    <phase duration="2" state="rrrrrrrrrrr" />
+    <phase duration="10" state="rrrGGrrrGGr" />
+    <phase duration="18" state="rrrGGrrrGGG" />
+    <phase duration="26" state="rrrGGrrrGGr" />
+    <phase duration="4" state="rrryyrrryyr" />
+    <phase duration="4" state="rrrrrrrrrrr" />
+  </tlLogic>
+  <junction id="E" type="dead_end" x="543.00" y="110.98" incLanes="toE_0 toE_1 toE_2 toE_3" intLanes="" shape="543.00,110.98 542.44,96.29 543.00,110.98" />
+  <junction id="J" type="traffic_light" x="-17.00" y="135.00" incLanes="fromE_0 fromE_1 fromE_2 fromE_3 fromS_0 fromS_1 fromS_2 fromW_0 fromW_1 fromW_2 fromW_3 fromN_0 fromN_1 fromN_2 :J_w3_0" intLanes=":J_0_0 :J_0_1 :J_0_2 :J_3_0 :J_3_1 :J_5_0 :J_5_1 :J_5_2 :J_8_0 :J_8_1 :J_c0_0" shape="-1.05,149.37 -1.66,119.98 -2.47,119.83 -2.73,119.63 -2.89,119.35 -2.96,118.98 -2.93,118.53 -25.24,114.96 -25.89,117.12 -26.38,117.83 -26.99,118.31 -27.70,118.54 -28.53,118.54 -32.62,147.65 -31.83,147.93 -31.58,148.18 -31.43,148.49 -31.38,148.88 -31.43,149.33 -9.28,153.82 -7.98,151.41 -6.79,150.56 -5.24,149.93 -3.32,149.54">
+    <request index="0" response="10000000000" foes="11100011000" cont="0" />
+    <request index="1" response="10000000000" foes="11100011000" cont="0" />
+    <request index="2" response="10000000000" foes="11100011000" cont="0" />
+    <request index="3" response="00011100111" foes="00011100111" cont="0" />
+    <request index="4" response="00011100111" foes="00011100111" cont="0" />
+    <request index="5" response="10000000000" foes="11100011000" cont="0" />
+    <request index="6" response="10000000000" foes="11100011000" cont="0" />
+    <request index="7" response="10000000000" foes="11100011000" cont="0" />
+    <request index="8" response="00011100111" foes="00011100111" cont="0" />
+    <request index="9" response="00011100111" foes="00011100111" cont="0" />
+    <request index="10" response="00000000000" foes="00011100111" cont="0" />
+  </junction>
+  <junction id="N" type="dead_end" x="-105.36" y="595.00" incLanes="toN_0 toN_1 toN_2" intLanes="" shape="-105.36,595.00 -94.19,596.71 -105.36,595.00" />
+  <junction id="S" type="dead_end" x="59.96" y="-275.00" incLanes="toS_0 toS_1 toS_2" intLanes="" shape="59.96,-275.00 48.85,-277.08 59.96,-275.00" />
+  <junction id="W" type="dead_end" x="-592.00" y="17.78" incLanes="toW_0 toW_1 toW_2 toW_3" intLanes="" shape="-592.00,17.78 -595.10,32.15 -592.00,17.78" />
+  <connection from="fromE" to="toW" fromLane="1" toLane="1" via=":J_0_0" tl="J" linkIndex="0" dir="s" state="o" />
+  <connection from="fromE" to="toW" fromLane="2" toLane="2" via=":J_0_1" tl="J" linkIndex="1" dir="s" state="o" />
+  <connection from="fromE" to="toW" fromLane="3" toLane="3" via=":J_0_2" tl="J" linkIndex="2" dir="s" state="o" />
+  <connection from="fromN" to="toS" fromLane="1" toLane="1" via=":J_8_0" tl="J" linkIndex="8" dir="s" state="o" />
+  <connection from="fromN" to="toS" fromLane="2" toLane="2" via=":J_8_1" tl="J" linkIndex="9" dir="s" state="o" />
+  <connection from="fromS" to="toN" fromLane="1" toLane="1" via=":J_3_0" tl="J" linkIndex="3" dir="s" state="o" />
+  <connection from="fromS" to="toN" fromLane="2" toLane="2" via=":J_3_1" tl="J" linkIndex="4" dir="s" state="o" />
+  <connection from="fromW" to="toE" fromLane="1" toLane="1" via=":J_5_0" tl="J" linkIndex="5" dir="s" state="o" />
+  <connection from="fromW" to="toE" fromLane="2" toLane="2" via=":J_5_1" tl="J" linkIndex="6" dir="s" state="o" />
+  <connection from="fromW" to="toE" fromLane="3" toLane="3" via=":J_5_2" tl="J" linkIndex="7" dir="s" state="o" />
+  <connection from=":J_0" to="toW" fromLane="0" toLane="1" dir="s" state="M" />
+  <connection from=":J_0" to="toW" fromLane="1" toLane="2" dir="s" state="M" />
+  <connection from=":J_0" to="toW" fromLane="2" toLane="3" dir="s" state="M" />
+  <connection from=":J_3" to="toN" fromLane="0" toLane="1" dir="s" state="M" />
+  <connection from=":J_3" to="toN" fromLane="1" toLane="2" dir="s" state="M" />
+  <connection from=":J_5" to="toE" fromLane="0" toLane="1" dir="s" state="M" />
+  <connection from=":J_5" to="toE" fromLane="1" toLane="2" dir="s" state="M" />
+  <connection from=":J_5" to="toE" fromLane="2" toLane="3" dir="s" state="M" />
+  <connection from=":J_8" to="toS" fromLane="0" toLane="1" dir="s" state="M" />
+  <connection from=":J_8" to="toS" fromLane="1" toLane="2" dir="s" state="M" />
+  <connection from=":E_w0" to="fromE" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="toE" to=":E_w0" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":J_c0" to=":J_w2" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":J_w0" to="toN" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="fromE" to=":J_w0" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":J_w1" to="toE" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="fromS" to=":J_w1" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":J_w2" to="toS" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="fromW" to=":J_w2" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":J_w3" to=":J_c0" fromLane="0" toLane="0" tl="J" linkIndex="10" dir="s" state="M" />
+  <connection from=":J_w3" to="toW" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="fromN" to=":J_w3" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":N_w0" to="fromN" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="toN" to=":N_w0" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":S_w0" to="fromS" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="toS" to=":S_w0" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from=":W_w0" to="fromW" fromLane="0" toLane="0" dir="s" state="M" />
+  <connection from="toW" to=":W_w0" fromLane="0" toLane="0" dir="s" state="M" />
+</net>

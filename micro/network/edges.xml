@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<edges>
+  <edge id="fromN" from="N" to="J" speed="13.89" numLanes="2" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="-105.36,595 -99.24,555 -91.7,510 -82.95,465 -74.2,420 -65.62,375 -56.58,330 -47.44,285 -38.29,240 -29.15,195 -17,135" />
+  <edge id="toN" from="J" to="N" speed="13.89" numLanes="2" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="-17,135 -29.15,195 -38.29,240 -47.44,285 -56.58,330 -65.62,375 -74.2,420 -82.95,465 -91.7,510 -99.24,555 -105.36,595" />
+  <edge id="fromS" from="S" to="J" speed="13.89" numLanes="2" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="59.96,-275 53.39,-240 45.11,-195 35.85,-150 26.52,-105 17.99,-60 9.53,-15 1.06,30 -7.42,75 -17,135" />
+  <edge id="toS" from="J" to="S" speed="13.89" numLanes="2" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="-17,135 -7.42,75 1.06,30 9.53,-15 17.99,-60 26.52,-105 35.85,-150 45.11,-195 53.39,-240 59.96,-275" />
+  <edge id="fromE" from="E" to="J" speed="13.89" numLanes="3" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="543,110.98 493,112.89 448,114.61 403,116.33 358,118.63 313,121.13 268,123.53 223,126.03 178,127.44 133,129.35 88,131.53 43,133.75 -17,135" />
+  <edge id="toE" from="J" to="E" speed="13.89" numLanes="3" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="-17,135 43,133.75 88,131.53 133,129.35 178,127.44 223,126.03 268,123.53 313,121.13 358,118.63 403,116.33 448,114.61 493,112.89 543,110.98" />
+  <edge id="fromW" from="W" to="J" speed="13.89" numLanes="3" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="-592,17.78 -527,31.79 -482,41.49 -437,50.6 -392,59.72 -347,68.84 -302,77.97 -257,87.37 -212,97.35 -167,107.34 -122,117.28 -77,126.58 -17,135" />
+  <edge id="toW" from="J" to="W" speed="13.89" numLanes="3" width="3.4" sidewalkWidth="4.5" allow="passenger taxi" shape="-17,135 -77,126.58 -122,117.28 -167,107.34 -212,97.35 -257,87.37 -302,77.97 -347,68.84 -392,59.72 -437,50.6 -482,41.49 -527,31.79 -592,17.78" />
+</edges>

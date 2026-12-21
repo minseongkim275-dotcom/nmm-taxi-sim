@@ -1,0 +1,14 @@
+{
+  "source": "서울특별시 TOPIS 지점별 일자별 교통량 (2025년 7~9월)",
+  "source_url": "https://topis.seoul.go.kr/refRoom/openRefRoom_2.do",
+  "license": "공공누리 제1유형 (출처표시)",
+  "license_url": "https://data.seoul.go.kr/dataList/OA-22819/L/1/datasetView.do",
+  "retrieved_kst": "2026-12-21",
+  "script": "seoul/calibrate.py",
+  "input": "seoul/d44.csv",
+  "input_sha256": "9e794cfaf68ea3c814a305cb667180de6a442c08d0aad9980d4168047414cea0",
+  "output_sha256": "e2cfc4ef867f61de6e15a349b1b93f69fbe445d622b705ae92191fc33e6a651d",
+  "fit": "2025-07-01/2025-08-31",
+  "holdout": "2025-09-01/2025-09-30",
+  "method": "Calendar Saturday/Sunday by direction and KST hour, arithmetic mean"
+}

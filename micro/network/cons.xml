@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<connections>
+  <connection from="fromN" to="toS" fromLane="1" toLane="1" />
+  <connection from="fromN" to="toS" fromLane="2" toLane="2" />
+  <connection from="fromS" to="toN" fromLane="1" toLane="1" />
+  <connection from="fromS" to="toN" fromLane="2" toLane="2" />
+  <connection from="fromE" to="toW" fromLane="1" toLane="1" />
+  <connection from="fromE" to="toW" fromLane="2" toLane="2" />
+  <connection from="fromE" to="toW" fromLane="3" toLane="3" />
+  <connection from="fromW" to="toE" fromLane="1" toLane="1" />
+  <connection from="fromW" to="toE" fromLane="2" toLane="2" />
+  <connection from="fromW" to="toE" fromLane="3" toLane="3" />
+  <crossing node="J" edges="fromW toW" width="6" />
+</connections>

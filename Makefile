@@ -1,0 +1,52 @@
+.PHONY: check serve experiment baseline reproduce sumo-setup sumo-batch sumo-ablation sumo-replay sumo-example sumo-check sumo
+
+# Use a project-local SUMO, including from a directory whose name contains spaces.
+SUMO_ENV = PATH="$(CURDIR)/.venv/bin:$$PATH"
+
+check:
+	node scripts/build-registry.mjs --check
+	node scripts/check-traffic.mjs --check
+	node --test tests/*.test.mjs
+	$(MAKE) sumo-check
+
+serve:
+	python3 -m http.server 8000 --bind 127.0.0.1
+
+experiment:
+	node scripts/experiment.mjs
+
+baseline:
+	node scripts/build-registry.mjs
+	node scripts/check-traffic.mjs
+	node scripts/experiment.mjs --out reports/baseline
+	cp reports/baseline/study.json lab/baseline.json
+
+reproduce:
+	node scripts/experiment.mjs --workers 2 --out reports/reproduction
+	cmp lab/baseline.json reports/reproduction/study.json
+
+sumo-setup:
+	python3 -m venv .venv
+	.venv/bin/python -m pip install -r micro/requirements.txt
+
+sumo-example:
+	$(SUMO_ENV) python3 -m micro.run
+
+sumo-batch:
+	$(SUMO_ENV) python3 -m micro.batch
+
+sumo-ablation:
+	$(SUMO_ENV) python3 -m micro.ablation
+
+sumo-replay:
+	$(SUMO_ENV) python3 -m micro.replay
+	node scripts/check-street.mjs --write
+
+sumo-check:
+	python3 seoul/calibrate.py --check
+	python3 pedestrian/build_profile.py --check
+	python3 -m unittest seoul.test_calibrate pedestrian.test_profile
+	python3 -m unittest discover -s micro -t .
+	node scripts/check-street.mjs
+
+sumo: sumo-batch sumo-replay sumo-ablation

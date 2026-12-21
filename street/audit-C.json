@@ -1,0 +1,28 @@
+{
+  "vehicles": 519,
+  "frames": 1201,
+  "interval_s": 0.25,
+  "active_poses": 194251,
+  "unusable_poses": 0,
+  "off_lane_poses": 0,
+  "off_road_bodies": 0,
+  "max_centerline_distance_m": 0,
+  "overlap_pairs": 0,
+  "overlap_frames": 0,
+  "pedestrians": 153,
+  "pedestrian_radius_m": 0.25,
+  "pedestrian_poses": 104021,
+  "vehicle_pedestrian_overlaps": 0,
+  "crossing_entries": 0,
+  "non_green_entries": 0,
+  "unknown_entries": 0,
+  "examples": {
+    "unusable": [],
+    "off_lane": [],
+    "off_road": [],
+    "overlaps": [],
+    "vehicle_pedestrian": [],
+    "non_green": []
+  },
+  "ok": true
+}

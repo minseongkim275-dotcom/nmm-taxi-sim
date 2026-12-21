@@ -41,6 +41,9 @@
   .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute) }
   .sw { display:inline-block; width:18px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px }
   #feed .t { color:var(--mute); font-variant-numeric:tabular-nums; margin-right:6px }
+  #record-status { margin:4px 0 0; overflow-wrap:anywhere }
+  #record-status[data-error] { color:#fbbf24 }
+  @media (min-width:1151px) { #left { max-height:calc(100% - 220px) } #feed { max-height:184px; overflow:auto } }
   #busy { position:absolute; inset:0; display:grid; place-items:center; background:rgba(5,7,12,.6); font-size:18px; font-weight:700; z-index:10 }
   /* 운전석 계기판 */
   #dash { display:none; position:absolute; left:50%; bottom:18px; transform:translateX(-50%); width:min(760px, 92vw);
@@ -56,6 +59,7 @@
   body.pov #dash { bottom:96px }
   @media (max-width: 1150px) { #right, #feed { display:none } }
 </style>
+<link rel="stylesheet" href="viewer.css">
 </head>
 <body>
 <div id="map" aria-label="서울 3D 지도 위 SUMO 차량 이동"></div>
@@ -73,8 +77,15 @@
   </div>
 </div>
 
+<div id="view-tools">
+  <button aria-controls="left">조건</button>
+  <button aria-controls="right">결과</button>
+</div>
+<script src="viewer.js"></script>
 <div id="left" class="panel">
   <h1>잠실 공연 퇴장 → 집까지 <span class="badge">SUMO 기준</span></h1>
+  <a class="lab-link" href="street/">차로·차체 검사 포함 2D 재생 ↗</a> · 기존 3D 위치는 근사치입니다.<br>
+  <a class="lab-link" href="lab/#sumo">정책 실험실에서 기록 점검 ↗</a>
   <div class="sub">교통 시뮬레이터 SUMO가 서울 도로망(차선·신호 1,360개·혼잡) 위에서 택시와 일반 차량을 실제로 움직인 결과입니다. 배차·합승 규칙은 우리 서비스 로직.</div>
   <h2>방식 <span class="kbd"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></h2>
   <div class="seg" role="group" aria-label="정책"><button data-pol="A">A 1콜 1승객</button><button data-pol="B">B 합승만</button><button data-pol="C">C 합승+구역 배정</button></div>
@@ -83,7 +94,13 @@
   <div id="miss" class="sub" style="color:#fbbf24;margin-top:6px" role="status"></div>
   <h2>조건 (고정)</h2>
   <div class="sub" id="cond"></div>
-  <p class="sub" style="margin-top:10px">조건을 바꿔 바로 돌려 보는 건 <a href="3d.html">빠른 계산 모드</a>(브라우저 근사), 근거·출처는 <a href="index.html">분석 화면</a>.</p>
+  <div class="seg" style="margin-top:10px" role="group" aria-label="SUMO 기록 파일">
+    <button id="record-open">기록 열기</button>
+    <button id="record-save" disabled>기록 저장</button>
+    <input type="file" id="record-file" accept=".nmmrec" aria-label="NMMREC 파일 선택" hidden>
+  </div>
+  <div id="record-status" class="sub" role="status"></div>
+  <p class="sub" style="margin-top:10px">조건을 바꿔 바로 돌려 보는 건 <a href="3d.html">빠른 계산 모드</a>(브라우저 근사), 근거·출처는 <a href="analysis.html">분석 화면</a>.</p>
 </div>
 
 <div id="right" class="panel">
@@ -189,15 +206,61 @@ function load(k) {
   return new Promise((ok, no) => { const s = document.createElement("script"); s.src = `sumo/${k}.js`; s.onload = () => ok(SUMO_RUNS[k]); s.onerror = no; document.head.appendChild(s); });
 }
 const COL = { 0: [125, 211, 252], 1: [125, 211, 252], 2: [56, 189, 248], 3: [167, 139, 250] }, POOL = [251, 191, 36];
-async function setRun() {
+function syncSelection() {
   document.querySelectorAll("[data-pol]").forEach(b => b.classList.toggle("on", b.dataset.pol === pol));
   document.querySelectorAll("[data-opt]").forEach(b => { b.classList.toggle("on", b.dataset.opt === opt); b.disabled = pol === "A"; });
   $("#miss").textContent = M.keys.includes(key()) ? "" : `${key()} 시나리오는 SUMO 안에서 도로 교착이 생겨 결과에서 뺐어요. 지금 화면은 ${viz ? viz.key : "-"}`;
-  if (!M.keys.includes(key())) return;
-  $("#busy").textContent = "SUMO 결과 불러오는 중…"; $("#busy").style.display = "grid";
-  const R = await load(key());
-  build(R); $("#busy").style.display = "none"; stopFollow(); renderScore();
+  $("#record-save").disabled = !viz || viz.key !== key();
 }
+let busy = false;
+async function withStatus(message, job) {
+  if (busy) return;
+  const status = $("#record-status");
+  busy = true;
+  status.removeAttribute("data-error");
+  $("#busy").textContent = message; $("#busy").style.display = "grid";
+  try {
+    status.textContent = await job();
+  } catch (error) {
+    status.setAttribute("data-error", "");
+    status.textContent = `${error?.message?.match(/[가-힣]/) ? error.message : "기록을 처리하지 못했습니다. 파일과 브라우저 지원 여부를 확인하세요."} 현재 화면 · ${viz?.key || "없음"}`;
+  } finally {
+    busy = false; $("#busy").style.display = "none";
+    $("#record-save").disabled = !viz || viz.key !== key();
+  }
+}
+async function setRun() {
+  syncSelection();
+  if (!M.keys.includes(key())) return;
+  await withStatus("SUMO 결과 불러오는 중…", async () => {
+    build(await load(key())); stopFollow(); renderScore();
+    return `기본 기록 · ${key()} · 저장 형식 .nmmrec`;
+  });
+}
+$("#record-open").onclick = () => $("#record-file").click();
+$("#record-file").onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  withStatus("기록 확인 중…", async () => {
+    const { readRecording } = await import("./recording/codec.mjs");
+    const { header, run } = await readRecording(file, M);
+    [pol, opt = "nyc"] = header.scenario.split("_");
+    build(run); syncSelection(); stopFollow(); renderScore();
+    t = 0; playing = true; $("#play").textContent = "⏸";
+    return `파일 재생 · ${header.scenario} · ${file.name}`;
+  });
+};
+$("#record-save").onclick = () => withStatus("기록 압축 중…", async () => {
+  const { encodeRecording } = await import("./recording/codec.mjs");
+  const { file } = await encodeRecording(M, viz.key, viz.R);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = `${viz.key}-seed${M.seed}.nmmrec`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  return `저장 요청 · ${a.download} · ${(file.size / 1e6).toFixed(1)} MB`;
+});
 function build(R) {
   const trips = [], cars = [], arrivals = [], feed = [];
   for (const tx of R.taxis) {
@@ -221,7 +284,8 @@ function build(R) {
   for (const a of arrivals) { const before = cum; cum += a.size; for (const m of [.25, .5, .75, 1]) if (before < total * m && cum >= total * m)
     feed.push({ t: a.t, html: `🏠 <b>${m * 100}% 집 도착</b> (${cum.toLocaleString()}명)` }); }
   feed.sort((a, b) => a.t - b.t);
-  const end = Math.max(...R.taxis.map(x => x.full.ts.at(-1) || 0));
+  // 하차 후 집까지의 추가 시간이 마지막 차량 기록보다 길 수 있다.
+  const end = Math.max(arrivals.at(-1)?.t || 0, ...R.taxis.map(x => x.full.ts.at(-1) || 0));
   viz = { R, trips, cars, bgs, arrivals, feed, end, key: key() };
   t = Math.min(t, end);
 }
@@ -358,7 +422,7 @@ function chart() {
 }
 function renderScore() {
   const ks = sumKeys(); if (!ks.length) return;
-  const rows = [["home_avg_min", "집 도착 평균(분)"], ["home_p95_min", "95% 집 도착(분)"], ["last_home_min", "마지막 집 도착(분)"], ["wait_avg_min", "평균 대기(분)"],
+  const rows = [["home_avg_min", "호출 후 귀가 평균(분)"], ["home_p95_min", "호출 후 귀가 p95(분)"], ["last_home_min", "마지막 집 도착(분)"], ["wait_avg_min", "평균 대기(분)"],
     ["ride_avg_min", "차 안 시간(분)"], ["taxi_trips", "택시 운행"], ["pooled_people_share", "합승 비율"]];
   $("#score").innerHTML = `<tr><th>지표</th>${ks.map(k => `<th class="${k === key() ? "cur" : ""}">${k[0]}</th>`).join("")}</tr>` + rows.map(([m, l]) => {
     const vals = ks.map(k => M.summary[k].metrics[m]), best = m === "pooled_people_share" ? Math.max(...vals) : Math.min(...vals);
@@ -370,14 +434,14 @@ function renderScore() {
 }
 
 // ---------- 조작 ----------
-document.querySelectorAll("[data-pol]").forEach(b => b.onclick = () => { pol = b.dataset.pol; setRun(); });
-document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => { opt = b.dataset.opt; setRun(); });
+document.querySelectorAll("[data-pol]").forEach(b => b.onclick = () => { if (!busy) { pol = b.dataset.pol; setRun(); } });
+document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => { if (!busy) { opt = b.dataset.opt; setRun(); } });
 const setSpeed = v => { speed = v; document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("on", +b.dataset.speed === v)); };
 document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => setSpeed(+b.dataset.speed));
 const togglePlay = () => { playing = !playing; $("#play").textContent = playing ? "⏸" : "▶"; };
 $("#play").onclick = togglePlay;
 $("#restart").onclick = () => { t = 0; playing = true; $("#play").textContent = "⏸"; };
-$("#scrub").oninput = e => { t = viz.end * e.target.value / 1000; };
+$("#scrub").oninput = e => { if (!viz) return; t = viz.end * e.target.value / 1000; };
 $("#c-seoul").onclick = () => { stopFollow(); map.flyTo({ center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, duration: 1800 }); };
 $("#c-jamsil").onclick = () => { stopFollow(); const c = M.zones[0].curb; map.flyTo({ center: [(c[0] + st[0]) / 2, (c[1] + st[1]) / 2], zoom: 16, pitch: 62, bearing: -25, duration: 1800 }); };
 $("#c-pick").onclick = () => { const x = pickTaxi(); if (x) startFollow(x, view === "pov" ? "pov" : "chase"); };
@@ -385,7 +449,7 @@ $("#c-chase").onclick = () => { const x = follow || pickTaxi(); if (x) startFoll
 $("#c-pov").onclick = () => { const x = follow || pickTaxi(); if (x) { startFollow(x, "pov"); if (speed > 20) setSpeed(5); } };
 $("#c-off").onclick = () => { stopFollow(); map.easeTo({ pitch: 60, zoom: 14, duration: 800 }); };
 addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") return;
+  if (busy || e.target.tagName === "INPUT" || (e.target.tagName === "BUTTON" && e.code === "Space")) return;
   if (e.code === "Space") { e.preventDefault(); togglePlay(); } else if (e.key === "r" || e.key === "R") $("#restart").onclick();
   else if ("123".includes(e.key)) { pol = "ABC"[+e.key - 1]; setRun(); }
   else if (e.key === "f" || e.key === "F") $("#c-pick").onclick();

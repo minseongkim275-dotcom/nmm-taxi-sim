@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d151f">
+<title>잠실 교통 시뮬레이션 · 도로 재생</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="shell">
+  <a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffca45"/><path d="M5 25 12 7h8l7 18" fill="#111a24"/><path d="M16 23v-4m0-3v-3m0-2V9" stroke="#ffca45" stroke-width="2"/></svg>잠실 교통 시뮬레이션</a>
+  <nav><a href="#viewer" aria-current="page">도로 재생</a><a href="#study">승차장 비교</a><a href="../lab/">정책 실험실 ↗</a></nav>
+</div></header>
+<main class="shell">
+  <section id="viewer" aria-label="도로 재생">
+    <div class="heading">
+      <div><h1>종합운동장 앞 교차로</h1><p>올림픽로 × 백제고분로 <span>·</span> SUMO 2D <span>·</span> 시드 7 <span>·</span> 500명</p></div>
+      <div class="switch" role="group" aria-label="재생할 시나리오">
+        <button data-policy="A" aria-pressed="false">A 단독</button>
+        <button data-policy="B" aria-pressed="false">B 합승</button>
+        <button data-policy="C" aria-pressed="false">C 기존</button>
+        <button data-policy="live" aria-pressed="true">C+ 실시간</button>
+        <button data-policy="stress" aria-pressed="false">C 교통 1.5배</button>
+        <button data-policy="liveStress" aria-pressed="false">C+ 교통 1.5배</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="stage panel">
+        <div id="map">
+          <canvas id="base" aria-hidden="true"></canvas>
+          <canvas id="scene" aria-label="차로를 따라 이동하는 차량과 보행자. 드래그로 이동하고 차량을 선택해 추적할 수 있습니다."></canvas>
+          <div class="presets switch">
+            <button data-preset="main">기본</button><button data-preset="curb">승차장</button>
+            <button data-preset="signal">횡단보도</button><button data-preset="full">전체</button>
+          </div>
+          <div class="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button></div>
+          <button id="follow" hidden></button>
+          <div class="legend"><span class="taxi">택시</span><span class="car">일반 차량</span><span class="person">보행자</span></div>
+          <div class="credit"><span id="scale"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+          <div id="overlay" role="status">주행 기록을 불러오는 중입니다.</div>
+        </div>
+        <div class="player">
+          <button id="play" aria-label="일시정지" disabled><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+          <button id="back" aria-label="5초 뒤로" title="5초 뒤로">−5초</button>
+          <time id="clock">22:09:18</time>
+          <input id="seek" aria-label="재생 시각" type="range" step="0.25" min="450" max="750" value="558" disabled>
+          <span id="end">22:12:30</span>
+          <select id="rate" aria-label="재생 배속"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="policyIntro" aria-live="polite">
+          <div class="row"><h2>현재 교통</h2><span class="badge" id="policy">C+ 실시간</span></div>
+          <p id="method"></p>
+        </div>
+        <div class="values">
+          <div><span>평균 속도</span><strong id="speed">–</strong> km/h</div>
+          <div><span>정지 차량</span><strong id="halted">–</strong> 대</div>
+          <div><span>전체 차량</span><strong id="cars">–</strong> 대</div>
+          <div><span>탑승 전 보행자</span><strong id="people">–</strong> 명</div>
+        </div>
+        <div class="lights">
+          <div class="row"><h3>교차로 신호</h3><span id="crossing"></span></div>
+          <div class="row">올림픽로 <span class="light" id="east"></span></div>
+          <div class="row">백제고분로 <span class="light" id="north"></span></div>
+          <div class="row">횡단보도 <span class="light" id="walk"></span></div>
+        </div>
+        <div class="audit">
+          <div class="row"><h3>5분 재생 검사</h3><a id="auditLink" href="audit-live.json" download>기록 ↓</a></div>
+          <p id="auditText">검사 결과를 읽는 중입니다.</p>
+          <p id="incident" role="alert" hidden></p>
+        </div>
+      </aside>
+    </div>
+    <div class="panel booking" id="booking" hidden>
+      <div class="bookingTitle">
+        <div><h3>C+ 최근 배정 <time id="requestTime"></time></h3><strong id="chosen"></strong></div>
+        <div class="stepButtons"><button id="earlier" aria-label="이전 배정 시각">‹ 이전</button><button id="later" aria-label="다음 배정 시각">다음 ›</button></div>
+      </div>
+      <div class="tableWrap">
+        <table aria-label="요청 시점 승차장별 관측과 배정 점수">
+          <thead><tr><th>승차장</th><th>탑승 전 대기</th><th>진입 전 대기 택시</th><th>승차 중</th><th>도보 중 추정</th><th>접근 지연</th><th>배정 점수</th></tr></thead>
+          <tbody id="signals"></tbody>
+        </table>
+      </div>
+      <p id="decisionNote"></p>
+    </div>
+    <div class="help"><span>지도를 드래그해 이동하고 차량을 눌러 추적하세요. 스페이스 키로 재생을 멈출 수 있습니다.</span><span>현재 교통은 화면 밖을 포함한 전체 모의 구간 기준입니다.</span></div>
+  </section>
+  <section id="study" aria-labelledby="reportTitle">
+    <div class="heading">
+      <div><h2 id="reportTitle">승차장 배정과 도로 혼잡</h2><p id="sample"></p></div>
+      <a class="download" href="results.json" download>시드별 결과 내려받기 ↓</a>
+    </div>
+    <div class="panel report">
+      <div class="reportTop"><h3>실시간 배정 C+의 효과</h3>
+        <select id="metric" aria-label="비교 지표">
+          <option value="pickup_s">도보 시작부터 택시 출발까지 (초)</option>
+          <option value="pickup_p95_s">택시 출발까지 P95 (초)</option>
+          <option value="person_wait_s">승차장 대기 (초)</option>
+          <option value="person_wait_p95_s">승차장 대기 P95 (초)</option>
+          <option value="peak_north_waiters">북측 최대 대기 인원 (명)</option>
+          <option value="peak_south_waiters">남측 최대 대기 인원 (명)</option>
+          <option value="north_wait_s">북측 승차장 대기 (초)</option>
+          <option value="south_wait_s">남측 승차장 대기 (초)</option>
+          <option value="north_people">북측 승차 인원 (명)</option>
+          <option value="south_people">남측 승차 인원 (명)</option>
+          <option value="walk_s">도보 이동 (초)</option>
+          <option value="speed_kmh">차량 평균 속도 (km/h)</option>
+          <option value="time_loss_s">대당 손실 시간 (초)</option>
+          <option value="peak_minute_waiting">최대 1분 평균 정지 대수</option>
+        </select>
+      </div>
+      <p class="description">기존 C는 예약 내역과 예상 도보 시간으로 승차장을 정합니다. C+는 합승 조합을 기존 C와 동일하게 고정하고 첫 호출 시점에 SUMO의 TraCI로 양쪽 승차장의 택시 줄과 대기 인원, 접근 차량의 감속을 확인합니다. 최근 배정 내역까지 반영해 승차장을 한 번 정하면 그대로 유지합니다. 교통 1.5배 조건은 일반 차량 유입만 늘립니다.</p>
+      <div id="pairs" aria-live="polite"></div>
+      <p id="finding">같은 시드에서 두 조건이 모두 유효할 때만 C+에서 비교 조건의 값을 뺀 뒤 평균했습니다. 음수는 C+의 값이 더 작다는 뜻입니다.</p>
+      <p id="benefit" hidden></p>
+      <h3>조건별 평균과 95% 신뢰구간</h3>
+      <div id="bars"></div>
+      <h3 id="passengerTitle">승차장별 인원과 이동 시간</h3>
+      <p id="early"></p>
+      <div class="tableWrap" tabindex="0" role="region" aria-labelledby="passengerTitle"><table aria-labelledby="passengerTitle">
+        <thead><tr><th>조건</th><th>북측 승차<br>명</th><th>남측 승차<br>명</th><th>북측 최대 대기<br>명</th><th>남측 최대 대기<br>명</th><th>도보<br>초/명</th><th>승차장 대기<br>초/명</th><th>대기 P95<br>초</th><th>택시 출발까지<br>초/명</th><th>출발 P95<br>초</th></tr></thead>
+        <tbody id="passengers"></tbody>
+      </table></div>
+      <p>최대 대기는 도보를 마치고 택시가 출발하기 전까지 동시에 기다린 인원 중 최댓값입니다. 택시 출발까지의 시간에는 도보와 승차장 대기가 포함됩니다. P95는 승객별 소요 시간의 95백분위수입니다. 최댓값과 P95는 실행별로 구한 뒤 유효 시드끼리 평균했습니다.</p>
+      <h3 id="trafficTitle">차량 흐름과 실행 검사</h3>
+      <div class="tableWrap" tabindex="0" role="region" aria-labelledby="trafficTitle"><table aria-labelledby="trafficTitle">
+        <thead><tr><th>조건</th><th>유효 실행</th><th>속도<br>km/h</th><th>손실 시간<br>초/대</th><th>최대 정지<br>대/1분 평균</th><th>충돌 / 강제 이동<br>건</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p id="note"></p>
+    </div>
+    <article class="panel report sensors">
+      <div class="reportTop"><h3>실시간 관측 항목별 효과</h3><a href="ablation.json" download>추가 실험 원자료 ↓</a></div>
+      <p>기본 교통량에서 C+의 배정 공식을 고정하고 사용하는 정보만 바꿔 세 조건을 각각 처음부터 실행했습니다. 시간 차이는 같은 시드에서 정보를 추가한 뒤의 값에서 이전 값을 뺀 결과입니다.</p>
+      <div class="tableWrap"><table>
+        <thead><tr><th>배정에 사용한 정보</th><th>유효 실행</th><th>북측 승차<br>명</th><th>북측 최대 대기<br>명</th><th>도보<br>초/명</th><th>승차장 대기<br>초/명</th><th>택시 출발까지<br>초/명</th><th>손실 시간<br>초/대</th></tr></thead>
+        <tbody id="sensorRows"></tbody>
+      </table></div>
+      <p id="sensorEffect"></p>
+    </article>
+    <div class="details">
+      <article class="panel"><h3>백제고분로 D-44 검지기</h3>
+        <p>2025년 7~8월 주말 18일의 22시 교통량으로 유입률을 정하고, 9월 주말 8일의 평균과 비교했습니다. 아래 모의값은 B 조건에서 1시간 동안 검지기를 통과한 차량 수입니다.</p>
+        <table><thead><tr><th>방향</th><th>보정</th><th>9월 실측</th><th>모의</th><th>오차</th></tr></thead><tbody id="holdout"></tbody></table>
+        <p>서울특별시 <a href="https://topis.seoul.go.kr/refRoom/openRefRoom_2.do">TOPIS 지점별 교통량</a> · 대/시 · <a href="../seoul/targets.json">시간대별 자료</a></p>
+      </article>
+      <article class="panel"><h3>결과를 읽을 때</h3>
+        <p>차량과 보행자가 직진 교차로 하나, 횡단보도 하나와 승차장 두 곳을 이용합니다. 도로 형태는 OpenStreetMap을 따릅니다. 차로 수, 신호 주기, 승차장 위치와 올림픽로 양방향 합계 시간당 2,400대는 가정입니다.</p>
+        <p><a href="https://data.seoul.go.kr/dataList/OA-12252/S/1/datasetView.do?tab=A">서울시 종합운동장역 승차량</a>으로 퇴장 수요가 줄어드는 형태를 추정했습니다. 2025년 월별 23시대 승차량의 가중 절대 백분율 오차는 38.83%였습니다. 공연 당일의 보행량과 도로 속도는 실측 검증이 필요합니다.</p>
+        <p>SUMO가 정류장 안의 대기 위치를 배정할 때 보행자 점이 순간 이동할 수 있습니다. 도로 검사 간격은 0.25초이며 연속된 모든 시각을 보장하지 않습니다.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="shell">잠실종합운동장 · 도로 미시 시뮬레이션 <a href="../analysis.html">기존 분석 보기 ↗</a></footer>
+</body></html>

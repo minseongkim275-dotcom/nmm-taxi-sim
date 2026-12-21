@@ -51,6 +51,7 @@
   a { color:#93c5fd }
   @media (max-width: 1100px) { #right { display:none } #feed { display:none } }
 </style>
+<link rel="stylesheet" href="viewer.css">
 </head>
 <body>
 <div id="map" aria-label="서울 3D 지도 위 택시 이동"></div>
@@ -68,23 +69,31 @@
   </div>
 </div>
 
+<div id="view-tools">
+  <button aria-controls="left">조건</button>
+  <button aria-controls="right">결과</button>
+</div>
+<script src="viewer.js"></script>
 <div id="left" class="panel">
   <h1>잠실 공연 퇴장 → 집까지</h1>
-  <div class="sub">주경기장 22:00 종료. 조건을 바꾸고 시뮬을 돌려 보세요. 세 방식이 같은 인파로 동시에 계산됩니다.</div>
+  <a class="lab-link" href="street/">차로·차체 검사 포함 2D 재생 ↗</a> · 기존 3D 위치는 근사치입니다.<br>
+  <a class="lab-link" href="lab/">정책 실험실에서 여러 시드 비교 ↗</a>
+  <div class="sub">같은 관객과 기사 유입 조건에서 세 가지 정책을 비교합니다.</div>
   <h2>지금 보는 방식 <span class="kbd"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></h2>
   <div class="seg" role="group" aria-label="정책">
     <button data-pol="A">A 1콜 1승객</button><button data-pol="B">B 합승만</button><button data-pol="C">C 합승+구역 배정</button>
   </div>
   <h2>조건</h2>
-  <div class="row"><label for="s-people">택시 찾는 관객<span class="tag">가정</span><b id="v-people"></b></label><input id="s-people" type="range" min="1000" max="8000" step="500"></div>
-  <div class="row"><label for="s-optin">합승 동의율<b id="v-optin"></b></label><input id="s-optin" type="range" min="0" max="100" step="1">
+  <div class="row"><label for="s-people">택시 찾는 관객<span class="tag">가정</span><b id="v-people"></b></label><input id="s-people" type="range" min="100" max="8000" step="1"></div>
+  <div class="row"><label for="s-optin">합승 동의율<b id="v-optin"></b></label><input id="s-optin" type="range" min="0" max="100" step="0.01">
     <div class="seg" style="margin-top:6px"><button id="p-nyc">NYC 실측 <span class="tag real">실측</span></button><button id="p-60">60% (할인 보장 가정)</button></div></div>
   <div class="row"><label for="s-taxi">기사 유입 (최대, 분당)<span class="tag">가정</span><b id="v-taxi"></b></label><input id="s-taxi" type="range" min="6" max="40" step="1"></div>
-  <div class="row"><label for="s-ret">내려준 기사가 돌아오는 비율<span class="tag">가정</span><b id="v-ret"></b></label><input id="s-ret" type="range" min="0" max="100" step="5"></div>
+  <div class="row"><label for="s-ret">내려준 기사가 돌아오는 비율<span class="tag">가정</span><b id="v-ret"></b></label><input id="s-ret" type="range" min="0" max="100" step="0.01"></div>
   <div class="row"><label for="s-gate">역 쪽 A구역 쏠림 (A·B 방식)<span class="tag">가정</span><b id="v-gate"></b></label><input id="s-gate" type="range" min="25" max="85" step="5"></div>
-  <div class="row"><label for="s-seed">시드<b></b></label><div class="seg"><input id="s-seed" type="number" min="1" max="9999" style="width:90px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px"><button id="dice" title="무작위 시드">🎲</button></div></div>
+  <div class="row"><label for="s-seed">시드<b></b></label><div class="seg"><input id="s-seed" type="number" min="1" max="1000198" style="width:90px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px"><button id="dice" title="무작위 시드">🎲</button></div></div>
+  <div role="alert" id="problem" class="sub" style="color:#ffca62"></div>
   <button class="go" id="go">▶ 이 조건으로 시뮬</button>
-  <p class="sub" style="margin-top:10px">퇴장 시각 분포·합승 동의율은 NYC 2019-10 실측, 도로·이동 시간은 OSM·OSRM 실측(혼잡 미반영). 그 외는 가정. 근거와 표는 <a href="index.html">분석 화면</a>.</p>
+  <p class="sub" style="margin-top:10px">퇴장 시각 분포·합승 동의율은 NYC 2019-10 실측, 도로·이동 시간은 OSM·OSRM 실측(혼잡 미반영). 그 외는 가정. 근거와 표는 <a href="analysis.html">분석 화면</a>.</p>
 </div>
 
 <div id="right" class="panel">
@@ -96,7 +105,7 @@
   </div>
   <h2>시간대별 못 탄 사람</h2>
   <canvas id="chart" width="620" height="230" style="width:100%"></canvas>
-  <h2>결과 (계산 완료 기준)</h2>
+  <h2>결과 (공연 종료 기준)</h2>
   <table id="score"></table>
   <div id="headline"></div>
 </div>
@@ -118,13 +127,15 @@
 </div>
 
 <script src="data.js"></script>
+<script src="params/registry.js"></script>
+<script src="params/controls.js"></script>
 <script src="engine.js"></script>
 <script>
 const G = SIM.game, $ = s => document.querySelector(s), nz = G.zones.length;
-const P0 = { ...G.params, optin: G.optin_nyc };
-const ui = { people: P0.people, optin: Math.round(P0.optin * 1000) / 10, taxi: P0.taxi_per_min_max, ret: P0.return_p * 100, gate: P0.gate_pref[0] * 100, seed: 7 };
+const P0 = NmmParams.defaults;
+const ui = NmmControls.initial(P0, location.search);
 let pol = "C", speed = 60, playing = true, t = 0, results = null, viz = null, follow = null, spin = false;
-const fmt = s => { const m = Math.floor(s / 60), h = 22 + Math.floor(m / 60); return `${String(h % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+const fmt = s => { const m = Math.floor(s / 60), h = P0.end_hour + Math.floor(m / 60); return `${String(h % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 const ptOf = i => i < nz ? [G.zones[i].lon, G.zones[i].lat] : [G.dests[i - nz].lon, G.dests[i - nz].lat];
 const nameOf = i => i < nz ? G.zones[i].id + "구역" : G.dests[i - nz].name;
 const hash = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -132,7 +143,7 @@ const hash = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; retur
 // ---------- 지도 ----------
 const map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/dark",
   center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, maxPitch: 75, antialias: true, attributionControl: { compact: true } });
-map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 const overlay = new deck.MapboxOverlay({ interleaved: true, layers: [],
   getTooltip: ({ object }) => object && object.tip && { text: object.tip, style: { background: "rgba(12,17,28,.92)", color: "#e5e7eb", fontSize: "12px", borderRadius: "8px" } } });
 map.addControl(overlay);
@@ -145,18 +156,28 @@ map.on("load", () => {
 });
 
 // ---------- 시뮬 실행 ----------
-function params() {
-  const g = ui.gate / 100, rest = 1 - g;
-  return { ...P0, people: ui.people, optin: ui.optin / 100, taxi_per_min_max: ui.taxi, return_p: ui.ret / 100, gate_pref: [g, rest * .5, rest * .25, rest * .25] };
-}
 function simulate() {
   $("#busy").style.display = "grid";
+  $("#problem").textContent = "";
   setTimeout(() => {
-    const P = params();
-    results = Object.fromEntries(["A", "B", "C"].map(k => [k, NmmSim.run(k, P, G, ui.seed)]));
-    $("#busy").style.display = "none";
-    t = 0; playing = true; follow = null; $("#play").textContent = "⏸";
-    buildViz(); renderScore();
+    try {
+      const P = NmmControls.params(P0, ui);
+      const next = {};
+      for (const k of ["A","B","C"]) {
+        const r = NmmSim.run(k, P, G, ui.seed, {paired:true});
+        const m = r.metrics;
+        if (m.unboarded || m.party_missing_or_duplicated || m.taxi_double_assigned)
+          throw new Error(k+" 정책 무효 · 미탑승 "+m.unboarded+"명, 누락·중복 "+(m.party_missing_or_duplicated+m.taxi_double_assigned)+"건");
+        next[k] = r;
+      }
+      results = next;
+      t = 0; playing = true; startFollow({}); $("#play").textContent = "⏸";
+      buildViz(); renderScore();
+    } catch (error) {
+      $("#problem").textContent = error.message + (results ? " · 이전 결과를 유지합니다." : "");
+    } finally {
+      $("#busy").style.display = "none";
+    }
   }, 30);
 }
 
@@ -175,7 +196,7 @@ function spread(path, ts, coords, t0, t1) {
   coords.forEach((c, i) => { path.push(c); ts.push(t0 + (t1 - t0) * cum[i] / L); });
 }
 function buildViz() {
-  const R = results[pol], trips = [], arrivals = [], feed = [], solo = (p, z) => NmmSim.fare(G.D[z][p.dest] + p.extra * 7, 0, 22);
+  const R = results[pol], trips = [], arrivals = [], feed = [], solo = (p, g) => NmmSim.fare(G.D[g.zone][p.dest] + p.extra * P0.extra_mps, g.t_eval, P0.end_hour);
   for (const g of R.groups) {
     const tx = g.taxi, path = [], ts = [], pooled = g.members.length > 1;
     spread(path, ts, G.inPaths[tx.entry][g.zone].pts, tx.t_spawn, tx.t_arrive);
@@ -190,12 +211,12 @@ function buildViz() {
     }
     const route_names = g.members.map(p => nameOf(p.dest)).join(" → ");
     const tip = pooled
-      ? `합승 ${g.members.length}팀 · ${G.zones[g.zone].id}구역 → ${route_names}\n각자 부담 ${g.members.map(p => g.shares[p.id].toLocaleString()).join(" / ")}원 (혼자면 ${g.members.map(p => solo(p, g.zone).toLocaleString()).join(" / ")}원)`
+      ? `합승 ${g.members.length}팀 · ${G.zones[g.zone].id}구역 → ${route_names}\n각자 부담 ${g.members.map(p => g.shares[p.id].toLocaleString()).join(" / ")}원 (혼자면 ${g.members.map(p => solo(p, g).toLocaleString()).join(" / ")}원)`
       : `혼자 · ${G.zones[g.zone].id}구역 → ${route_names} · ${g.fare.toLocaleString()}원`;
     trips.push({ path, ts, color: pooled ? [251, 191, 36] : [56, 189, 248], g, tip, kind: "trip" });
     if (tx.t_back) { const rp = [], rt = []; spread(rp, rt, route(prev, g.zone), tx.t_end, tx.t_back);
       trips.push({ path: rp, ts: rt, color: [167, 139, 250], g, tip: `${nameOf(prev)}에서 잠실로 돌아오는 기사`, kind: "return" }); }
-    if (pooled) feed.push({ t: tx.t_board, html: `🚕 <b>합승 출발</b> ${G.zones[g.zone].id}구역 → ${route_names} · ${g.members.reduce((s, p) => s + p.size, 0)}명, 합계 ${g.members.reduce((s, p) => s + solo(p, g.zone) - g.shares[p.id], 0).toLocaleString()}원 절약` });
+    if (pooled) feed.push({ t: tx.t_board, html: `🚕 <b>합승 출발</b> ${G.zones[g.zone].id}구역 → ${route_names} · ${g.members.reduce((s, p) => s + p.size, 0)}명, 합계 ${g.members.reduce((s, p) => s + solo(p, g) - g.shares[p.id], 0).toLocaleString()}원 절약` });
     if (tx.src === "return") feed.push({ t: tx.t_spawn, html: `🔁 돌아온 기사가 ${G.zones[g.zone].id}구역 손님 배정` });
   }
   arrivals.sort((a, b) => a.t - b.t);
@@ -216,7 +237,7 @@ function headAt(tr, t) {
 // ---------- 그리기 ----------
 const st = [G.stadium[1], G.stadium[0]];
 function layers() {
-  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / 30))];
+  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / P0.timeline_s))];
   const heads = [];
   for (const tr of viz.trips) { const p = headAt(tr, t); if (p) heads.push({ pos: p, color: tr.color, tip: tr.tip, tr }); }
   // 승객: 경기장 밖 → 구역으로 걷기 → 구역에서 대기
@@ -235,7 +256,7 @@ function layers() {
   for (const a of viz.arrivals) { if (a.t > t) break; home.set(a.dest, (home.get(a.dest) || 0) + a.size); if (t - a.t < 150) pulses.push({ pos: a.pos, age: (t - a.t) / 150 }); }
   const homeCols = G.dests.map((d, i) => ({ pos: [d.lon, d.lat], n: home.get(i + nz) || 0, name: d.name }));
   const zoneCols = G.zones.flatMap((z, i) => [
-    { pos: [z.lon, z.lat], h: tl.zone_people[i], color: [244, 114, 182], tip: `${z.name}\n대기 ${tl.zone_people[i]}명 · 정차 칸 ${z.slots}` },
+    { pos: [z.lon, z.lat], h: tl.zone_people[i], color: [244, 114, 182], tip: `${z.name}\n대기 ${tl.zone_people[i]}명 · 정차 칸 ${P0.zone_slots[i]}` },
     { pos: [z.lon + .0007, z.lat], h: tl.zone_taxi_q[i] * 4, color: [250, 204, 21], tip: `${z.id}구역 진입 대기 택시 ${tl.zone_taxi_q[i]}대` }]);
   return [
     new deck.ColumnLayer({ id: "home", data: homeCols, getPosition: d => d.pos, getElevation: d => d.n, elevationScale: 45, radius: 650, diskResolution: 24,
@@ -252,10 +273,10 @@ function layers() {
       getFillColor: [244, 114, 182, 220] }),
     new deck.ColumnLayer({ id: "zones", data: zoneCols, getPosition: d => d.pos, getElevation: d => d.h, elevationScale: 1.6, radius: 32,
       getFillColor: d => d.color, pickable: true, extruded: true, updateTriggers: { getElevation: t } }),
-    new deck.TextLayer({ id: "zlabel", data: G.zones.map((z, i) => ({ pos: [z.lon, z.lat], txt: `${z.id} ${tl.zone_people[i]}명 · 택시줄 ${tl.zone_taxi_q[i]}` })),
+    new deck.TextLayer({ id: "zlabel", visible: map.getZoom() > 13.5, data: G.zones.map((z, i) => ({ pos: [z.lon, z.lat], txt: `${z.id} ${tl.zone_people[i]}명 · 택시줄 ${tl.zone_taxi_q[i]}` })),
       getPosition: d => d.pos, getText: d => d.txt, getSize: 13, getColor: [255, 255, 255], characterSet: "auto", fontFamily: "Malgun Gothic, Apple SD Gothic Neo, sans-serif",
       getPixelOffset: [0, -22], outlineWidth: 3, outlineColor: [5, 7, 12, 230], fontSettings: { sdf: true }, billboard: true, updateTriggers: { getText: t } }),
-    new deck.TextLayer({ id: "hlabel", data: homeCols.filter(d => d.n), getPosition: d => d.pos, getText: d => `${d.name} ${d.n}`, getSize: 11.5,
+    new deck.TextLayer({ id: "hlabel", visible: map.getZoom() < 14, data: homeCols.filter(d => d.n), getPosition: d => d.pos, getText: d => `${d.name} ${d.n}`, getSize: 11.5,
       getColor: [209, 250, 229], characterSet: "auto", fontFamily: "Malgun Gothic, Apple SD Gothic Neo, sans-serif", getPixelOffset: [0, 14],
       outlineWidth: 3, outlineColor: [5, 7, 12, 230], fontSettings: { sdf: true }, updateTriggers: { getText: t } }),
   ];
@@ -263,7 +284,7 @@ function layers() {
 
 // ---------- HUD ----------
 function hud() {
-  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / 30))];
+  const R = viz.R, tl = R.timeline[Math.min(R.timeline.length - 1, Math.floor(t / P0.timeline_s))];
   $("#clock").textContent = fmt(t);
   $("#k-wait").textContent = tl.waiting.toLocaleString();
   let road = 0, homeN = 0, pool = 0;
@@ -287,15 +308,13 @@ function chart() {
   const X = L + (w - L) * Math.min(t, xmax) / xmax; g.strokeStyle = "#fff"; g.setLineDash([5, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, T); g.lineTo(X, h - B); g.stroke(); g.setLineDash([]);
 }
 function renderScore() {
-  const rows = [["home_avg_min", "집 도착 평균(분)"], ["home_p95_min", "95% 집 도착(분)"], ["last_home_min", "마지막 집 도착(분)"], ["wait_avg_min", "평균 대기(분)"], ["taxi_trips", "택시 운행"], ["pooled_people_share", "합승 비율"]];
-  const ks = ["A", "B", "C"], lab = { A: "A 1콜1승객", B: "B 합승만", C: "C 합승+배정" };
+  const rows = [["exit_home_avg_min", "종료 후 귀가 평균(분)"], ["exit_home_p95_min", "귀가 p95(분)"], ["last_home_min", "마지막 집 도착(분)"], ["wait_avg_min", "평균 대기(분)"], ["taxi_trips", "택시 운행"], ["pooled_people_share", "합승 비율"]];
+  const ks = ["A", "B", "C"];
   $("#score").innerHTML = `<tr><th>지표</th>${ks.map(k => `<th>${k}</th>`).join("")}</tr>` + rows.map(([m, l]) => {
     const vals = ks.map(k => results[k].metrics[m]), best = m === "pooled_people_share" ? Math.max(...vals) : Math.min(...vals);
-    return `<tr><td>${l}</td>${vals.map(v => `<td class="${v === best ? "best" : ""}">${m === "pooled_people_share" ? (v * 100).toFixed(0) + "%" : v.toLocaleString()}</td>`).join("")}</tr>`; }).join("");
-  const a = results.A.metrics, c = results.C.metrics, d = (a.home_avg_min - c.home_avg_min).toFixed(1), e = (a.last_home_min - c.last_home_min).toFixed(0);
-  $("#headline").innerHTML = d > 0
-    ? `C 방식이면 A보다 <b>평균 ${d}분 빨리</b> 집에 도착, 마지막 손님은 <b>${e}분 먼저</b> 귀가 (${lab.C}).`
-    : `이 조건에서는 C의 이점이 거의 없음 (평균 차이 ${d}분). 기사 공급이 부족하면 구역 분산 효과가 사라진다.`;
+    return `<tr><td>${l}</td>${vals.map(v => `<td class="${v === best ? "best" : ""}">${m === "pooled_people_share" ? (v * 100).toFixed(2) + "%" : v.toLocaleString("ko-KR", {maximumFractionDigits:2})}</td>`).join("")}</tr>`; }).join("");
+  const a = results.A.metrics, c = results.C.metrics;
+  $("#headline").textContent = "시드 " + ui.seed + " · C − A 평균 귀가 시간 차이 " + (c.exit_home_avg_min - a.exit_home_avg_min).toFixed(2) + "분";
 }
 function startFollow(tr) { follow = tr.kind === "trip" ? tr : null; $("#follow").style.display = follow ? "block" : "none"; }
 function followCard() {
@@ -314,9 +333,9 @@ bindRange("taxi", "taxi", v => v + "대");
 bindRange("ret", "ret", v => v + "%");
 bindRange("gate", "gate", v => v + "%");
 const setOpt = v => { $("#s-optin").value = v; $("#s-optin").oninput(); };
-$("#p-nyc").onclick = () => setOpt(Math.round(G.optin_nyc * 1000) / 10);
+$("#p-nyc").onclick = () => setOpt(Number((G.optin_nyc * 100).toFixed(2)));
 $("#p-60").onclick = () => setOpt(60);
-$("#s-seed").value = ui.seed; $("#s-seed").onchange = e => ui.seed = Math.max(1, +e.target.value || 1);
+$("#s-seed").value = ui.seed; $("#s-seed").onchange = e => { ui.seed = Math.min(1000198, Math.max(1, Math.trunc(+e.target.value) || 1)); e.target.value = ui.seed; };
 $("#dice").onclick = () => { ui.seed = 1 + Math.floor(Math.random() * 9999); $("#s-seed").value = ui.seed; };
 $("#go").onclick = simulate;
 const setPol = k => { pol = k; document.querySelectorAll("[data-pol]").forEach(b => b.classList.toggle("on", b.dataset.pol === k)); if (results) { buildViz(); startFollow({}); renderScore(); } };
@@ -326,17 +345,18 @@ document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => setSpee
 const togglePlay = () => { playing = !playing; $("#play").textContent = playing ? "⏸" : "▶"; };
 $("#play").onclick = togglePlay;
 $("#restart").onclick = () => { t = 0; playing = true; $("#play").textContent = "⏸"; };
-$("#scrub").oninput = e => { t = viz.end * e.target.value / 1000; };
+$("#scrub").oninput = e => { if (!viz) return; t = viz.end * e.target.value / 1000; };
 $("#c-seoul").onclick = () => { startFollow({}); map.flyTo({ center: [127.03, 37.535], zoom: 10.7, pitch: 55, bearing: -18, duration: 2000 }); };
 $("#c-jamsil").onclick = () => { startFollow({}); map.flyTo({ center: [127.0735, 37.5158], zoom: 15.4, pitch: 62, bearing: -30, duration: 2000 }); };
 $("#c-follow").onclick = () => {
+  if (!viz) return;
   const moving = viz.tripsMain.filter(tr => tr.g.members.length > 1 && t >= tr.g.taxi.t_depart && t < tr.g.taxi.t_end - 300);
   const pick = moving.length ? moving[Math.floor(Math.random() * moving.length)] : viz.tripsMain.find(tr => tr.g.taxi.t_end > t);
   if (pick) { startFollow(pick); map.flyTo({ center: headAt(pick, t) || ptOf(pick.g.zone), zoom: 14.2, pitch: 60, duration: 1200 }); }
 };
 $("#c-spin").onclick = () => { spin = !spin; $("#c-spin").classList.toggle("on", spin); };
 addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") return;
+  if (e.target.matches("input") || (e.code === "Space" && e.target.matches("button"))) return;
   if (e.code === "Space") { e.preventDefault(); togglePlay(); } else if (e.key === "r" || e.key === "R") $("#restart").onclick();
   else if ("123".includes(e.key)) setPol("ABC"[+e.key - 1]);
 });

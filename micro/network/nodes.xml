@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<nodes>
+  <node id="J" x="-17" y="135" type="traffic_light" />
+  <node id="N" x="-105.36" y="595" type="dead_end" />
+  <node id="S" x="59.96" y="-275" type="dead_end" />
+  <node id="E" x="543" y="110.98" type="dead_end" />
+  <node id="W" x="-592" y="17.78" type="dead_end" />
+</nodes>

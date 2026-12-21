@@ -1,0 +1,41 @@
+/* Keep playback and results reachable inside narrow desktop panes and on phones. */
+.lab-link{display:inline-block;font-size:13px;margin:5px 0}
+#cam{position:absolute;bottom:36px;max-width:calc(100% - 24px)}
+#cam .panel{position:static}
+#view-tools{display:none}
+#feed{max-height:155px;overflow:auto}
+@media(min-width:1151px){
+  #left{max-height:calc(100% - 205px)}
+  #right{max-height:calc(100% - 250px)}
+}
+@media(max-width:1150px){
+  #feed,#right,#left,#cam .legend{display:none}
+  #view-tools{display:flex;gap:5px;position:absolute;left:12px;top:100px}
+  #view-tools button{background:#101a2dea;color:white}
+  #view-tools button[aria-expanded=true]{background:#f3f6ff;color:#162133}
+  body[data-panel=left]:not(.pov) #left,body[data-panel=right]:not(.pov) #right{
+    display:block;top:141px;left:12px;right:auto;max-width:calc(100% - 24px);max-height:calc(100% - 259px)
+  }
+  body.pov #view-tools{display:none}
+  #cam .seg{padding:9px;gap:4px}
+  #cam .seg button{font-size:12px;padding:6px}
+  #top{top:10px;left:12px;transform:none;max-width:calc(100% - 66px);gap:10px;padding:10px}
+  #top button{padding:5px 7px}
+  #top #clock{font-size:22px;min-width:62px}
+  #top>div:last-child{flex:1;min-width:0}
+  #top .seg{gap:3px;flex-wrap:nowrap}
+  #top #prog,#top input{width:100%}
+  #dash .mid{display:none}
+  #dash{grid-template-columns:1fr 1fr}
+}
+@media(max-width:510px){
+  #top{left:6px;max-width:calc(100% - 53px);gap:5px;padding:7px}
+  #top #clock{font-size:16px;min-width:44px}
+  #top .seg button{padding:5px 4px;font-size:11px}
+  #view-tools{top:83px}
+  #cam .seg{flex-wrap:wrap;justify-content:center}
+  body[data-panel=left]:not(.pov) #left,body[data-panel=right]:not(.pov) #right{top:122px;max-height:calc(100% - 252px)}
+}
+@media(min-width:1151px){
+  #map .maplibregl-ctrl-top-right{right:356px}
+}

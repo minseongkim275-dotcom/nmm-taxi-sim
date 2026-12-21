@@ -1,0 +1,52 @@
+{
+  "station": "D-44",
+  "name": "백제고분로(종합운동장)",
+  "lat": 37.510639,
+  "lon": 127.078559,
+  "type": "지자기",
+  "directions": {
+    "inbound": "아시아선수촌아파트->종합운동장",
+    "outbound": "종합운동장->아시아선수촌아파트"
+  },
+  "source": "서울특별시 TOPIS 지점별 일자별 교통량 (2025년 7~9월)",
+  "source_url": "https://topis.seoul.go.kr/refRoom/openRefRoom_2.do",
+  "license": "공공누리 제1유형 (출처표시)",
+  "license_url": "https://data.seoul.go.kr/dataList/OA-22819/L/1/datasetView.do",
+  "retrieved_kst": "2026-12-21",
+  "download_url": "https://topis.seoul.go.kr/downloadFileRefRoom.do",
+  "unit": "대/시, KST 각 시작 시각부터 1시간",
+  "script": "seoul/calibrate.py --xlsx DIR",
+  "sources": [
+    {
+      "file": "202507.xlsx",
+      "sha256": "537be02270d8b6f651a7001d6a645e6a4e7952336a0b1e5492fdcd7e6f389efe",
+      "post": {
+        "apndFileNm": "07월 서울시 교통량 조사자료(2025).xlsx",
+        "apndFilePathNm": "175878653065540185139319288684.xlsx",
+        "bdwrSeq": "5237",
+        "blbdDivCd": "08"
+      }
+    },
+    {
+      "file": "202508.xlsx",
+      "sha256": "8a1a3ead6c4a850a2db3f8457cee5fa38bfc9633367d07d2b4ff61bbec9e477f",
+      "post": {
+        "apndFileNm": "08월 서울시 교통량 조사자료(2025).xlsx",
+        "apndFilePathNm": "175887002873340268637398193237.xlsx",
+        "bdwrSeq": "5343",
+        "blbdDivCd": "08"
+      }
+    },
+    {
+      "file": "202509.xlsx",
+      "sha256": "e691170347408814acc662de8a396c05ca7de56f41a080e84287e6d57b778b1f",
+      "post": {
+        "apndFileNm": "09월 서울시 교통량 조사자료(2025).xlsx",
+        "apndFilePathNm": "176155002493542944887460536194.xlsx",
+        "bdwrSeq": "5414",
+        "blbdDivCd": "08"
+      }
+    }
+  ],
+  "csv_sha256": "9e794cfaf68ea3c814a305cb667180de6a442c08d0aad9980d4168047414cea0"
+}
