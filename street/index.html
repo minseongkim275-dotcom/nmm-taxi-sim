@@ -5,8 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d151f">
 <title>잠실 교통 시뮬레이션 · 도로 재생</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
+<link rel="stylesheet" href="style.css?v=queue-2">
+<!-- Static imports don't inherit the entry module's query string. -->
+<script type="importmap">
+{
+  "imports": {
+    "./geometry.mjs": "./geometry.mjs?v=queue-2",
+    "./scene.mjs": "./scene.mjs?v=queue-2",
+    "./pedestrians.mjs": "./pedestrians.mjs?v=queue-2",
+    "./draw.mjs": "./draw.mjs?v=queue-2",
+    "./report.mjs": "./report.mjs?v=queue-2"
+  }
+}
+</script>
+<script type="module" src="app.mjs?v=queue-2"></script>
 </head>
 <body>
 <header><div class="shell">
@@ -33,6 +45,7 @@
           <canvas id="scene" aria-label="차량과 보행자, 분홍색 승차 대기 줄. 드래그로 이동하고 차량을 선택해 추적할 수 있습니다."></canvas>
           <div class="presets switch">
             <button data-preset="main">기본</button><button data-preset="curb">승차장</button>
+            <button data-preset="people" title="북측 승차 대기 줄과 보행 통로 확대">보행자</button>
             <button data-preset="signal">횡단보도</button><button data-preset="full">전체</button>
           </div>
           <div class="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button></div>

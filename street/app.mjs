@@ -1,7 +1,7 @@
 import {createGeometry} from "./geometry.mjs";
 import {sceneAt,cameraFor,toWorld,toScreen,decisionAt} from "./scene.mjs";
 import {drawBase,drawFrame} from "./draw.mjs";
-import {renderReport,renderSensors,names,defaultPolicy,replayFiles} from "./report.mjs";
+import {renderReport,renderSensors,names,defaultPolicy,replayFiles,spacingSummary} from "./report.mjs";
 
 const $=id=>document.getElementById(id);
 const map=$("map"), canvas=$("scene");
@@ -17,7 +17,7 @@ const methods={
   live:"첫 호출 때 양쪽 승차장의 대기 인원, 택시 줄, 접근 속도와 최근 배정을 반영해 승차장을 확정합니다."
 };
 let data,geo,context,c,frame,drag=null,follow=null,generation=0;
-let preset=map.clientWidth<520?"signal":"main";
+let preset=new URLSearchParams(location.search).get("view")==="people" || map.clientWidth<520 ? "people" : "main";
 let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 let t=558,previous=0,anim=0,dirty=true,loading=true;
 
@@ -149,7 +149,7 @@ function seek(time) {
 }
 async function scenario(policy) {
   const token=++generation;
-  const {replay,audit:file}=replayFiles(policy);
+  const {replay,audit:file}=replayFiles(policy,new URL(import.meta.url).search);
   const scale=policy==="stress" || policy==="liveStress";
   const method=policy==="stress"?"C":policy==="liveStress"?"live":policy;
   lastDecision=null; $("booking").hidden=true;
@@ -170,8 +170,7 @@ async function scenario(policy) {
     data=clip; geo=createGeometry(clip.lanes);context=world;follow=null;dirty=true;
     set("auditText",audit.interval_s+"초 간격으로 차량 위치 "+audit.active_poses.toLocaleString("ko-KR")+"건 검사 · 차체 겹침 "+audit.overlap_pairs+
       "건 · 도로 이탈 "+audit.off_road_bodies+"건 · 차량과 보행자 접촉 "+audit.vehicle_pedestrian_overlaps+"건");
-    set("spacing","보행자 간격 0.5m 미만 누계 · 원본 "+audit.raw_pedestrian_overlap_pairs.toLocaleString("ko-KR")+
-      "쌍 → 화면 "+audit.pedestrian_overlap_pairs.toLocaleString("ko-KR")+"쌍");
+    set("spacing",spacingSummary(audit));
     $("auditLink").href=file;
     $("auditLink").hidden=false;
     $("incident").hidden=audit.ok;
@@ -190,7 +189,7 @@ async function scenario(policy) {
 
 function zoom(ratio,x=c.w/2,y=c.h/2) {
   const fixed=toWorld(c,x,y);
-  c.k=clamp(c.k*ratio,Math.min(c.w/1250,c.h/950),20);
+  c.k=clamp(c.k*ratio,Math.min(c.w/1250,c.h/950),42);
   const now=toWorld(c,x,y);
   c.x+=fixed.x-now.x; c.y+=fixed.y-now.y;
   preset=null;updateView();paint();

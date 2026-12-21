@@ -4,9 +4,16 @@ export const names = {
 };
 export const defaultPolicy = "live";
 
-export function replayFiles(policy) {
+export function replayFiles(policy, revision="") {
   const suffix=policy==="B"?"":"-"+policy;
-  return {replay:"replay"+suffix+".json",audit:"audit"+suffix+".json"};
+  return {replay:"replay"+suffix+".json",audit:"audit"+suffix+".json"+revision};
+}
+
+export function spacingSummary(audit) {
+  const {raw_pedestrian_overlap_pairs:raw,pedestrian_overlap_pairs:display}=audit;
+  if (!Number.isFinite(raw) || !Number.isFinite(display)) return "";
+  return "보행자 간격 0.5m 미만 누계 · 원본 "+raw.toLocaleString("ko-KR")+
+    "쌍 → 화면 "+display.toLocaleString("ko-KR")+"쌍";
 }
 
 const contrasts = [

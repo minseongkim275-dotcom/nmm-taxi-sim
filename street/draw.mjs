@@ -135,7 +135,8 @@ export function drawBase(g,c,data,geometry,map) {
       const {x,y}=geometry.pose(lane,a+i); return [x,y];
     });
     poly(g,pts,"#ffd25d28",3.26);
-    poly(g,parallel(pts,-1.65),gold,0.5);
+    const stripe=0.34;
+    poly(g,parallel(pts,-(lanes[lane].width-stripe)/2),gold,stripe);
     poly(g,parallel(pts,1.56),gold,0.18,[1,0.8]);
   }
   g.restore();
@@ -205,9 +206,15 @@ export function drawFrame(g,c,data,geo,frame,follow) {
     vehicle(g,car,c.k);
   });
   for(const p of frame.people) {
+    if(Math.abs(p.x-c.x)>c.w/(2*c.k)+1 || Math.abs(p.y-c.y)>c.h/(2*c.k)+1) continue;
     const outlined=c.k>=5;
     if(outlined) dot(g,p.x,p.y,PERSON_RADIUS,"#0b2832");
-    dot(g,p.x,p.y,PERSON_RADIUS*(outlined?0.80:1),p.waiting?"#ffc2f0":"#5dffd3");
+    dot(g,p.x,p.y,PERSON_RADIUS*(outlined?0.84:1),p.waiting?"#ffc2f0":"#5dffd3");
+    if(c.k>=18) {
+      // Head and shoulders stay within the same audited half-metre disc.
+      dot(g,p.x,p.y+0.084,0.067,"#102534");
+      g.beginPath(); g.arc(p.x,p.y-0.105,0.115,0,Math.PI); g.fill();
+    }
   }
   g.restore();
   if(c.k>=1.5) {

@@ -38,6 +38,12 @@ export function sceneAt(data, geometry, t) {
 }
 
 export function cameraFor(key,w,h) {
+  if (key==="people") {
+    // The north stop spans 32 m. Focus on the queue entrance on narrow screens.
+    const narrow=w<760;
+    return {x:narrow?-148:-141,y:narrow?122.5:124,w,h,
+      k:Math.min(32, w/(narrow?16:38), h/16)};
+  }
   const [x,y,width,height]={
     main:[-88,124,247,98], curb:[-114,117,143,72],
     signal:[-17,135,110,76], full:[-26,146,1250,950],
