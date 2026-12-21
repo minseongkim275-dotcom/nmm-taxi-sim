@@ -12,6 +12,7 @@ STREET = ROOT / "street"
 CLIP = (450, 750)
 SEED = 7
 PEOPLE = 500
+MAX_PEOPLE = 1000
 
 
 def points(element):
@@ -88,23 +89,42 @@ def trajectories(source, lanes):
     return dict(vehicles=list(vehicles.values()), persons=list(people.values()))
 
 
-def export(folder, policy, filename):
+def _read_replay(folder, policy, people):
     data = network(ROAD)
-    data.update(start=CLIP[0], end=CLIP[1], step=STEP, seed=SEED, people=PEOPLE, policy=policy)
+    data.update(start=CLIP[0], end=CLIP[1], step=STEP, seed=SEED, people=people, policy=policy)
     data.update(trajectories(folder / "poses.xml", data["lanes"]))
     if SCENARIOS[policy][0] == "live":
         decisions = json.loads((folder / "decisions.json").read_text())
         latest = [d for d in decisions if d["time"] < CLIP[0]][-1:]
+        # The first request can occur after the clip when demand is low.
         data["decisions"] = latest + [d for d in decisions if CLIP[0] <= d["time"] <= CLIP[1]]
-        if not data["decisions"]:
-            raise ValueError("Missing TraCI decision log")
+    return data
+
+
+def build_replay(policy, people):
+    """Run one scenario in isolation and return its replay without updating street files."""
+    if not isinstance(policy, str) or policy not in SCENARIOS:
+        raise ValueError("Unknown replay policy")
+    if type(people) is not int or not 1 <= people <= MAX_PEOPLE:
+        raise ValueError(f"Expected an integer passenger count from 1 to {MAX_PEOPLE}")
+    rule, scale = SCENARIOS[policy]
+    with TemporaryDirectory() as directory:
+        folder = Path(directory)
+        simulate(folder, seed=SEED, policy=rule, scale=scale, people=people, clip=CLIP)
+        return _read_replay(folder, policy, people)
+
+
+def _write_canonical(data, filename):
+    if data.get("decisions") == []:
+        raise ValueError("Missing TraCI decision log")
     filename.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n")
 
 
+def export(folder, policy, filename):
+    _write_canonical(_read_replay(folder, policy, PEOPLE), filename)
+
+
 if __name__ == "__main__":
-    for policy, (rule, scale) in SCENARIOS.items():
-        with TemporaryDirectory() as directory:
-            folder = Path(directory)
-            simulate(folder, seed=SEED, policy=rule, scale=scale, people=PEOPLE, clip=CLIP)
-            filename = "replay.json" if policy == "B" else "replay-" + policy + ".json"
-            export(folder, policy, STREET / filename)
+    for policy in SCENARIOS:
+        filename = "replay.json" if policy == "B" else "replay-" + policy + ".json"
+        _write_canonical(build_replay(policy, PEOPLE), STREET / filename)

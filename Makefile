@@ -1,4 +1,4 @@
-.PHONY: check serve experiment baseline reproduce sumo-setup sumo-batch sumo-ablation sumo-replay sumo-example sumo-check sumo
+.PHONY: check serve experiment baseline reproduce sumo-setup sumo-batch sumo-ablation sumo-replay sumo-presets sumo-example sumo-check sumo
 
 # Use a project-local SUMO, including from a directory whose name contains spaces.
 SUMO_ENV = PATH="$(CURDIR)/.venv/bin:$$PATH"
@@ -10,7 +10,7 @@ check:
 	$(MAKE) sumo-check
 
 serve:
-	python3 -m http.server 8000 --bind 127.0.0.1
+	$(SUMO_ENV) python3 -m micro.web
 
 experiment:
 	node scripts/experiment.mjs
@@ -41,6 +41,9 @@ sumo-ablation:
 sumo-replay:
 	$(SUMO_ENV) python3 -m micro.replay
 	node scripts/check-street.mjs --write
+
+sumo-presets:
+	$(SUMO_ENV) python3 -m micro.presets
 
 sumo-check:
 	python3 seoul/calibrate.py --check

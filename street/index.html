@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d151f">
 <title>잠실 교통 시뮬레이션 · 도로 재생</title>
-<link rel="stylesheet" href="style.css?v=queue-2">
+<link rel="stylesheet" href="style.css?v=demand-1">
 <!-- Static imports don't inherit the entry module's query string. -->
 <script type="importmap">
 {
   "imports": {
-    "./geometry.mjs": "./geometry.mjs?v=queue-2",
-    "./scene.mjs": "./scene.mjs?v=queue-2",
-    "./pedestrians.mjs": "./pedestrians.mjs?v=queue-2",
-    "./draw.mjs": "./draw.mjs?v=queue-2",
-    "./report.mjs": "./report.mjs?v=queue-2"
+    "./geometry.mjs": "./geometry.mjs?v=demand-1",
+    "./scene.mjs": "./scene.mjs?v=demand-1",
+    "./pedestrians.mjs": "./pedestrians.mjs?v=demand-1",
+    "./draw.mjs": "./draw.mjs?v=demand-1",
+    "./report.mjs": "./report.mjs?v=demand-1",
+    "./demand.mjs": "./demand.mjs?v=demand-1"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=queue-2"></script>
+<script type="module" src="app.mjs?v=demand-1"></script>
 </head>
 <body>
 <header><div class="shell">
@@ -28,7 +29,7 @@
 <main class="shell">
   <section id="viewer" aria-label="도로 재생">
     <div class="heading">
-      <div><h1>종합운동장 앞 교차로</h1><p>올림픽로 × 백제고분로 <span>·</span> SUMO 2D <span>·</span> 시드 7 <span>·</span> 500명</p></div>
+      <div><h1>종합운동장 앞 교차로</h1><p>올림픽로 × 백제고분로 <span>·</span> SUMO 2D <span>·</span> 시드 7 <span>·</span> <strong id="appliedCount">500명</strong></p></div>
       <div class="switch" role="group" aria-label="재생할 시나리오">
         <button data-policy="A" aria-pressed="false">A 단독</button>
         <button data-policy="B" aria-pressed="false">B 합승</button>
@@ -38,6 +39,25 @@
         <button data-policy="liveStress" aria-pressed="false">C+ 교통 1.5배</button>
       </div>
     </div>
+    <form id="demandForm">
+      <fieldset id="demandControls" class="panel" disabled>
+        <div class="demandLabel">
+          <label for="passengers">호출 승객 수 <small>1시간 기준</small></label>
+          <p id="demandHint">선택 가능한 인원을 불러오는 중입니다.</p>
+        </div>
+        <input id="demandSlider" type="range" aria-label="호출 승객 수 조절" value="500" min="250" max="750" step="250">
+        <div class="stepper">
+          <button type="button" id="decrease" aria-label="승객 수 줄이기">−</button>
+          <input id="passengers" type="number" inputmode="numeric" aria-describedby="demandHint" value="500" min="250" max="750" step="250" required>명
+          <button type="button" id="increase" aria-label="승객 수 늘리기">+</button>
+        </div>
+        <div class="demandActions">
+          <button type="submit" id="applyDemand" disabled>적용</button>
+          <button type="button" id="resetDemand">500명 복원</button>
+        </div>
+      </fieldset>
+      <p id="demandError" role="alert" hidden></p>
+    </form>
     <div class="layout">
       <div class="stage panel">
         <div id="map">
@@ -81,7 +101,7 @@
           <div class="row">횡단보도 <span class="light" id="walk"></span></div>
         </div>
         <div class="audit">
-          <div class="row"><h3>5분 재생 검사</h3><a id="auditLink" href="audit-live.json" download>기록 ↓</a></div>
+          <div class="row"><h3 id="auditTitle">5분 재생 검사</h3><a id="auditLink" href="audit-live.json" download>기록 ↓</a></div>
           <p id="auditText">검사 결과를 읽는 중입니다.</p>
           <p id="spacing"></p>
           <p id="incident" role="alert" hidden></p>
@@ -105,7 +125,9 @@
   </section>
   <section id="study" aria-labelledby="reportTitle">
     <div class="heading">
-      <div><h2 id="reportTitle">승차장 배정과 도로 혼잡</h2><p id="sample"></p></div>
+      <div><h2 id="reportTitle">승차장 배정과 도로 혼잡</h2><p id="sample"></p>
+        <p id="baselineNote" hidden>아래 비교는 승객 500명으로 진행한 기존 실험입니다. 위의 재생 인원과 별개입니다.</p>
+      </div>
       <a class="download" href="results.json" download>시드별 결과 내려받기 ↓</a>
     </div>
     <div class="panel report">

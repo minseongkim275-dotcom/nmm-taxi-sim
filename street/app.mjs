@@ -1,13 +1,17 @@
 import {createGeometry} from "./geometry.mjs";
 import {sceneAt,cameraFor,toWorld,toScreen,decisionAt} from "./scene.mjs";
 import {drawBase,drawFrame} from "./draw.mjs";
-import {renderReport,renderSensors,names,defaultPolicy,replayFiles,spacingSummary} from "./report.mjs";
+import {renderReport,renderSensors,names,defaultPolicy,spacingSummary} from "./report.mjs";
+import {BASE_PEOPLE,accepts,adjust,limits,loadDemand} from "./demand.mjs";
 
 const $=id=>document.getElementById(id);
 const map=$("map"), canvas=$("scene");
 const base=$("base").getContext("2d",{alpha:false});
 const front=canvas.getContext("2d");
 const presets=document.querySelectorAll("[data-preset]"), policies=document.querySelectorAll("[data-policy]");
+const revision=new URL(import.meta.url).search;
+const count=$("passengers"), slider=$("demandSlider");
+let options={presets:[250,BASE_PEOPLE,750]};
 const clock=t=>"22:"+[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,"0")).join(":");
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const methods={
@@ -30,6 +34,42 @@ function set(id,txt) {
   const el=$(id);
   if(el.textContent!==String(txt)) el.textContent=txt;
 }
+function updateDemand(value) {
+  if(value!==undefined) count.value=value;
+  const n=count.valueAsNumber, valid=accepts(options,n);
+  if(valid) slider.value=n;
+  $("applyDemand").disabled=!valid || n===data?.people;
+  $("resetDemand").disabled=n===BASE_PEOPLE && data?.people===BASE_PEOPLE;
+  $("decrease").disabled=valid && n<=Number(count.min);
+  $("increase").disabled=valid && n>=Number(count.max);
+}
+async function setupDemand() {
+  try {
+    options=await read("demand/options.json"+revision);
+  } catch {
+    // Plain static hosts can always use the three bundled recordings.
+  }
+  const {min,max,step,increment}=limits(options);
+  for (const input of [count,slider]) Object.assign(input,{min,max,step});
+  set("demandHint",options.max ? "1~"+max.toLocaleString("ko-KR")+"명 · 직접 입력 또는 ±"+increment+"명" :
+    "저장된 250·500·750명 중 선택");
+  updateDemand(BASE_PEOPLE);
+  scenario(defaultPolicy,BASE_PEOPLE);
+}
+count.oninput=()=>updateDemand();
+slider.oninput=()=>updateDemand(slider.value);
+for (const [id,dir] of [["decrease",-1],["increase",1]]) {
+  $(id).onclick=()=>updateDemand(adjust(options,count.valueAsNumber,dir));
+}
+$("demandForm").onsubmit=event=>{
+  event.preventDefault();
+  if(!loading && accepts(options,count.valueAsNumber))
+    scenario(data?.policy??defaultPolicy,count.valueAsNumber);
+};
+$("resetDemand").onclick=()=>{
+  updateDemand(BASE_PEOPLE);
+  if(data?.people!==BASE_PEOPLE) scenario(data?.policy??defaultPolicy,BASE_PEOPLE);
+};
 function updateView() {
   for(const el of presets) el.setAttribute("aria-pressed",String(el.dataset.preset===preset));
   dirty=true;
@@ -139,51 +179,82 @@ function start() {
   if(playing && !loading && !document.hidden) anim=requestAnimationFrame(tick);
 }
 function toggle() {
-  if(loading) return;
+  if(loading || !data) return;
   if (!playing && t>=data.end) t=data.start;
   playing=!playing; start();
 }
 function seek(time) {
-  if (loading) return;
+  if (loading || !data) return;
   t=clamp(time,data.start,data.end);previous=0;paint();
 }
-async function scenario(policy) {
+function showAudit(audit,file) {
+  $("auditLink").hidden=!audit;
+  $("incident").hidden=true;
+  set("spacing","");
+  if (!audit) {
+    $("auditLink").removeAttribute("href");
+    set("auditTitle","재생 중 검사");
+    set("auditText","차량끼리, 보행자끼리 겹치는지 매 프레임 확인합니다. 5분 전체 검사 기록은 500명 조건에서 제공합니다.");
+    return;
+  }
+  set("auditTitle","5분 재생 검사");
+  set("auditText",audit.interval_s+"초 간격으로 차량 위치 "+audit.active_poses.toLocaleString("ko-KR")+"건 검사 · 차체 겹침 "+audit.overlap_pairs+
+    "건 · 도로 이탈 "+audit.off_road_bodies+"건 · 차량과 보행자 접촉 "+audit.vehicle_pedestrian_overlaps+"건");
+  set("spacing",spacingSummary(audit));
+  $("auditLink").href=file;
+  if (!audit.ok) {
+    playing=false; $("incident").hidden=false;
+    set("incident","재생 검사에서 이상이 발견됐습니다. 기록을 확인하세요.");
+  }
+}
+async function scenario(policy,people=data?.people??BASE_PEOPLE) {
   const token=++generation;
-  const {replay,audit:file}=replayFiles(policy,new URL(import.meta.url).search);
   const scale=policy==="stress" || policy==="liveStress";
   const method=policy==="stress"?"C":policy==="liveStress"?"live":policy;
-  lastDecision=null; $("booking").hidden=true;
-  loading=true; $("play").disabled=$("seek").disabled=true;
-  $("overlay").hidden=false;set("overlay","주행 기록을 불러오는 중입니다.");
-  set("policy",names[policy]);
-  set("method",methods[method]+(scale?" 일반 차량 유입은 1.5배입니다.":""));
-  $("auditLink").hidden=$("incident").hidden=true;
-  set("auditText","검사 결과를 읽는 중입니다.");
-  set("spacing","");
-  for(const id of ["speed","cars","halted","people","crossing","east","north","walk"]) set(id,"–");
-  for(const el of policies) el.setAttribute("aria-pressed",String(el.dataset.policy===policy));
+  const saved=options.presets.includes(people);
+  loading=true;
+  $("demandControls").disabled=$("play").disabled=$("seek").disabled=true;
+  for(const el of policies) el.disabled=true;
+  $("demandError").hidden=true;
+  $("overlay").hidden=false;
+  set("overlay",names[policy]+" · "+people.toLocaleString("ko-KR")+"명 "+(saved?"기록을 불러오는 중입니다.":"조건으로 SUMO 계산 중입니다."));
   try {
-    const [clip,audit,world]=await Promise.all([read(replay),read(file),context||read("context.json")]);
+    const [{clip,audit,auditFile},world]=await Promise.all([
+      loadDemand(policy,people,options,revision),context||read("context.json")
+    ]);
     if(token!==generation) return;
-    if(clip.policy!==policy || !clip.vehicles.length || audit.vehicles!==clip.vehicles.length)
-      throw new Error("기록과 검사 결과가 일치하지 않습니다.");
-    data=clip; geo=createGeometry(clip.lanes);context=world;follow=null;dirty=true;
-    set("auditText",audit.interval_s+"초 간격으로 차량 위치 "+audit.active_poses.toLocaleString("ko-KR")+"건 검사 · 차체 겹침 "+audit.overlap_pairs+
-      "건 · 도로 이탈 "+audit.off_road_bodies+"건 · 차량과 보행자 접촉 "+audit.vehicle_pedestrian_overlaps+"건");
-    set("spacing",spacingSummary(audit));
-    $("auditLink").href=file;
-    $("auditLink").hidden=false;
-    $("incident").hidden=audit.ok;
-    if (!audit.ok) {playing=false; set("incident","재생 검사에서 이상이 발견됐습니다. 기록을 확인하세요.");}
-    $("seek").min=data.start; $("seek").max=data.end; set("end",clock(data.end));t=clamp(t,data.start,data.end);
-    $("overlay").hidden=true; loading=false; $("play").disabled=$("seek").disabled=false;
-    paint(); start();
+    // Commit the policy, counts and scene together only after a successful load.
+    const geometry=createGeometry(clip.lanes);
+    data=clip; geo=geometry; context=world; follow=null; dirty=true;
+    lastDecision=null; $("booking").hidden=true;
+    set("policy",names[policy]);
+    set("appliedCount",clip.people.toLocaleString("ko-KR")+"명");
+    set("method",methods[method]+(scale?" 일반 차량 유입은 1.5배입니다.":""));
+    for(const el of policies) el.setAttribute("aria-pressed",String(el.dataset.policy===policy));
+    $("baselineNote").hidden=clip.people===BASE_PEOPLE;
+    showAudit(audit,auditFile);
+    updateDemand(clip.people);
+    $("seek").min=data.start; $("seek").max=data.end; set("end",clock(data.end));
+    t=clamp(t,data.start,data.end);
   } catch(e) {
     if(token!==generation) return;
-    loading=true; $("overlay").hidden=false;
-    set("auditText","이 조건의 검사 결과를 표시할 수 없습니다.");
-    set("overlay","기록을 열 수 없습니다. 저장소 루트에서 make serve를 실행한 뒤 /street/를 여세요. "+e.message);
+    if(data) {
+      set("demandError",e.message+" 이전 "+data.people+"명 재생을 유지합니다.");
+      $("demandError").hidden=false;
+    } else {
+      set("auditText","이 조건의 검사 결과를 표시할 수 없습니다.");
+      set("overlay","기록을 열 수 없습니다. "+e.message);
+    }
     console.error(e);
+  } finally {
+    if(token===generation) {
+      loading=false;
+      for(const el of policies) el.disabled=false;
+      $("demandControls").disabled=false;
+      $("play").disabled=$("seek").disabled=!data;
+      $("overlay").hidden=!!data;
+      if(data) { paint(); start(); }
+    }
   }
 }
 
@@ -243,7 +314,7 @@ document.addEventListener("keydown",e=>{
 });
 new ResizeObserver(resize).observe(map);
 resize();
-scenario(defaultPolicy);
+setupDemand();
 Promise.all([read("results.json"),read("../seoul/targets.json")])
   .then(values=>renderReport(...values))
   .catch(e=>{set("sample","실험 집계 파일을 읽을 수 없습니다. "+e.message);console.error(e);});

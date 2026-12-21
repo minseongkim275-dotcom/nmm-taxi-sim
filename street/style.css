@@ -28,6 +28,36 @@ button:disabled{cursor:wait;opacity:.55}
 .switch button{color:#bac9db;font-size:13px}
 .switch [aria-pressed=true],#play{background:var(--gold);color:#142032}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0;overflow:hidden}
+#demandForm{margin-bottom:14px}
+#demandControls{margin:0;display:grid;grid-template-columns:auto minmax(90px,1fr) auto auto;align-items:center;gap:20px;padding:13px 18px}
+.demandLabel label{font-weight:700}
+.demandLabel small{margin-left:5px;font-size:12px;color:var(--muted);font-weight:500}
+#demandHint,#demandError{font-size:12px;color:var(--muted);margin-top:3px}
+#demandError{color:#ff908c}
+#demandSlider{width:100%;min-width:0;margin:0;accent-color:var(--gold);cursor:pointer}
+.stepper,.demandActions{display:flex;align-items:center;gap:6px}
+.stepper{color:#bdcad9;font-size:13px;background:var(--bg);border-radius:10px;border:1px solid #3a4b60;padding:3px}
+.stepper button{width:31px;height:31px;background:#243549;font-size:19px;line-height:1;padding:0}
+.stepper button:disabled,.demandActions button:disabled{cursor:default;opacity:.45}
+#passengers{font:inherit;font-size:17px;font-weight:650;color:var(--text);background:none;border:none;text-align:right;width:50px;padding:0;appearance:textfield}
+#passengers::-webkit-inner-spin-button,#passengers::-webkit-outer-spin-button{-webkit-appearance:none}
+#applyDemand{background:var(--gold);color:#111a24;padding:8px 23px}
+#resetDemand{color:#b6c8de;padding-inline:10px}
+#baselineNote{color:var(--gold)}
+@media(max-width:800px){
+  #demandControls{grid-template-columns:1fr auto;gap:12px;padding:12px}
+  #demandSlider{grid-row:2}
+  .stepper{justify-self:end}
+  .demandActions{justify-self:end;font-size:13px}
+  #applyDemand{padding:7px 17px}
+}
+@media(max-width:420px){
+  #demandControls{gap:9px}
+  .demandLabel small{display:block;margin-left:0}
+  #demandHint{font-size:11px}
+  .stepper,.demandActions{gap:3px}
+  #resetDemand{padding-inline:5px}
+}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 261px;gap:16px}
 .stage{display:flex;flex-direction:column}
 #map{position:relative;flex:1;min-height:clamp(425px,56vh,690px);overflow:hidden;background:#182b36}
