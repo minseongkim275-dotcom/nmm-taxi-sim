@@ -1,4 +1,5 @@
 import {toScreen} from "./scene.mjs";
+import {PERSON_RADIUS} from "./pedestrians.mjs";
 
 const palette={r:"#ff756c",G:"#4aefae",y:"#ffbf44"};
 const gold="#ffca45";
@@ -204,8 +205,9 @@ export function drawFrame(g,c,data,geo,frame,follow) {
     vehicle(g,car,c.k);
   });
   for(const p of frame.people) {
-    dot(g,p.x,p.y,0.46,"#0b2832");
-    dot(g,p.x,p.y,0.325,"#5dffd3");
+    const outlined=c.k>=5;
+    if(outlined) dot(g,p.x,p.y,PERSON_RADIUS,"#0b2832");
+    dot(g,p.x,p.y,PERSON_RADIUS*(outlined?0.80:1),p.waiting?"#ffc2f0":"#5dffd3");
   }
   g.restore();
   if(c.k>=1.5) {

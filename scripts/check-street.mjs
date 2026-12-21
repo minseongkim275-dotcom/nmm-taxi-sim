@@ -27,7 +27,10 @@ for(const policy of Object.keys(results.runs)) {
   else deepStrictEqual(stats,await load("audit"+suffix),"Outdated geometry check for "+policy);
   if(!stats.ok) bad++;
   poses+=stats.active_poses; walkers+=stats.pedestrian_poses;
-  console.log(policy,stats.frames,"frames",stats.active_poses,"vehicle poses",stats.ok?"ok":"FAIL");
+  console.log(policy,stats.frames,"frames",stats.active_poses,"vehicle poses",
+    "pedestrian pairs (raw/display)",stats.raw_pedestrian_overlap_pairs+"/"+stats.pedestrian_overlap_pairs,
+    "vehicle-pedestrian (raw/display)",stats.vehicle_pedestrian_overlaps+"/"+stats.display_vehicle_pedestrian_overlaps,
+    "max adjustment",stats.max_pedestrian_adjustment_m,"m",stats.ok?"ok":"FAIL");
 }
 console.log(poses,"vehicle poses,",walkers,"pedestrian poses");
 if(bad) process.exitCode=1;

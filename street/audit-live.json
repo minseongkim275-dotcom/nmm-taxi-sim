@@ -12,6 +12,11 @@
   "pedestrians": 151,
   "pedestrian_radius_m": 0.25,
   "pedestrian_poses": 92509,
+  "raw_pedestrian_overlap_pairs": 3238,
+  "pedestrian_overlap_pairs": 0,
+  "pedestrian_overlap_frames": 0,
+  "max_pedestrian_adjustment_m": 0.708589,
+  "display_vehicle_pedestrian_overlaps": 0,
   "vehicle_pedestrian_overlaps": 0,
   "crossing_entries": 29,
   "non_green_entries": 0,
@@ -22,7 +27,9 @@
     "off_road": [],
     "overlaps": [],
     "vehicle_pedestrian": [],
-    "non_green": []
+    "non_green": [],
+    "display_vehicle_pedestrian": [],
+    "pedestrian": []
   },
   "ok": true
 }

@@ -1,4 +1,6 @@
-import {findOverlaps} from "./geometry.mjs";
+import {findOverlaps, sampleIndex} from "./geometry.mjs";
+import {pedestriansAt, countPedestrianOverlaps} from "./pedestrians.mjs";
+export {personAt} from "./pedestrians.mjs";
 
 export function signal(phases, t, index) {
   const period = phases.reduce((total, [duration]) => total+duration, 0);
@@ -14,44 +16,23 @@ export function signal(phases, t, index) {
   return {color, left:Math.ceil(left)};
 }
 
-function before(track, t) {
-  let lo=0, hi=track.length;
-  while (hi-lo>1) {
-    const i=(hi+lo)>>1;
-    if (track[i][0]<=t) lo=i;
-    else hi=i;
-  }
-  return lo;
-}
-
-export function personAt(track, t) {
-  if (t<track[0][0] || t>track.at(-1)[0]) return null;
-  const i=before(track,t), [start,x,y,crossing]=track[i], b=track[i+1];
-  // SUMO instantaneously assigns waiting positions within a bus stop.
-  // Do not draw high-speed travel between these discrete assignments.
-  const f=b && Math.hypot(x-b[1],y-b[2])<=2.5*(b[0]-start) ? (t-start)/(b[0]-start) : 0;
-  return {x:f ? x+(b[1]-x)*f : x, y:f ? y+(b[2]-y)*f : y, crossing};
-}
-
 export function sceneAt(data, geometry, t) {
-  const cars=[], people=[];
-  let invalid=0, crossing=0, halted=0, taxis=0, totalSpeed=0;
+  const cars=[], people=pedestriansAt(data,geometry,t);
+  let invalid=0, halted=0, taxis=0, totalSpeed=0;
   for (const {id,track,kind} of data.vehicles) {
     if (t<track[0][0] || t>track.at(-1)[0]) continue;
     const p=geometry.vehicleAt(track,t);
     if (!p) { invalid++; continue; }
-    const i=before(track,t), a=track[i], b=track[i+1];
+    const i=sampleIndex(track,t), a=track[i], b=track[i+1];
     const speed=b ? a[3]+(b[3]-a[3])*(t-a[0])/(b[0]-a[0]) : a[3];
     cars.push({...p,id,kind,speed});
     totalSpeed+=speed;
     if (speed<0.1) halted++;
     if (kind==="taxi") taxis++;
   }
-  for (const item of data.persons) {
-    const p=personAt(item.track,t);
-    if (p) {people.push(p); crossing+=p.crossing;}
-  }
+  const crossing=people.reduce((sum,p)=>sum+p.crossing,0);
   return {cars,people,invalid,taxis,halted,crossing,overlaps:findOverlaps(cars),
+          pedestrianOverlaps:countPedestrianOverlaps(people),
           speed:3.6*totalSpeed/(cars.length||1),t,
           signals:[0,3,10].map(index=>signal(data.phases,t,index))};
 }

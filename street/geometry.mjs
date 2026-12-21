@@ -4,6 +4,17 @@ const EPS = 1e-8;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const lerp = (a, b, f) => a + (b - a) * f;
 
+// Last observed sample at or before t, within a track's lifetime.
+export function sampleIndex(track, t) {
+  let lo = 0, hi = track.length;
+  while (hi - lo > 1) {
+    const i = (hi + lo) >> 1;
+    if (track[i][0] <= t) lo = i;
+    else hi = i;
+  }
+  return lo;
+}
+
 function prepare(lane, id) {
   const points = [], distance = [];
   let arc = 0;

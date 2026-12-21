@@ -49,6 +49,7 @@ canvas,#overlay{width:100%;height:100%;position:absolute;inset:0}
 .legend span::before{content:"";display:inline-block;width:13px;height:7px;border-radius:2px;margin-right:5px;background:var(--gold);vertical-align:1px}
 .legend .car::before{background:#b3c9e0}
 .legend .person::before{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.legend .waiting::before{background:#ffc2f0}
 .credit{right:14px;align-items:end;color:#dee9f2;font-size:10px;text-shadow:0 1px 3px black}
 .credit a{color:inherit}
 #scale{display:block;border:solid #dde7ed;border-width:0 1px 2px;text-align:center;white-space:nowrap}
@@ -122,7 +123,7 @@ footer{padding:30px 0 40px;color:var(--muted);font-size:12px}
   #end,#back{display:none}
   .presets{left:8px;top:8px}.presets button{padding:6px 7px}
   .zoom{top:8px;right:8px}
-  .legend{bottom:22px;left:8px;font-size:11px;padding:6px 9px;gap:10px}
+  .legend{bottom:22px;left:8px;font-size:11px;padding:6px 9px;gap:10px;max-width:calc(100% - 16px);flex-wrap:wrap}
   .credit{bottom:3px;right:9px}.credit #scale{display:none}
   aside{grid-template-columns:1fr 1fr;gap:14px 18px;padding:16px}
   .policyIntro,.values{grid-column:1/-1}.values{grid-template-columns:1fr 1fr 1fr 1fr}

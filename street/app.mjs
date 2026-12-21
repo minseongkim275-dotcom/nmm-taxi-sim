@@ -94,10 +94,11 @@ function status() {
 function paint() {
   if (!data || !c || loading) return;
   frame=sceneAt(data,geo,t);
-  if(frame.invalid || frame.overlaps.length) {
+  if(frame.invalid || frame.overlaps.length || frame.pedestrianOverlaps) {
     playing=false;
     $("incident").hidden=false;
-    set("incident",clock(t)+" · 위치 오류 "+frame.invalid+"건, 겹침 "+frame.overlaps.length+"쌍. 재생을 멈췄습니다.");
+    set("incident",clock(t)+" · 위치 오류 "+frame.invalid+"건, 차량 겹침 "+frame.overlaps.length+
+      "쌍, 보행자 표시 겹침 "+frame.pedestrianOverlaps+"쌍. 재생을 멈췄습니다.");
     playbackIcon();
   }
   const target=follow&&frame.cars.find(p=>p.id===follow);
@@ -158,6 +159,7 @@ async function scenario(policy) {
   set("method",methods[method]+(scale?" 일반 차량 유입은 1.5배입니다.":""));
   $("auditLink").hidden=$("incident").hidden=true;
   set("auditText","검사 결과를 읽는 중입니다.");
+  set("spacing","");
   for(const id of ["speed","cars","halted","people","crossing","east","north","walk"]) set(id,"–");
   for(const el of policies) el.setAttribute("aria-pressed",String(el.dataset.policy===policy));
   try {
@@ -168,6 +170,8 @@ async function scenario(policy) {
     data=clip; geo=createGeometry(clip.lanes);context=world;follow=null;dirty=true;
     set("auditText",audit.interval_s+"초 간격으로 차량 위치 "+audit.active_poses.toLocaleString("ko-KR")+"건 검사 · 차체 겹침 "+audit.overlap_pairs+
       "건 · 도로 이탈 "+audit.off_road_bodies+"건 · 차량과 보행자 접촉 "+audit.vehicle_pedestrian_overlaps+"건");
+    set("spacing","보행자 간격 0.5m 미만 누계 · 원본 "+audit.raw_pedestrian_overlap_pairs.toLocaleString("ko-KR")+
+      "쌍 → 화면 "+audit.pedestrian_overlap_pairs.toLocaleString("ko-KR")+"쌍");
     $("auditLink").href=file;
     $("auditLink").hidden=false;
     $("incident").hidden=audit.ok;

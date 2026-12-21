@@ -3,10 +3,12 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { createGeometry, findOverlaps } from "../street/geometry.mjs";
-import { personAt, signal } from "../street/scene.mjs";
+import { signal } from "../street/scene.mjs";
+import { pedestriansAt, personAt, PERSON_RADIUS as RADIUS } from "../street/pedestrians.mjs";
 
 const LENGTH = 4.6, WIDTH = 1.8;
-const RADIUS = 0.25, REACH = Math.hypot(LENGTH / 2, WIDTH / 2) + RADIUS;
+const REACH = Math.hypot(LENGTH / 2, WIDTH / 2) + RADIUS;
+const PAIR_LIMIT_SQ = (2 * RADIUS) ** 2 - 1e-9;
 const rounded = n => Number(n.toFixed(6));
 
 function distanceToLine(x, y, points) {
@@ -105,39 +107,84 @@ function checkCrossings(stats, persons, phases, start, end) {
   }
 }
 
-function checkPedestrians(stats, persons, bodies, owners, t) {
+function touchesBody(px, py, b) {
+  const x = px - b.x, y = py - b.y;
+  if (x * x + y * y > REACH * REACH) return false;
+  // In body coordinates the nearest point lies on a side or corner.
+  const c = Math.cos(b.angle), s = Math.sin(b.angle);
+  const dx = Math.max(0, Math.abs(x * c + y * s) - LENGTH / 2);
+  const dy = Math.max(0, Math.abs(y * c - x * s) - WIDTH / 2);
+  return dx * dx + dy * dy < RADIUS * RADIUS - 1e-9;
+}
+
+function checkPedestrians(stats, persons, people, bodies, owners, t) {
+  let visible = 0;
   for (const { id, track } of persons) {
-    const p = personAt(track, t);
-    if (!p) continue;
-    stats.pedestrian_poses++;
+    const raw = personAt(track, t);
+    if (!raw) continue;
+    const p = people[visible++];
+    if (p?.id !== id || p.rawX !== raw.x || p.rawY !== raw.y)
+      throw new Error(`Missing or altered pedestrian ${id} at ${t}`);
     for (let i = 0; i < bodies.length; i++) {
-      const b = bodies[i], x = p.x - b.x, y = p.y - b.y;
-      if (x * x + y * y > REACH * REACH) continue;
-      // In body coordinates the nearest point lies on a side or corner.
-      const c = Math.cos(b.angle), s = Math.sin(b.angle);
-      const dx = Math.max(0, Math.abs(x * c + y * s) - LENGTH / 2);
-      const dy = Math.max(0, Math.abs(y * c - x * s) - WIDTH / 2);
-      if (dx * dx + dy * dy >= RADIUS * RADIUS - 1e-9) continue;
+      if (!touchesBody(raw.x, raw.y, bodies[i])) continue;
       stats.vehicle_pedestrian_overlaps++;
       if (stats.examples.vehicle_pedestrian.length < 10) stats.examples.vehicle_pedestrian.push({
-        t, person: { id, x: rounded(p.x), y: rounded(p.y) }, vehicle: snapshot(owners[i], b),
+        t, person: { id, x: rounded(raw.x), y: rounded(raw.y) }, vehicle: snapshot(owners[i], bodies[i]),
       });
     }
   }
+  if (visible !== people.length) throw new Error(`Unexpected pedestrian at ${t}`);
+  stats.pedestrian_poses += visible;
+  addPedestrianLayoutStats(stats, people, bodies, owners, t);
 }
 
-export function auditStreet({ lanes, vehicles, persons = [], phases, start, end, step }) {
+// This part can also populate just the new display fields of an existing report.
+export function addPedestrianLayoutStats(stats, people, bodies, owners, t) {
+  const examples = stats.examples;
+  const before = stats.pedestrian_overlap_pairs;
+  for (let k = 0; k < people.length; k++) {
+    const { id, rawX, rawY, x, y } = people[k];
+    if (![rawX, rawY, x, y].every(Number.isFinite)) throw new Error(`Invalid pedestrian position for ${id} at ${t}`);
+    const adjustment = Math.hypot(x - rawX, y - rawY);
+    stats.max_pedestrian_adjustment_m = Math.max(stats.max_pedestrian_adjustment_m, adjustment);
+    // Count unordered pairs once per sampled frame, independently of the layout solver.
+    for (let j = 0; j < k; j++) {
+      const p = people[j];
+      if ((rawX - p.rawX) ** 2 + (rawY - p.rawY) ** 2 < PAIR_LIMIT_SQ) stats.raw_pedestrian_overlap_pairs++;
+      if ((x - p.x) ** 2 + (y - p.y) ** 2 >= PAIR_LIMIT_SQ) continue;
+      stats.pedestrian_overlap_pairs++;
+      if (examples.pedestrian.length < 10) examples.pedestrian.push({
+        t, a: p.id, b: id, distance_m: rounded(Math.hypot(x - p.x, y - p.y)),
+      });
+    }
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      if (!touchesBody(x, y, b)) continue;
+      stats.display_vehicle_pedestrian_overlaps++;
+      if (examples.display_vehicle_pedestrian.length < 10) examples.display_vehicle_pedestrian.push({
+        t, person: { id, x: rounded(x), y: rounded(y) }, vehicle: snapshot(owners[i], b),
+      });
+    }
+  }
+  if (stats.pedestrian_overlap_pairs > before) stats.pedestrian_overlap_frames++;
+}
+
+export function auditStreet(data, layout = pedestriansAt) {
+  const { lanes, vehicles, persons = [], phases, start, end, step } = data;
   if (!lanes?.length || !vehicles?.length || ![start, end, step].every(Number.isFinite) ||
       start > end || step <= 0) throw new Error("Invalid lanes, vehicles or time range");
   const g = createGeometry(lanes), roads = corridors(lanes);
   const interval = step / 2, frames = Math.ceil((end - start) / interval - 1e-9) + 1;
-  const examples = { unusable: [], off_lane: [], off_road: [], overlaps: [], vehicle_pedestrian: [], non_green: [] };
+  const examples = { unusable: [], off_lane: [], off_road: [], overlaps: [], vehicle_pedestrian: [],
+    display_vehicle_pedestrian: [], pedestrian: [], non_green: [] };
   const stats = {
     vehicles: vehicles.length, frames, interval_s: interval, active_poses: 0, unusable_poses: 0,
     off_lane_poses: 0, off_road_bodies: 0, max_centerline_distance_m: 0,
     overlap_pairs: 0, overlap_frames: 0,
     pedestrians: persons.length, pedestrian_radius_m: RADIUS, pedestrian_poses: 0,
-    vehicle_pedestrian_overlaps: 0, crossing_entries: 0, non_green_entries: 0, unknown_entries: 0, examples,
+    raw_pedestrian_overlap_pairs: 0, pedestrian_overlap_pairs: 0, pedestrian_overlap_frames: 0,
+    max_pedestrian_adjustment_m: 0, vehicle_pedestrian_overlaps: 0, display_vehicle_pedestrian_overlaps: 0,
+    crossing_entries: 0, non_green_entries: 0, unknown_entries: 0, examples,
   };
   checkCrossings(stats, persons, phases, start, end);
   for (const vehicle of vehicles) {
@@ -196,7 +243,7 @@ export function auditStreet({ lanes, vehicles, persons = [], phases, start, end,
         });
       }
     }
-    checkPedestrians(stats, persons, bodies, owners, t);
+    if (persons.length) checkPedestrians(stats, persons, layout(data, g, t), bodies, owners, t);
     const pairs = findOverlaps(bodies);
     if (pairs.length) stats.overlap_frames++;
     stats.overlap_pairs += pairs.length;
@@ -208,9 +255,13 @@ export function auditStreet({ lanes, vehicles, persons = [], phases, start, end,
     }
   }
   stats.max_centerline_distance_m = rounded(stats.max_centerline_distance_m);
+  stats.max_pedestrian_adjustment_m = rounded(stats.max_pedestrian_adjustment_m);
+  // Raw pedestrian proximity is diagnostic. A layout must neither introduce
+  // a vehicle contact nor conceal one that was present in the original track.
   stats.ok = stats.active_poses > 0 &&
     !(stats.unusable_poses || stats.off_lane_poses || stats.off_road_bodies || stats.overlap_pairs ||
-      stats.vehicle_pedestrian_overlaps || stats.non_green_entries);
+      stats.vehicle_pedestrian_overlaps || stats.display_vehicle_pedestrian_overlaps ||
+      stats.pedestrian_overlap_pairs || stats.non_green_entries);
   return stats;
 }
 
