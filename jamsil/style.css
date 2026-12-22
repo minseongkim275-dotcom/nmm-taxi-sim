@@ -82,7 +82,7 @@ summary{cursor:pointer}
 }
 @media(max-width:660px){
   header .wrap{padding:14px 0;gap:12px}
-  nav{font-size:13px;gap:20px}
+  nav{font-size:13px;gap:8px 16px;flex-wrap:wrap}
   h1{font-size:22px}
   .heading{padding:18px 0 14px}
   form{gap:6px;font-size:13px}

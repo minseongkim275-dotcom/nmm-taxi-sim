@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b141e">
+  <title>잠실 반경 30km 배차 계획 · 모아타</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="../jamsil/">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffca45"/><path d="M5 25 12 7h8l7 18" fill="#111a24"/><path d="M16 23v-4m0-3v-3m0-2V9" stroke="#ffca45" stroke-width="2"/></svg>
+        잠실 교통 시뮬레이션
+      </a>
+      <nav aria-label="시뮬레이션">
+        <a href="../jamsil/">5km 도로 재생</a>
+        <a href="./" aria-current="page">30km 배차 계획</a>
+        <a href="../street/#study">정책 비교</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1>잠실 반경 30km 배차 계획</h1>
+        <p>합성 호출로 만든 고정 운행 계획입니다. 실측 기록과 SUMO 주행 결과는 포함하지 않습니다.</p>
+      </div>
+      <div class="policy" role="group" aria-label="승차장 배정 정책">
+        <button data-policy="nearest" aria-pressed="true" disabled>최근접 배정</button>
+        <button data-policy="spread" aria-pressed="false" disabled>분산 배정</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="panel stage" aria-label="도로망과 계획 경로">
+        <div class="toolbar" role="group" aria-label="지도 범위">
+          <button data-view="all" aria-pressed="true" disabled>광역</button>
+          <button data-view="curbs" disabled>승차장 전체</button>
+          <button class="zone" data-view="A" aria-label="A 승차장 확대" disabled>A</button>
+          <button class="zone" data-view="B" aria-label="B 승차장 확대" disabled>B</button>
+          <button class="zone" data-view="C" aria-label="C 승차장 확대" disabled>C</button>
+          <button data-view="route" disabled>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="4" cy="15" r="2"/><circle cx="16" cy="5" r="2"/><path d="M6 15h8a2.5 2.5 0 0 0 0-5H6a2.5 2.5 0 0 1 0-5h8"/></svg>
+            선택 경로
+          </button>
+        </div>
+        <div id="map">
+          <canvas id="base" aria-hidden="true"></canvas>
+          <canvas id="route" tabindex="0" aria-label="잠실 30km 도로망. 드래그나 방향키로 이동하고 휠 또는 더하기와 빼기 키로 확대·축소합니다. 홈 키로 광역 지도로 돌아갑니다."></canvas>
+          <div class="zoom">
+            <button id="plus" aria-label="지도 확대" disabled>＋</button>
+            <button id="minus" aria-label="지도 축소" disabled>−</button>
+          </div>
+          <div id="scale"></div>
+          <a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          <div id="loading" role="status"><span>도로망과 배차 계획을 불러오는 중입니다.</span></div>
+        </div>
+        <div class="legend">
+          <span class="line">선택 경로</span><span class="point">택시 출발</span><span class="point drop">하차</span>
+          <label><input id="destinations" type="checkbox" checked disabled>전체 하차지</label>
+          <span id="detail"></span><span class="gesture">드래그 이동 · 휠 확대</span>
+        </div>
+      </section>
+
+      <aside>
+        <section class="panel distribution">
+          <div class="title"><h2>가상 승차장 배정</h2><strong id="total">–</strong></div>
+          <div class="strip" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div id="curbs"></div>
+          <p id="rule"></p>
+        </section>
+        <section class="panel taxi">
+          <div class="title"><h2>택시별 경로</h2><small id="position"></small></div>
+          <div class="choose">
+            <button id="prev" aria-label="이전 택시" disabled>‹</button>
+            <select id="trip" aria-label="택시 선택" disabled></select>
+            <button id="next" aria-label="다음 택시" disabled>›</button>
+          </div>
+          <div id="selection" aria-live="polite">
+            <div class="title"><span id="assignment">–</span><strong id="planned">–</strong></div>
+            <dl>
+              <div><dt>호출 시각</dt><dd id="requested">–</dd></div>
+              <div><dt>택시 출발</dt><dd id="depart">–</dd></div>
+              <div><dt>정차 예약</dt><dd id="pickup">–</dd></div>
+              <div><dt>승객 보행</dt><dd id="walking">–</dd></div>
+              <div><dt>중심부터 하차지까지 직선거리</dt><dd id="radius">–</dd></div>
+            </dl>
+          </div>
+          <button class="gold" id="fitRoute" disabled>선택한 택시 경로 보기</button>
+        </section>
+      </aside>
+    </div>
+    <div class="lower">
+      <section class="panel">
+        <h2>같은 호출의 배정 비교</h2>
+        <p>지도에서 파란 하차점을 선택하면 두 정책의 예약 계획을 비교할 수 있습니다.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>배정 방식</th><th>승차장</th><th>보행</th><th>정차 예약</th><th>호출부터 예약까지</th></tr></thead>
+            <tbody id="compare"></tbody>
+          </table>
+        </div>
+        <p>시각은 실험 시작부터의 경과 시간입니다. 예약 시각은 승차장에서 정차를 시작할 계획 시각입니다. 정체로 인한 지연과 실제 승차 완료는 반영하지 않습니다.</p>
+      </section>
+      <section class="panel">
+        <h2>실험 조건</h2>
+        <p id="settings"></p>
+        <p>준비 30분 후 60분간 호출을 생성하고 남은 운행에 90분을 배정합니다. 승차장은 각 2칸, 최소 정차는 30초입니다. 행사 당일 승차 허용 여부는 확인하지 않았습니다.</p>
+        <details><summary>승차장 위치와 도로망 출처</summary>
+          <p>위치 차이는 각 승차장 후보 좌표에서 도로에 배치한 정차 지점까지의 직선거리입니다.</p>
+          <div class="scroll">
+            <table aria-label="가상 승차장별 도로 연결 정보">
+              <thead><tr><th>승차장</th><th>도로명</th><th>위치 차이</th><th>도로 ID</th></tr></thead>
+              <tbody id="curbDetails"></tbody>
+            </table>
+          </div>
+          <p id="coverage"></p>
+          <p><a href="https://www.openstreetmap.org/copyright">OpenStreetMap · ODbL</a> · <a href="data/source.json">자료 출처와 설정</a> · <a href="data/roads.json.gz" download>도로망</a> · <a href="data/plan.json.gz" download>배차 계획</a></p>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

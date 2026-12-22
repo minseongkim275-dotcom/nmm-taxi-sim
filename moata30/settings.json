@@ -1,0 +1,43 @@
+{
+  "center": {"lon": 127.072750, "lat": 37.515889},
+  "radius_m": 30000,
+  "curbs": {
+    "A": {"name": "잠실학생체육관입구", "lon": 127.07656, "lat": 37.51179, "slots": 2, "hypothetical": true},
+    "B": {"name": "종합운동장역 1번 출구", "lon": 127.07472, "lat": 37.51092, "slots": 2, "hypothetical": true},
+    "C": {"name": "동문 인근", "lon": 127.07684, "lat": 37.5154, "slots": 2, "hypothetical": true}
+  },
+  "curb_edge_overrides": {},
+  "curb_rules": {"min_length_m": 50, "max_speed_kmh": 60, "max_distance_m": 450},
+  "seed": 11,
+  "pilot_seeds": [11, 22, 33, 44],
+  "holdout_seeds": [101, 102, 103, 104],
+  "patterns": ["concentrated", "uniform"],
+  "supplies": {"normal": 300, "short": 150},
+  "taxi_range_m": [1000, 3000],
+  "background_vph": {"low": 1800, "normal": 3600, "high": 7200},
+  "background_local_fraction": 0.3,
+  "background_local_radius_m": 3000,
+  "warmup_s": 1800,
+  "demand_s": 3600,
+  "drain_s": 5400,
+  "end_s": 10800,
+  "step_s": 1,
+  "dispatch_s": 5,
+  "interval_s": 60,
+  "dwell_s": 30,
+  "max_walk_s": 600,
+  "walk_s": {
+    "A": {"A": 120, "B": 300, "C": 540},
+    "B": {"A": 300, "B": 120, "C": 600},
+    "C": {"A": 540, "B": 600, "C": 120}
+  },
+  "gate_counts": {
+    "concentrated": {"A": [144, 48, 31, 17], "B": [18, 6, 4, 2], "C": [18, 6, 4, 2]},
+    "uniform": {"A": [60, 20, 13, 7], "B": [60, 20, 13, 7], "C": [60, 20, 13, 7]}
+  },
+  "distance_bands": {
+    "near": [1200, 5000, 90],
+    "mid": [5000, 15000, 135],
+    "far": [15000, 30000, 75]
+  }
+}

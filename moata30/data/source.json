@@ -1,0 +1,136 @@
+{
+  "key": {
+    "center": {
+      "lon": 127.07275,
+      "lat": 37.515889
+    },
+    "radius_m": 30000,
+    "netconvert": "Eclipse SUMO netconvert 1.27.0",
+    "flags": [
+      "--keep-edges.by-vclass",
+      "passenger",
+      "--keep-edges.components",
+      "1",
+      "--remove-edges.isolated",
+      "--geometry.remove",
+      "--junctions.join",
+      "--junctions.join-dist",
+      "12",
+      "--osm.turn-lanes",
+      "--osm.lane-access",
+      "--no-turnarounds.except-turnlane",
+      "--tls.guess-signals",
+      "--tls.default-type",
+      "static",
+      "--output.street-names",
+      "--output.original-names",
+      "--proj.utm",
+      "--xml-validation",
+      "never",
+      "--verbose"
+    ],
+    "extract_format": 2,
+    "speeds": {
+      "motorway": 80,
+      "trunk": 80,
+      "primary": 50,
+      "secondary": 50,
+      "tertiary": 40,
+      "residential": 30,
+      "unclassified": 30,
+      "service": 20,
+      "living_street": 20,
+      "motorway_link": 60,
+      "trunk_link": 60,
+      "primary_link": 40,
+      "secondary_link": 40,
+      "tertiary_link": 30
+    },
+    "lane_method": 1
+  },
+  "source": {
+    "url": "https://download.geofabrik.de/asia/south-korea/south-korea-261221.osm.pbf",
+    "last_modified": "Tue, 22 Dec 2026 00:37:47 GMT"
+  },
+  "provider": "© OpenStreetMap contributors via Geofabrik",
+  "license": "https://www.openstreetmap.org/copyright",
+  "raw_sha256": "8a55898504914acbe68a07580b511a8345f02c2a5edf847d6684d5a8d442020e",
+  "estimates": {
+    "speed_fallbacks": 170256,
+    "lane_fallbacks": 2375
+  },
+  "extract": {
+    "ways": 282059,
+    "nodes": 1498514,
+    "restrictions": 6553
+  },
+  "osm_sha256": "fddb701994aa3f438bad8fa84ca818476eeb4493ce150881a41fe1aa6e367ada",
+  "net_sha256": "89227f3bb320ab053b06f0c4a9a69ca77635b51509bc1ecc5bcad6d594e7ff50",
+  "graph": {
+    "signals": 5591,
+    "restricted_turns": 311,
+    "outside": 1535,
+    "passenger_edges": 335642,
+    "connected_edges": 332986,
+    "turns": 725198
+  },
+  "curbs": {
+    "A": {
+      "name": "잠실학생체육관입구",
+      "edge": "218899419#2",
+      "lane": "218899419#2_0",
+      "street": "올림픽로",
+      "length": 445.01,
+      "start": 111.45,
+      "end": 131.45,
+      "x": 31382.05,
+      "y": 30300.14,
+      "lon": 127.07658068534869,
+      "lat": 37.51171730707738,
+      "offset_m": 8.27,
+      "speed_kmh": 50.0,
+      "slots": 2,
+      "hypothetical": true
+    },
+    "B": {
+      "name": "종합운동장역 1번 출구",
+      "edge": "59097444#1",
+      "lane": "59097444#1_0",
+      "street": "",
+      "length": 126.55,
+      "start": 71.29,
+      "end": 91.29,
+      "x": 31214.3,
+      "y": 30223.06,
+      "lon": 127.07470147272467,
+      "lat": 37.51099192665249,
+      "offset_m": 8.15,
+      "speed_kmh": 40.0,
+      "slots": 2,
+      "hypothetical": true
+    },
+    "C": {
+      "name": "동문 인근",
+      "edge": "59097437#0",
+      "lane": "59097437#0_0",
+      "street": "백제고분로",
+      "length": 285.49,
+      "start": 119.44,
+      "end": 139.44,
+      "x": 31459.65,
+      "y": 30714.47,
+      "lon": 127.07736245108559,
+      "lat": 37.515464071889255,
+      "offset_m": 46.73,
+      "speed_kmh": 50.0,
+      "slots": 2,
+      "hypothetical": true
+    }
+  },
+  "plan": {
+    "seed": 11,
+    "pattern": "concentrated",
+    "supply": "normal",
+    "level": "normal"
+  }
+}

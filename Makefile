@@ -65,3 +65,16 @@ jamsil-replay:
 jamsil-unit:
 	$(SUMO_ENV) python3 -m unittest seoul.test_jamsil jamsil.test_network jamsil.test_restrictions jamsil.test_junction jamsil.test_flows jamsil.test_atlas jamsil.test_service jamsil.test_web jamsil.access.test_gates jamsil.access.test_extract jamsil.land.test_land jamsil.official.test_official
 	node --test tests/jamsil.test.mjs
+
+.PHONY: moata30-prepare moata30-run moata30-unit
+
+moata30-prepare:
+	bash moata30/start.command --generate-only --export-web
+
+moata30-run:
+	bash moata30/start.command
+
+moata30-unit:
+	bash moata30/start.command --setup-only
+	python3 -B moata30/test_setup.py
+	node --test tests/moata30.test.mjs

@@ -1,0 +1,69 @@
+{
+  "key": {
+    "center": {
+      "lon": 127.07275,
+      "lat": 37.515889
+    },
+    "radius_m": 30000,
+    "netconvert": "Eclipse SUMO netconvert 1.27.0",
+    "flags": [
+      "--keep-edges.by-vclass",
+      "passenger",
+      "--keep-edges.components",
+      "1",
+      "--remove-edges.isolated",
+      "--geometry.remove",
+      "--junctions.join",
+      "--junctions.join-dist",
+      "12",
+      "--osm.turn-lanes",
+      "--osm.lane-access",
+      "--no-turnarounds.except-turnlane",
+      "--tls.guess-signals",
+      "--tls.default-type",
+      "static",
+      "--output.street-names",
+      "--output.original-names",
+      "--proj.utm",
+      "--xml-validation",
+      "never",
+      "--verbose"
+    ],
+    "extract_format": 2,
+    "speeds": {
+      "motorway": 80,
+      "trunk": 80,
+      "primary": 50,
+      "secondary": 50,
+      "tertiary": 40,
+      "residential": 30,
+      "unclassified": 30,
+      "service": 20,
+      "living_street": 20,
+      "motorway_link": 60,
+      "trunk_link": 60,
+      "primary_link": 40,
+      "secondary_link": 40,
+      "tertiary_link": 30
+    },
+    "lane_method": 1
+  },
+  "source": {
+    "url": "https://download.geofabrik.de/asia/south-korea/south-korea-261221.osm.pbf",
+    "last_modified": "Tue, 22 Dec 2026 00:37:47 GMT"
+  },
+  "provider": "© OpenStreetMap contributors via Geofabrik",
+  "license": "https://www.openstreetmap.org/copyright",
+  "raw_sha256": "8a55898504914acbe68a07580b511a8345f02c2a5edf847d6684d5a8d442020e",
+  "estimates": {
+    "speed_fallbacks": 170256,
+    "lane_fallbacks": 2375
+  },
+  "extract": {
+    "ways": 282059,
+    "nodes": 1498514,
+    "restrictions": 6553
+  },
+  "osm_sha256": "fddb701994aa3f438bad8fa84ca818476eeb4493ce150881a41fe1aa6e367ada",
+  "net_sha256": "89227f3bb320ab053b06f0c4a9a69ca77635b51509bc1ecc5bcad6d594e7ff50"
+}

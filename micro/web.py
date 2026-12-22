@@ -120,6 +120,7 @@ if __name__ == "__main__":
         server.district = bool(server.custom and find_spec("pyproj") and find_spec("sumo"))
         mode = "SUMO 직접 입력" if server.custom else "저장된 인원 선택"
         print(f"http://127.0.0.1:{PORT}/jamsil/ · {mode}", flush=True)
+        print(f"http://127.0.0.1:{PORT}/moata30/ · 30km 배차 계획", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
