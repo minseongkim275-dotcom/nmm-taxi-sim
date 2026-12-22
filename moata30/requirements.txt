@@ -1,0 +1,6 @@
+eclipse-sumo==1.27.0
+sumo-data==1.27.0
+traci==1.27.0
+sumolib==1.27.0
+osmium==4.0.2
+pyproj==3.6.1

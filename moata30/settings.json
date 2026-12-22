@@ -1,0 +1,31 @@
+{
+  "center": [37.515889, 127.072750],
+  "radius_m": 30000,
+  "zones": {
+    "A": {"lat": 37.5112, "lon": 127.0738, "slots": 2},
+    "B": {"lat": 37.5160, "lon": 127.0792, "slots": 2},
+    "C": {"lat": 37.5152, "lon": 127.0668, "slots": 2}
+  },
+  "curb_edge_overrides": {},
+  "walk_minutes": {
+    "A": {"A": 2, "B": 7, "C": 10},
+    "B": {"A": 7, "B": 2, "C": 6},
+    "C": {"A": 10, "B": 6, "C": 2}
+  },
+  "walk_limit_s": 600,
+  "service_s": 30,
+  "plan_step_s": 5,
+  "warmup_s": 1800,
+  "demand_s": 3600,
+  "tail_s": 5400,
+  "demand_counts": [180, 60, 39, 21],
+  "gate_weights": {"concentrated": [0.8, 0.1, 0.1], "uniform": [1, 1, 1]},
+  "destinations": [[1200, 5000, 90], [5000, 15000, 135], [15000, 30000, 75]],
+  "taxi_range_m": [1000, 3000],
+  "supplies": {"normal": 300, "short": 150},
+  "background_per_hour": {"low": 1800, "normal": 3600, "high": 7200},
+  "local_radius_m": 3000,
+  "local_fraction": 0.30,
+  "pilot_seeds": [11, 22, 33, 44],
+  "holdout_seeds": [101, 102, 103, 104]
+}
