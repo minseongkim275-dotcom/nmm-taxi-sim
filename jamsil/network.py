@@ -110,9 +110,10 @@ def prepare(osm):
     return dict(stats)
 
 
-# Two long shallow forks in this snapshot have coincident internal connectors
+# Long shallow forks in this snapshot have coincident internal connectors
 # for queued straight and exiting cars. The reserved outside lane is a model assumption.
 FORKS = {
+    "908608594": ("908608595#1", "908608597#0"),
     "475470487": ("46677380#0", "218683625#0"),
     "1595174756#9": ("1336757587#0", "218790197#1"),
 }

@@ -247,10 +247,12 @@ TRIPS = {
 
 def disperse(net, records, rows, seed, restricted):
     from .activity import load
+    from .volume import bridge_cores, regulate
 
     rates = settings()
     roads, profiles, pools = build_graph(net, load(net), seed, restricted)
     rng = Random(f"jamsil-district-{seed}")
+    cores = bridge_cores(records, rows)
     budget = CounterBudget(records, {r["edge"] for r in rows}, rng)
     counts = dict(base=len(records), extra=0)
     summary = {"generated": counts, "rates_vph": rates, "types": {}}
@@ -295,6 +297,7 @@ def disperse(net, records, rows, seed, restricted):
                     counts["extra"] += 1
                 break
         stats["unrouted"] = target - stats["extra"] - stats["replaced"]
+    summary["bridges"] = regulate(records, roads, cores, Random(f"merge-{seed}"))
     records.sort(key=lambda v: float(v.get("depart")))
     summary["distinct_routes"] = len({v.find("route").get("edges") for v in records})
     return summary

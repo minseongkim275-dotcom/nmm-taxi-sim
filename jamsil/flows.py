@@ -6,18 +6,18 @@ will see fewer cars than the assigned hourly rate until the first cars arrive.
 """
 
 import gzip
-import json
 import math
 import random
 from collections import defaultdict
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-COUNTS = Path(__file__).resolve().parents[1] / "seoul/jamsil.json"
+from .volume import PERIOD, arrivals, modeled_rate, profiles
+
 OSM = Path(__file__).resolve().parent / "data/roads.osm.gz"
 # Keep existing stream order for common random numbers. OLY borrows a rate
 # from D-42, but the data do not establish a common origin-destination pair.
-CHAINS = (("F-07", "C-17"), ("D-42",), ("C-16",), ("C-18",), ("D-44",), ("OLY",))
+CHAINS = (("F-07", "C-17"), ("D-42",), ("C-16",), ("C-18",), ("D-44",), ("OLY",), ("D-39",))
 END_S = 750
 DETECTORS = "detector.xml"
 WINDOW = ((450, 600), (600, 750))
@@ -32,6 +32,7 @@ INBOUND = {
     "D-44": (-0.2, 1),  # 아시아선수촌아파트 → 종합운동장
     "F-07": (-1, 0.43),  # 수서IC → 탄천1교
     "OLY": (1, 0.2),
+    "D-39": (-1, 0.43),  # 남부순환로, parallel to but separate from F-07
 }
 OLYMPIC = {
     "name": "올림픽로(종합운동장 앞)",
@@ -151,7 +152,7 @@ def _extend(path, reserved, local_ways=None):
 
 def plan(net):
     """Map TOPIS cross sections to a sumolib network with projected coordinates."""
-    sites = json.loads(COUNTS.read_bytes())["stations"]
+    sites, hourly = profiles()
     sites["OLY"] = OLYMPIC
     edges = net.getEdges()
     markers, rows = {}, {}
@@ -161,8 +162,9 @@ def plan(net):
         for direction, sign in (("inbound", 1), ("outbound", -1)):
             heading = tuple(x * sign for x in INBOUND[code])
             edge, distance, offset = match(edges, point, station["road"], heading)
-            flow = sites["D-42" if proxy else code]["targets"][direction]
-            markers[code, direction] = edge, flow
+            targets = sites["D-42" if proxy else code]["targets"]
+            flow = targets[direction]
+            markers[code, direction] = edge, modeled_rate(code, targets, direction)
             rows[code, direction] = {
                 "station": code,
                 "name": station["name"],
@@ -173,9 +175,12 @@ def plan(net):
                 "offset_m": round(offset, 2),
                 "target": None if proxy else flow,
                 "holdout": None if proxy else station["holdout"][direction],
-                "source": "proxy" if proxy else "TOPIS",
+                "profile": hourly.get(code, {}).get(direction),
+                "source": "proxy" if proxy else "TOPIS" if flow is not None else "missing",
                 "rationale": "올림픽로 실측 없음. 테헤란로 D-42의 방향별 통과율만 빌려 별도 차량으로 배정."
                 if proxy
+                else "관측 결측. 양방향 5차로인 수서IC는 반대편과 같은 수요를 가정하고 오차 집계에서 제외."
+                if flow is None
                 else "TOPIS 주말 22시 방향별 평균. 같은 도로명과 진행 방향 중 최단거리로 연결.",
             }
 
@@ -188,12 +193,19 @@ def plan(net):
         for direction in ("inbound", "outbound"):
             order = chain if direction == "inbound" else chain[::-1]
             pair = [markers[code, direction] for code in order]
+            if all(flow is None for _, flow in pair):
+                continue
             parts = combine(net, pair, reserved)
             local_ways = None
             if chain in (("C-16",), ("C-18",)):
                 local_ways = bridges
                 rows[chain[0], direction]["rationale"] += (
                     " 교량 표식이 있는 원본 도로를 포함하는 본선에서 인접 신호 전까지만 연결."
+                )
+            elif chain == ("D-39",):
+                local_ways = _original_ways(pair[0][0])
+                rows["D-39", direction]["rationale"] += (
+                    " 남부순환로 본선에서만 생성. 분당수서로 F-07과 분리."
                 )
             elif chain == ("D-42",):
                 local_ways = _original_ways(pair[0][0])
@@ -228,12 +240,7 @@ def background(net, seed, scale=1.0):
         for edge_id in ids:
             rates[edge_id] += rate
         rng = random.Random(f"jamsil-{seed}-{index}")
-        depart = 0.0
-        count = 0
-        while True:
-            depart += rng.expovariate(rate / 3600)
-            if round(depart, 2) >= END_S:
-                break
+        for count, depart in enumerate(arrivals(rate, END_S, rng)):
             vehicle = ET.Element(
                 "vehicle",
                 id=f"c{index}_{count}",
@@ -244,7 +251,6 @@ def background(net, seed, scale=1.0):
             )
             ET.SubElement(vehicle, "route", edges=" ".join(ids))
             records.append(vehicle)
-            count += 1
     metadata = []
     for row in rows:
         info = dict(row, rate=rates[row["edge"]])
@@ -288,7 +294,7 @@ def add_detectors(root, net, rows):
                 id=loop,
                 lane=lane.getID(),
                 pos=f"{lane.getLength() * fraction:.3f}",
-                period="150",
+                period=str(PERIOD),
                 file=DETECTORS,
             )
             row["detectors"].append(loop)
@@ -300,6 +306,7 @@ def add_detectors(root, net, rows):
 def detector_summary(folder, rows):
     """Compare 300 s of complete E1 crossings to an unscaled share of the hourly count."""
     counts = {}
+    speeds = {}
     for interval in ET.parse(Path(folder) / DETECTORS).findall("interval"):
         window = float(interval.attrib["begin"]), float(interval.attrib["end"])
         if window not in WINDOW:
@@ -309,17 +316,24 @@ def detector_summary(folder, rows):
         if key in counts or value < 0:
             raise ValueError(f"Invalid E1 observation {key}")
         counts[key] = value
+        speed = float(interval.get("speed", "-1"))
+        if value and math.isfinite(speed) and speed >= 0:
+            speeds[key] = speed * value
     result = []
     for row in rows:
         keys = [(loop, window) for loop in row["detectors"] for window in WINDOW]
         complete = bool(keys) and all(key in counts for key in keys)
         observed = sum(counts[key] for key in keys) if complete else None
+        speed = None
+        if observed and all(not counts[k] or k in speeds for k in keys):
+            speed = round(3.6 * sum(speeds.get(k, 0) for k in keys) / observed, 1)
         target = row["target"]
         expected = target / 12 if target is not None else None
         result.append(
             {
                 **row,
                 "count": observed,
+                "speed_kmh": speed,
                 "expected": expected,
                 "error": observed - expected
                 if observed is not None and expected is not None

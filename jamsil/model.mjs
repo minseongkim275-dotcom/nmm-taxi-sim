@@ -96,3 +96,35 @@ export function largestCountGap(rows) {
   }
   return largest;
 }
+
+// A new detector can be included in today's fit but has no prior replay.
+// Only compare versions over the intersection of usable directions.
+export function volumeSummary(rows) {
+  const observed=rows.filter(r=>r.source==="TOPIS");
+  const current=observed.filter(r=>Number.isFinite(r.expected) && Number.isFinite(r.count));
+  const paired=current.filter(r=>Number.isFinite(r.baseline));
+  const error=(data,field)=>data.length
+    ? data.reduce((sum,r)=>sum+Math.abs(r[field]-r.expected),0)/data.length
+    : null;
+  return {
+    stations:new Set(observed.map(r=>r.station)).size,directions:observed.length,
+    valid:current.length,current:error(current,"count"),
+    matched:paired.length,before:error(paired,"baseline"),after:error(paired,"count")
+  };
+}
+
+// Only the reference changes. Do not mix September observations into the replay.
+export function septemberSummary(rows) {
+  return volumeSummary(rows.filter(r=>Number.isFinite(r.holdout))
+    .map(r=>({...r,expected:r.holdout/12})));
+}
+
+export function hourlySeries(row) {
+  const series=[21,22,23].map(hour=>{
+    const data=row?.source==="proxy"?null:row?.profile?.[hour];
+    const values=data?.days>0 && Number.isFinite(data.mean)?data:null;
+    return {hour,values};
+  });
+  const peak=Math.max(1,...series.map(r=>r.values?.mean??0));
+  return series.map(r=>({...r,percent:100*(r.values?.mean??0)/peak}));
+}

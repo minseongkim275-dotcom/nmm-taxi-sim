@@ -134,7 +134,7 @@ export function drawMap(g,c,data,layers) {
   if(layers.detectors) for(const row of data.detectors) {
     if(row.direction==="inbound" && (row.source!=="proxy" || c.k>.45)) {
       const name=row.name.split("(")[0];
-      pin(row.x,row.y,row.source==="proxy"?"올림픽로 · 추정":row.station+" "+name,blue,row.station!=="D-44");
+      pin(row.x,row.y,row.source==="proxy"?"올림픽로 · 추정":row.station+" "+name,blue,!["D-44","D-39"].includes(row.station));
     }
   }
   if(layers.signals) for(const item of data.official) {

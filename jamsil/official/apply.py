@@ -263,6 +263,43 @@ def controllers(root):
             yield logic, xy(*net.convertXY2LonLat(*center))
 
 
+def separate_approaches(logic, first, second):
+    """Split a shared leading green without changing the cycle or later pedestrian phase."""
+    phases = logic.findall("phase")
+    if len(phases) < 2 or not first or not second or first & second:
+        return False
+    green, yellow = phases[:2]
+    state = green.get("state")
+    active = {i for i, light in enumerate(state) if light in "Gg"}
+    if (
+        not set(state) <= set("Ggr")
+        or active != first | second
+        or yellow.get("state") != "".join("y" if i in active else "r" for i in range(len(state)))
+    ):
+        return False
+    clearance = 2
+    amber = int(yellow.get("duration"))
+    available = int(green.get("duration")) - amber - clearance
+    if available < 12:
+        return False
+    half = available // 2
+
+    def phase(mask, duration, lights):
+        filtered = "".join(light if i in mask else "r" for i, light in enumerate(lights))
+        return ET.Element("phase", duration=str(duration), state=filtered)
+
+    logic.remove(green)
+    logic.remove(yellow)
+    logic[0:0] = [
+        phase(first, half, state),
+        phase(first, amber, yellow.get("state")),
+        phase(set(), clearance, state),
+        phase(second, available - half, state),
+        phase(second, amber, yellow.get("state")),
+    ]
+    return True
+
+
 def patch_signals(src_net, dst_net, intersections=None, signals=None):
     """Transfer only a robust evening cycle estimate, without guessing a measured phase order."""
     sites = reference("map") if intersections is None else intersections
@@ -299,5 +336,19 @@ def patch_signals(src_net, dst_net, intersections=None, signals=None):
                 changed=cycle != original,
             )
         )
+        if key == "3048":
+            # At Daechi, opposing turns from Samseong-ro merge onto the same
+            # single receiving lane. Keep each approach's parallel cycleway.
+            links = tree.findall(f"connection[@tl='{logic.get('id')}']")
+
+            def indices(road, cycleway):
+                return {int(c.get("linkIndex")) for c in links if c.get("from") in (road, cycleway)}
+
+            if separate_approaches(
+                logic,
+                indices("46618899#11", "1456612446#8"),
+                indices("1595174763#5", "-1456612446#9"),
+            ):
+                matches[-1]["separate_approaches"] = True
     write(tree, src_net, dst_net)
     return dict(changed=sum(m["changed"] for m in matches), matched=len(matches), matches=matches)

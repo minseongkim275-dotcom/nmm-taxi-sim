@@ -723,6 +723,7 @@
     }
   },
   "exit_lane_model": {
+    "908608594": 1,
     "475470487": 2,
     "1595174756#9": 3
   },
@@ -843,7 +844,8 @@
         "distance_m": 3.9,
         "previous_s": 120,
         "cycle_s": 160,
-        "changed": true
+        "changed": true,
+        "separate_approaches": true
       },
       {
         "id": "2949",

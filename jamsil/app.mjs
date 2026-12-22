@@ -1,5 +1,5 @@
 import {decisionAt} from "../street/scene.mjs";
-import {joinReplay,largestCountGap,moving,viewAt,viewport} from "./model.mjs";
+import {hourlySeries,joinReplay,largestCountGap,moving,septemberSummary,viewAt,viewport,volumeSummary} from "./model.mjs";
 import {drawMap,drawTraffic} from "./render.mjs";
 
 const $=id=>document.getElementById(id);
@@ -9,7 +9,7 @@ const layers=Object.fromEntries([...document.querySelectorAll("#layers input, #t
 let scene,atlas,standard,cam,needMap=true,changed=true,active="all",drag=null;
 let playing=false,stamp=0,t=450,previous=null,pending=false,canRun=false;
 const clock=s=>"22:"+[Math.floor(s/60),Math.floor(s%60)].map(x=>String(x).padStart(2,"0")).join(":");
-const integer=n=>n==null?"–":Math.round(n).toLocaleString("ko-KR");
+const integer=n=>Number.isFinite(n)?Math.round(n).toLocaleString("ko-KR"):"–";
 const side=s=>s==="N"?"북측":"남측";
 
 async function read(response) {
@@ -88,6 +88,7 @@ function row(body,values) {
     const td=tr.insertCell();
     if(value instanceof Node) td.append(value); else td.textContent=value;
   }
+  return tr;
 }
 function inspectIntersection(id,move) {
   const item=scene.official.find(j=>j.id===id);
@@ -107,8 +108,93 @@ function inspectIntersection(id,move) {
   const note=document.createElement("p");
   note.className="note";
   note.textContent="숫자는 서울시 등록 자료입니다. 한 차로가 여러 방향으로 연결될 수 있습니다. ‘적용’은 차로 수를 모형에 반영한 방향입니다."+
-    (id==="126"?" 종합운동장 사거리는 확인된 차로 연결 26쌍을 사용합니다.":"");
+    (id==="126"?" 종합운동장 사거리는 확인된 차로 연결 26쌍을 사용합니다.":"")+
+    (refs?.separate_approaches?" 대치사거리는 한 차로로 합류하는 회전 차량이 겹치지 않도록 삼성로 양방향에 녹색을 32초씩 따로 배정했습니다. 이 순서는 모형에서 가정했습니다.":"");
   $("approaches").replaceChildren(table,note);
+}
+
+const decimal=value=>Number.isFinite(value)?value.toFixed(1):"–";
+const stationID=r=>r.station+"-"+r.direction;
+const direction=r=>r.label.replace("->"," → ");
+const station=r=>r.source==="proxy"?"올림픽로 · 추정":r.station+" "+r.name.split("(")[0];
+const selectedStation=()=>scene.detectors.find(r=>stationID(r)===$("counterChoice").value);
+
+function inspectStation() {
+  const r=selectedStation();
+  $("counterJump").disabled=!r;
+  $("hourRows").replaceChildren();
+  for(const {hour,values,percent} of hourlySeries(r)) {
+    const mean=document.createElement("span");
+    mean.textContent=integer(values?.mean);
+    mean.style.setProperty("--share",percent+"%");
+    const range=Number.isFinite(values?.p10) && Number.isFinite(values?.p90)
+      ?integer(values.p10)+"~"+integer(values.p90):"–";
+    const tr=row($("hourRows"),[hour+"시",mean,integer(values?.p50),range,values?values.days+"일":"관측 없음"]);
+    tr.classList.toggle("simulationHour",hour===22);
+  }
+  set("holdout",Number.isFinite(r?.holdout)
+    ?"보정에서 제외한 9월 주말 22시 평균은 "+integer(r.holdout)+"대/시입니다."
+    :"이 방향은 9월 비교 집계에 포함되지 않았습니다.");
+  for(const tr of $("counters").rows) tr.classList.toggle("selected",tr.dataset.station===$("counterChoice").value);
+}
+function showStation(r) {
+  if(!r) return;
+  focus(r.x,r.y,370,255);
+  $("map").focus({preventScroll:true});
+  $("map").scrollIntoView({block:"center"});
+}
+$("counterChoice").onchange=inspectStation;
+$("counterJump").onclick=()=>showStation(selectedStation());
+
+function trafficVolume() {
+  const rows=scene.detectors, summary=volumeSummary(rows);
+  const missing=rows.filter(r=>r.source==="missing").length;
+  set("volumeSize","관측 "+summary.stations+"곳 · "+summary.directions+"개 방향"+
+    (missing?" · 22시 관측 없음 "+missing+"개 방향":""));
+  set("currentScope","평균 절대오차 · "+summary.valid+"개 방향");
+  set("currentError",summary.valid?decimal(summary.current)+"대":"자료 없음");
+  set("pairScope","이전과 비교 · 공통 "+summary.matched+"개 방향");
+  set("pairedError",summary.matched?
+    "이전 "+decimal(summary.before)+"대 → 현재 "+decimal(summary.after)+"대":"이전 기록 없음");
+  const sep=septemberSummary(rows);
+  set("september",sep.matched?
+    "같은 시연을 보정에 쓰지 않은 9월 주말 22시 평균과 비교하면 "+sep.matched+
+    "개 방향의 평균 절대오차는 이전 "+decimal(sep.before)+"대, 현재 "+decimal(sep.after)+"대입니다.":
+    sep.valid?"9월 주말 22시 평균과의 차이는 "+sep.valid+"개 방향에서 평균 "+decimal(sep.current)+"대입니다.":"");
+
+  const chooser=$("counterChoice"), previous=chooser.value;
+  chooser.replaceChildren();
+  $("counters").replaceChildren();
+  for(const r of rows) {
+    const measured=r.source==="TOPIS", id=stationID(r);
+    const name=station(r), label=direction(r);
+    if(r.source!=="proxy") chooser.add(new Option(name+" · "+label,id));
+    const b=document.createElement("button"), detail=document.createElement("small");
+    b.type="button";
+    b.textContent=name;
+    detail.textContent=label;
+    b.append(detail);
+    b.setAttribute("aria-label",name+" "+label+" 지도 보기");
+    b.onclick=()=>{
+      if(r.source!=="proxy") { chooser.value=id; inspectStation(); }
+      showStation(r);
+    };
+    const gap=measured && Number.isFinite(r.count) && Number.isFinite(r.expected)?r.count-r.expected:null;
+    const tr=row($("counters"),[
+      b,measured?integer(r.profile?.[22]?.mean??r.target):r.source==="missing"?"관측 없음":"–",
+      measured?decimal(r.expected):"–",integer(r.baseline),integer(r.count),
+      (gap>=.05?"+":"")+decimal(gap),decimal(r.speed_kmh)
+    ]);
+    tr.dataset.station=id;
+  }
+  if([...chooser.options].some(o=>o.value===previous)) chooser.value=previous;
+  inspectStation();
+  const widest=largestCountGap(rows);
+  $("countGap").hidden=!widest;
+  if(widest) {
+    set("countGap","차이가 가장 큰 지점은 "+station(widest)+" ("+direction(widest)+")입니다. 5분 환산 "+
+      decimal(widest.expected)+"대, 모의 통과 "+integer(widest.count)+"대입니다.");
+  }
 }
 
 function info() {
@@ -124,22 +210,10 @@ function info() {
   }
   const changes=Object.values(scene.traffic?.types??{}).reduce((n,r)=>n+r.replaced,0);
   set("trafficSources",generated?
-    "준비 시간 포함 12분 30초 동안 검지기와 올림픽로 추정치로 계획한 일반차 "+integer(generated.base)+
+    "준비 시간 포함 12분 30초 동안 관측값과 추정치로 계획한 일반차 "+integer(generated.base)+
     "대 중 "+integer(changes)+"대는 같은 검지기를 지나는 지역 통행으로 경로를 바꿨습니다. 이 지점들을 거치지 않는 "+
     integer(generated.extra)+"대를 추가했습니다. 상가와 주거지 등 OSM 시설 분포에 따라 출발지와 목적지를 추정했습니다.":"");
-  const widest=largestCountGap(scene.detectors);
-  $("countGap").hidden=!widest;
-  if(widest) {
-    set("countGap","기대 대수와 가장 큰 차이가 난 곳은 "+widest.name+"("+widest.label+")입니다. 5분 기대 약 "+
-      integer(widest.expected)+"대, 모의 통과 "+integer(widest.count)+"대입니다.");
-  }
-  $("counters").replaceChildren();
-  for(const r of scene.detectors) {
-    const b=document.createElement("button");
-    b.textContent=r.source==="proxy"?"올림픽로 · 추정":r.station+" "+r.name;
-    b.onclick=()=>{focus(r.x,r.y,370,255);$("map").scrollIntoView({block:"center"})};
-    row($("counters"),[r.direction==="inbound"?b:"",r.label,integer(r.target),integer(r.expected),integer(r.count)]);
-  }
+  trafficVolume();
   const {approaches,signals,ignored_restrictions:ignored,osm}=scene.summary;
   set("coverage","종합운동장 중심 약 5.2 × 5.1km의 OSM 도로망을 사용합니다. 서울시 자료에서 진입 방향 "+approaches.matched+"곳의 차로 수와 교차로 "+signals.matched+"곳의 신호 주기를 반영했습니다. OSM 회전 제한 "+osm.restrictions+"건 중 "+ignored.length+"건은 변환 과정에서 제외됐습니다.");
   set("foot",scene.gates.map(g=>g.name).join("·")+"에서 출발해 북측 학생체육관 입구 또는 남측 종합운동장역 1번 출구로 이동합니다.");
@@ -224,7 +298,7 @@ $("demand").onsubmit=async e=>{
 };
 
 try {
-  [atlas,standard]=await Promise.all(["atlas","replay"].map(name=>fetch("data/"+name+".json.gz?v=traffic-2").then(read)));
+  [atlas,standard]=await Promise.all(["atlas","replay"].map(name=>fetch("data/"+name+".json.gz?v=volume-2").then(read)));
   apply(standard); $("loading").hidden=true;
   tick(performance.now());
   const config=await fetch("options.json").then(r=>r.ok?r.json():null).catch(()=>null);

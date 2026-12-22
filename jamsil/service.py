@@ -24,6 +24,7 @@ from .network import DATA, WORK
 CURBS = {"N": "S-17", "S": "S-50"}
 NET = DATA / "district.net.xml.gz"
 END = CLIP[1] + STEP
+WALK_SPEED = 1.2
 
 
 def berth(pos, length):
@@ -96,6 +97,41 @@ def approach(route, stop_edge, offset):
     return samples
 
 
+def vehicle_types(trips):
+    clearance = "2.5"
+    for kind in ("car", "taxi"):
+        ET.SubElement(
+            trips,
+            "vType",
+            id=kind,
+            vClass="passenger" if kind == "car" else "taxi",
+            length="4.6",
+            width="1.8",
+            minGap=clearance,
+            # Wait for the conflict point to clear before moving through or merging.
+            jmTimegapMinor="2.0",
+            jmAdvance="0",
+            jmExtraGap=clearance,
+            tau="1.3",
+            accel="2.2",
+            decel="4.5",
+            speedFactor="normc(1,0.05,0.85,1.1)",
+        )
+
+
+def walker_type(trips):
+    # Allow a full step of space when the leader stops on entering a crosswalk.
+    ET.SubElement(
+        trips,
+        "vType",
+        id="walker",
+        vClass="pedestrian",
+        minGap=str(WALK_SPEED * STEP),
+        maxSpeed="1.7",
+        speedFactor="normc(1,0.06,0.88,1.14)",
+    )
+
+
 def setup(net, folder, seed):
     from .access import gates
     from .circulation import disperse, restricted_ids
@@ -112,28 +148,8 @@ def setup(net, folder, seed):
     add = ET.Element("additional")
     add_detectors(add, net, rows)
     trips = ET.Element("routes")
-    for kind in ("car", "taxi"):
-        ET.SubElement(
-            trips,
-            "vType",
-            id=kind,
-            vClass="passenger" if kind == "car" else "taxi",
-            length="4.6",
-            width="1.8",
-            minGap="2.5",
-            tau="1.3",
-            accel="2.2",
-            decel="4.5",
-            speedFactor="normc(1,0.05,0.85,1.1)",
-        )
-    ET.SubElement(
-        trips,
-        "vType",
-        id="walker",
-        vClass="pedestrian",
-        maxSpeed="1.7",
-        speedFactor="normc(1,0.06,0.88,1.14)",
-    )
+    vehicle_types(trips)
+    walker_type(trips)
     stops = {}
     for side, code in CURBS.items():
         stop = stops[side] = sites[code].copy()
@@ -188,7 +204,7 @@ def walking_routes(sim, origins, stops):
                 departPos=origin["pos"],
                 arrivalPos=stop["pos"],
                 pType="walker",
-                speed=1.2,
+                speed=WALK_SPEED,
                 walkFactor=1,
             )
             if len(stages) == 1 and stages[0].edges and stages[0].length > 0:
@@ -250,7 +266,7 @@ def interact(sim, groups, stops, origins, seed):
             walk_start = release_walker(next_slot, gate["id"], t)
             sim.person.add(pid, gate["edge"], gate["pos"], depart=walk_start, typeID="walker")
             sim.person.appendWalkingStage(
-                pid, walks[side]["edges"], stop["pos"], speed=1.2, stopID=side
+                pid, walks[side]["edges"], stop["pos"], speed=WALK_SPEED, stopID=side
             )
             sim.person.appendDrivingStage(pid, trip["exit"], line)
             if i + 1 == len(group["departures"]):
@@ -354,6 +370,7 @@ def session(folder, net_path, seed):
 def record(folder, people=PEOPLE, seed=SEED, net_path=NET, net=None):
     import sumolib
     from .flows import detector_summary
+    from .volume import baseline
 
     if type(people) is not int or not 1 <= people <= MAX_PEOPLE:
         raise ValueError("Invalid number of passengers")
@@ -361,6 +378,9 @@ def record(folder, people=PEOPLE, seed=SEED, net_path=NET, net=None):
     if net is None:
         net = sumolib.net.readNet(str(net_path), withPedestrianConnections=True)
     origins, stops, rows, traffic = setup(net, folder, seed)
+    old = baseline(people, seed, *CLIP)
+    for row in rows:
+        row["baseline"] = old.get(row["station"], {}).get(row["direction"])
     groups = demand(seed, people, "B", PARAMS["optin"])
     with session(folder, net_path, seed) as sim:
         decisions, gates = interact(sim, groups, stops, origins, seed)

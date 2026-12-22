@@ -83,8 +83,30 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 #layers input{margin:0}
 .lower{grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);margin:16px 0 60px;align-items:start}
 .scroll,#approaches{overflow:auto}
-#counters button{border:0;padding:4px 0;background:none;color:#91ccff;font-size:13px}
-#counters tr:nth-child(odd) td{border-bottom:0}
+aside .title>a{font-size:13px;font-weight:600}
+#volume{scroll-margin:12px}
+#volume h3{margin:0;font-size:14px}
+#volume .title{flex-wrap:wrap;gap:4px 12px}
+#volume a:focus-visible,#volume button:focus-visible,#volume select:focus-visible,#volume .scroll:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.volumeStats{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:13px}
+.volumeStats div{background:#0c1924;border-radius:10px;padding:10px 12px}
+.volumeStats b{display:block;color:var(--teal);font-size:17px;line-height:1.4}
+#pairedError{font-size:14px;line-height:1.7;color:var(--ink)}
+.hourPanel{border-block:1px solid var(--line);margin:14px 0;padding:14px 0}
+.stationChoice{display:flex;gap:8px;margin-top:10px;font-size:13px}
+#counterChoice{min-width:0;flex:1;text-overflow:ellipsis}
+#counterJump{white-space:nowrap}
+#hourRows td,#volumeTable td{padding-block:5px}
+#hourRows td:nth-child(2){width:32%;min-width:85px}
+#hourRows span{display:block;padding:1px 7px;border-radius:4px;background:linear-gradient(to right,#254665 var(--share),#142b3e var(--share))}
+#hourRows .simulationHour span{background:linear-gradient(to right,#22504e var(--share),#143331 var(--share))}
+#hourRows .simulationHour td:first-child,#counters td:nth-child(5){color:var(--teal);font-weight:600}
+#volumeTable small{display:block;font-size:11px;font-weight:400}
+#volumeTable th:first-child,#volumeTable td:first-child{position:sticky;left:0;background:var(--panel)}
+#volumeTable td:first-child{padding:0}
+#counters button{display:block;width:100%;border:0;padding:5px 6px;background:none;color:#91ccff;font-size:13px;text-align:left}
+#counters button:hover,#counters button:hover small{color:var(--gold)}
+#counters tr.selected td{background:#183144}
 #crossroads{width:100%;margin-top:12px}
 details{margin-top:16px;color:var(--gold)}
 summary{cursor:pointer}
@@ -111,5 +133,8 @@ summary{cursor:pointer}
   .credit{font-size:9px;right:4px}
   .key{gap:10px;padding:8px 10px 14px}
   .lower .panel{padding:14px}
+  .volumeStats{grid-template-columns:1fr}
+  .volumeStats div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+  #volumeTable td:first-child{min-width:124px;max-width:138px;white-space:normal}
   .wrap{width:95%}
 }
