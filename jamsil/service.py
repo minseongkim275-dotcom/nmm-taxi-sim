@@ -98,10 +98,17 @@ def approach(route, stop_edge, offset):
 
 def setup(net, folder, seed):
     from .access import gates
+    from .circulation import disperse, restricted_ids
+    from .taxi_routes import variants
     from .flows import _extend, add_detectors, background
 
     origins, sites = gates(net)
     records, rows = background(net, seed)
+    restricted = restricted_ids(net)
+    traffic = disperse(net, records, rows, seed, restricted)
+    blocked = (
+        restricted | {r["edge"] for r in rows} | {sites[code]["edge"] for code in CURBS.values()}
+    )
     add = ET.Element("additional")
     add_detectors(add, net, rows)
     trips = ET.Element("routes")
@@ -148,7 +155,13 @@ def setup(net, folder, seed):
             or any(y not in x.getAllowedOutgoing("taxi") for x, y in zip(route, route[1:]))
         ):
             raise ValueError("No taxi approach or exit for " + code)
-        ET.SubElement(trips, "route", id=side, edges=" ".join(e.getID() for e in route))
+        choices = []
+        for n, path in enumerate(variants(route, side, seed, blocked)):
+            key = side if n == 0 else f"{side}_{n}"
+            ET.SubElement(trips, "route", id=key, edges=" ".join(e.getID() for e in path))
+            drive = sum(length / speed for _, length, speed in approach(path, edge, a))
+            choices.append(dict(route=key, exit=path[-1].getID(), drive_s=drive))
+        stop["routes"] = choices
         samples = approach(route, edge, a)
         stop.update(
             start=a,
@@ -161,7 +174,7 @@ def setup(net, folder, seed):
     trips.extend(records)
     xml(folder / "additional.xml", add)
     xml(folder / "background.xml", trips)
-    return origins, stops, rows
+    return origins, stops, rows, traffic
 
 
 def walking_routes(sim, origins, stops):
@@ -198,6 +211,12 @@ def release_walker(next_slot, gate, requested):
     return departure
 
 
+def taxi_trip(group, stop, seed):
+    """The selected vehicle and every member of its party have a common exit."""
+    rng = random.Random(f"cab-{seed}-{group['id']}-{group['side']}")
+    return rng.choice(stop["routes"])
+
+
 def interact(sim, groups, stops, origins, seed):
     import traci.constants as tc
 
@@ -226,18 +245,19 @@ def interact(sim, groups, stops, origins, seed):
                 decisions.append(dict(group=group["id"], gate=gate["name"], **decision))
             side, line = group["side"], f"t{group['id']}"
             stop = stops[side]
+            trip = taxi_trip(group, stop, seed)
             pid = f"p{group['id']}_{i}"
             walk_start = release_walker(next_slot, gate["id"], t)
             sim.person.add(pid, gate["edge"], gate["pos"], depart=walk_start, typeID="walker")
             sim.person.appendWalkingStage(
                 pid, walks[side]["edges"], stop["pos"], speed=1.2, stopID=side
             )
-            sim.person.appendDrivingStage(pid, stop["exit"], line)
+            sim.person.appendDrivingStage(pid, trip["exit"], line)
             if i + 1 == len(group["departures"]):
-                depart = schedule([walk_start], walks[side]["seconds"], stop["drive_s"])
+                depart = schedule([walk_start], walks[side]["seconds"], trip["drive_s"])
                 sim.vehicle.add(
                     line,
-                    side,
+                    trip["route"],
                     typeID="taxi",
                     depart=str(depart),
                     departLane="best",
@@ -331,15 +351,16 @@ def session(folder, net_path, seed):
                 process.wait()
 
 
-def record(folder, people=PEOPLE, seed=SEED, net_path=NET):
+def record(folder, people=PEOPLE, seed=SEED, net_path=NET, net=None):
     import sumolib
     from .flows import detector_summary
 
     if type(people) is not int or not 1 <= people <= MAX_PEOPLE:
         raise ValueError("Invalid number of passengers")
     folder.mkdir(parents=True, exist_ok=True)
-    net = sumolib.net.readNet(str(net_path), withPedestrianConnections=True)
-    origins, stops, rows = setup(net, folder, seed)
+    if net is None:
+        net = sumolib.net.readNet(str(net_path), withPedestrianConnections=True)
+    origins, stops, rows, traffic = setup(net, folder, seed)
     groups = demand(seed, people, "B", PARAMS["optin"])
     with session(folder, net_path, seed) as sim:
         decisions, gates = interact(sim, groups, stops, origins, seed)
@@ -349,6 +370,7 @@ def record(folder, people=PEOPLE, seed=SEED, net_path=NET):
         step=STEP,
         seed=seed,
         people=people,
+        traffic=traffic,
         decisions=decisions,
         sites=stops,
         gates=gates,
@@ -366,20 +388,40 @@ def encode(data):
     )
 
 
-def replay(folder, data):
+def replay(folder, data, net=None):
+    from .circulation import edge_set
+    from .coverage import coverage
+
     with gzip.open(DATA / "atlas.json.gz") as f:
         atlas = json.load(f)
     tracks = trajectories(folder / "poses.xml", atlas["lanes"], atlas["crossings"])
+    if "traffic" in data:
+        if net is None:
+            import sumolib
+
+            net = sumolib.net.readNet(str(NET), withConnections=False)
+        sampled = edge_set(tracks["vehicles"], atlas["lanes"])
+        data["traffic"]["coverage"] = coverage(net, *sampled)
+        (folder / "service.json").write_text(json.dumps(data, ensure_ascii=False))
     for items in tracks.values():
         compact_tracks(items)
     return encode(dict(**data, **tracks, version=atlas["version"]))
 
 
+def district_replay(folder, people=PEOPLE):
+    import sumolib
+
+    net = sumolib.net.readNet(str(NET), withPedestrianConnections=True)
+    return replay(folder, record(folder, people, net=net), net)
+
+
 def generate(people):
     with TemporaryDirectory() as temp:
         folder = Path(temp)
-        return replay(folder, record(folder, people))
+        return district_replay(folder, people)
 
 
 if __name__ == "__main__":
-    (DATA / "replay.json.gz").write_bytes(replay(WORK, record(WORK)))
+    temp = DATA / "replay.json.gz.tmp"
+    temp.write_bytes(district_replay(WORK))
+    temp.replace(DATA / "replay.json.gz")

@@ -1,12 +1,12 @@
 import {decisionAt} from "../street/scene.mjs";
-import {joinReplay,moving,viewAt,viewport} from "./model.mjs";
+import {joinReplay,largestCountGap,moving,viewAt,viewport} from "./model.mjs";
 import {drawMap,drawTraffic} from "./render.mjs";
 
 const $=id=>document.getElementById(id);
 const set=(id,text)=>{if($(id).textContent!==String(text)) $(id).textContent=text;};
 const map=$("moving"), ctx=map.getContext("2d"), base=$("base").getContext("2d");
-const layers=Object.fromEntries([...$("layers").querySelectorAll("input")].map(i=>[i.name,i.checked]));
-let scene,atlas,standard,cam,needMap=true,changed=true,active="main",drag=null;
+const layers=Object.fromEntries([...document.querySelectorAll("#layers input, #travel")].map(i=>[i.name,i.checked]));
+let scene,atlas,standard,cam,needMap=true,changed=true,active="all",drag=null;
 let playing=false,stamp=0,t=450,previous=null,pending=false,canRun=false;
 const clock=s=>"22:"+[Math.floor(s/60),Math.floor(s%60)].map(x=>String(x).padStart(2,"0")).join(":");
 const integer=n=>n==null?"–":Math.round(n).toLocaleString("ko-KR");
@@ -50,6 +50,8 @@ function preset(key) {
   if(key==="main") focus((j.x+s.x)/2,(j.y+s.y)/2,440,195,key);
   if(key==="gates") focus(x,y-146,1480,1150,key);
   if(key==="all") focus(x,y,5480,5360,key);
+  // 백제고분로7길 and 올림픽로8길 on the projected district map.
+  if(key==="local") focus(x+570,y-615,920,580,key);
   if(key==="junction") focus(j.x,j.y,176,132,key);
   if(key==="N" || key==="S") {
     const p=key==="N"?n:s;
@@ -73,7 +75,11 @@ map.onpointermove=e=>{
   change({...c,x:c.x-(e.clientX-drag.x)/c.k,y:c.y+(e.clientY-drag.y)/c.k});
 };
 map.onlostpointercapture=()=>{drag=null;};
-$("layers").onchange=e=>{layers[e.target.name]=e.target.checked; needMap=changed=true};
+$("layers").onchange=$("travel").onchange=e=>{
+  layers[e.target.name]=e.target.checked;
+  $("routeLegend").hidden=!layers.travel;
+  needMap=changed=true;
+};
 new ResizeObserver(size).observe($("map"));
 
 function row(body,values) {
@@ -106,6 +112,27 @@ function inspectIntersection(id,move) {
 }
 
 function info() {
+  const {coverage,generated}=scene.traffic??{};
+  $("travelSummary").hidden=!coverage;
+  if(coverage) {
+    const {all,arterial,local}=coverage;
+    const share=group=>group.union.pct.toFixed(1)+"%";
+    set("travelShare",share(all));
+    $("travelMeter").value=all.union.pct;
+    set("travelLength",all.union.km.toFixed(1)+" / "+all.total.km.toFixed(1)+" km");
+    set("travelClasses","간선 "+share(arterial)+" · 생활도로 "+share(local));
+  }
+  const changes=Object.values(scene.traffic?.types??{}).reduce((n,r)=>n+r.replaced,0);
+  set("trafficSources",generated?
+    "준비 시간 포함 12분 30초 동안 검지기와 올림픽로 추정치로 계획한 일반차 "+integer(generated.base)+
+    "대 중 "+integer(changes)+"대는 같은 검지기를 지나는 지역 통행으로 경로를 바꿨습니다. 이 지점들을 거치지 않는 "+
+    integer(generated.extra)+"대를 추가했습니다. 상가와 주거지 등 OSM 시설 분포에 따라 출발지와 목적지를 추정했습니다.":"");
+  const widest=largestCountGap(scene.detectors);
+  $("countGap").hidden=!widest;
+  if(widest) {
+    set("countGap","기대 대수와 가장 큰 차이가 난 곳은 "+widest.name+"("+widest.label+")입니다. 5분 기대 약 "+
+      integer(widest.expected)+"대, 모의 통과 "+integer(widest.count)+"대입니다.");
+  }
   $("counters").replaceChildren();
   for(const r of scene.detectors) {
     const b=document.createElement("button");
@@ -197,7 +224,7 @@ $("demand").onsubmit=async e=>{
 };
 
 try {
-  [atlas,standard]=await Promise.all(["atlas","replay"].map(name=>fetch("data/"+name+".json.gz").then(read)));
+  [atlas,standard]=await Promise.all(["atlas","replay"].map(name=>fetch("data/"+name+".json.gz?v=traffic-2").then(read)));
   apply(standard); $("loading").hidden=true;
   tick(performance.now());
   const config=await fetch("options.json").then(r=>r.ok?r.json():null).catch(()=>null);

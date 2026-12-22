@@ -722,6 +722,11 @@
       "6927649": "outside_supported_case"
     }
   },
+  "exit_lane_model": {
+    "475470487": 2,
+    "1595174756#9": 3
+  },
+  "left_turn_stop_lines": 8235,
   "ignored_restrictions": [
     "11955920",
     "11955921",

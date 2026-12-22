@@ -29,6 +29,14 @@ aside,.lower>div{display:flex;flex-direction:column;gap:14px}
 .stage{padding:0;display:flex;flex-direction:column}
 .bar{overflow:auto;padding:12px;gap:6px}
 .bar button{white-space:nowrap;font-size:13px}
+.routeKey,.routeKey label,#routeLegend{display:flex;align-items:center;gap:8px}
+.routeKey{padding:0 15px 12px;gap:10px 24px;flex-wrap:wrap;font-size:13px}
+.routeKey label{font-weight:600;cursor:pointer}
+.routeKey input{margin:0}
+#routeLegend{font-size:12px;gap:14px;color:#cfdeeb;flex-wrap:wrap}
+#routeLegend span:before{content:"";display:inline-block;vertical-align:3px;background:#66c2ff;width:17px;height:3px;border-radius:2px;margin-right:6px}
+#routeLegend span:nth-child(2):before{background:#b093ff}
+#routeLegend span:nth-child(3):before{background:var(--gold)}
 #map{position:relative;min-height:480px;height:57vh;flex:1 0 auto;background:#11232e;overflow:hidden;border-block:1px solid var(--line)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #moving{touch-action:none;cursor:grab}
@@ -57,6 +65,13 @@ time,td,b{font-variant-numeric:tabular-nums}
 .stats b{font-size:22px;display:block}
 .stats div:nth-child(3) b{color:var(--gold)}
 .stats div:nth-child(4) b{color:var(--teal)}
+#travelSummary{padding:12px 0;margin-bottom:14px;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+#travelSummary .title{flex-wrap:wrap;gap:3px}
+#travelShare{color:var(--teal);font-size:18px}
+#travelMeter{display:block;appearance:none;accent-color:var(--teal);border:0;background:#293e50;border-radius:4px;overflow:hidden;margin:6px 0 7px;height:6px;width:100%}
+#travelMeter::-webkit-progress-bar{background:#293e50}
+#travelMeter::-webkit-progress-value{background:var(--teal)}
+#travelMeter::-moz-progress-bar{background:var(--teal)}
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;white-space:nowrap}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
 th{color:var(--sub);font-size:12px;font-weight:500}
@@ -89,6 +104,7 @@ summary{cursor:pointer}
   #map{min-height:380px;height:52vh}
   aside{display:flex}
   .bar{padding:9px}
+  .routeKey{padding:0 10px 10px}
   .player{gap:6px;padding:12px 9px 6px;font-size:12px}
   button,select{padding:7px 8px}
   #toggle{min-width:62px}

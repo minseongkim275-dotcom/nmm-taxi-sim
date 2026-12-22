@@ -110,6 +110,60 @@ def prepare(osm):
     return dict(stats)
 
 
+# Two long shallow forks in this snapshot have coincident internal connectors
+# for queued straight and exiting cars. The reserved outside lane is a model assumption.
+FORKS = {
+    "475470487": ("46677380#0", "218683625#0"),
+    "1595174756#9": ("1336757587#0", "218790197#1"),
+}
+
+
+def separate_forks(root, actions):
+    changes = {}
+    for approach, (ramp, straight) in FORKS.items():
+        links = root.findall(f"connection[@from='{approach}']")
+        if not any(
+            c.get("to") == ramp and c.get("fromLane") == "0" and c.get("dir") == "R" for c in links
+        ):
+            continue
+        through = [c for c in links if c.get("to") == straight and c.get("dir") == "s"]
+        if not any(c.get("fromLane") != "0" for c in through):
+            continue
+        for link in through:
+            if link.get("fromLane") == "0":
+                ET.SubElement(
+                    actions,
+                    "delete",
+                    {key: link.get(key) for key in ("from", "to", "fromLane", "toLane")},
+                )
+                changes[approach] = changes.get(approach, 0) + 1
+    return changes
+
+
+def protect_left_turns(root, actions):
+    """Do not let yielding drivers wait partway across the opposing lanes.
+    Keep the original curved link, permissions, signal and all recovery edits.
+    """
+    fields = ("from", "to", "fromLane", "toLane")
+
+    def key(link):
+        return tuple(link.get(name) for name in fields)
+
+    changed = {key(c) for c in actions}
+    count = 0
+    for link in root.iterfind("connection"):
+        if (
+            link.get("from").startswith(":")
+            or link.get("dir") not in ("l", "L")
+            or not link.get("via")
+            or key(link) in changed
+        ):
+            continue
+        ET.SubElement(actions, "connection", {f: link.get(f) for f in fields}, contPos="0")
+        count += 1
+    return count
+
+
 def convert_args(src, dst):
     types = Path(sumo.__file__).parent / "data" / "typemap"
     maps = ",".join(str(types / ("osmNetconvert" + s + ".typ.xml")) for s in ("", "Pedestrians"))
@@ -206,6 +260,8 @@ def build(raw=None, initial=False):
         actions = overrides(root, ET.parse(connections).getroot())
         deletions, meta["turn_recovery"] = recover(root, osm, skipped)
         actions.extend(deletions)
+        meta["exit_lane_model"] = separate_forks(root, actions)
+        meta["left_turn_stop_lines"] = protect_left_turns(root, actions)
         meta["ignored_restrictions"] = sorted(
             set(skipped) - set(meta["turn_recovery"]["recovered_ids"])
         )

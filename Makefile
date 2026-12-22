@@ -54,7 +54,7 @@ sumo-check:
 
 sumo: sumo-batch sumo-replay sumo-ablation
 
-.PHONY: jamsil-network jamsil-replay jamsil-unit
+.PHONY: jamsil-network jamsil-replay jamsil-unit jamsil-traffic-unit
 jamsil-network:
 	$(SUMO_ENV) python3 -m jamsil.network
 	$(SUMO_ENV) python3 -m jamsil.atlas
@@ -62,7 +62,11 @@ jamsil-network:
 jamsil-replay:
 	$(SUMO_ENV) python3 -m jamsil.service
 
-jamsil-unit:
+jamsil-traffic-unit:
+	$(SUMO_ENV) python3 -B -m unittest jamsil.test_activity jamsil.test_circulation jamsil.test_coverage jamsil.test_taxi_routes jamsil.test_turn_clearance
+	node --test tests/jamsil_traffic.test.mjs
+
+jamsil-unit: jamsil-traffic-unit
 	$(SUMO_ENV) python3 -m unittest seoul.test_jamsil jamsil.test_network jamsil.test_restrictions jamsil.test_junction jamsil.test_flows jamsil.test_atlas jamsil.test_service jamsil.test_web jamsil.access.test_gates jamsil.access.test_extract jamsil.land.test_land jamsil.official.test_official
 	node --test tests/jamsil.test.mjs
 

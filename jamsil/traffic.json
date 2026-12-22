@@ -1,0 +1,6 @@
+{
+  "through": 4800,
+  "inbound": 3600,
+  "outbound": 3000,
+  "local": 5400
+}

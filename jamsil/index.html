@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a131c">
 <title>잠실 광역 도로망 · 교통 시뮬레이션</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
+<link rel="stylesheet" href="style.css?v=traffic-2">
+<script type="importmap">
+{
+  "imports": {
+    "./model.mjs": "./model.mjs?v=traffic-2",
+    "./render.mjs": "./render.mjs?v=traffic-2"
+  }
+}
+</script>
+<script type="module" src="app.mjs?v=traffic-2"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -25,8 +33,13 @@
   <div class="layout">
     <section class="panel stage" aria-label="시뮬레이션">
       <div class="bar" id="presets">
-        <button data-view="main">올림픽로</button><button data-view="N">북측 승차장</button><button data-view="S">남측 승차장</button>
-        <button data-view="junction">사거리</button><button data-view="gates">출입구</button><button data-view="all">광역</button>
+        <button data-view="all">광역</button><button data-view="local" title="백제고분로7길·올림픽로8길 일대">생활도로</button>
+        <button data-view="main">올림픽로</button><button data-view="N">북측 승차장</button>
+        <button data-view="S">남측 승차장</button><button data-view="junction">사거리</button><button data-view="gates">출입구</button>
+      </div>
+      <div class="routeKey">
+        <label><input type="checkbox" checked id="travel" name="travel" aria-controls="base routeLegend">5분 통과 도로</label>
+        <div id="routeLegend"><span>TOPIS 기반</span><span>추가 통행 · 합성</span><span>택시</span></div>
       </div>
       <div id="map">
         <canvas id="base" aria-hidden="true"></canvas>
@@ -51,6 +64,12 @@
           <div><small>운행 차량</small><b id="cars">–</b></div><div><small>정차 차량</small><b id="stopped">–</b></div>
           <div><small>택시</small><b id="taxis">–</b></div><div><small>탑승 전 승객</small><b id="walkers">–</b></div>
         </div>
+        <div id="travelSummary" hidden>
+          <div class="title"><h2>5분간 통과한 도로 비율</h2><strong id="travelShare"></strong></div>
+          <progress id="travelMeter" max="100" aria-label="차량이 기록된 방향별 도로 길이 비율"></progress>
+          <div class="title"><small id="travelLength"></small><small id="travelClasses"></small></div>
+          <p class="note">승용차가 다닐 수 있는 도로 중 SUMO 차량이 한 번이라도 기록된 구간의 길이를 방향별로 집계합니다.</p>
+        </div>
         <div class="title"><h2>C+ 최근 배정</h2><strong id="side">–</strong></div>
         <p id="gate">최근 호출을 확인하는 중입니다.</p>
         <table class="choice"><thead><tr><th>배정 시점</th><th>북측</th><th>남측</th></tr></thead><tbody id="decision"></tbody></table>
@@ -73,6 +92,7 @@
       <h2>교통량 검지기 6곳</h2>
       <p>지점 이름을 누르면 지도로 이동합니다. 방향별 기대 대수는 2025년 7~8월 주말 22시 관측 평균을 12로 나눈 값입니다.</p>
       <div class="scroll"><table><thead><tr><th>지점</th><th>방향</th><th>관측 대/시</th><th>기대 5분</th><th>모의 5분</th></tr></thead><tbody id="counters"></tbody></table></div>
+      <p id="countGap" hidden></p>
       <p class="note">22:07:30~22:12:30에 모의 검지기를 통과한 차량을 셉니다. 한 시드의 짧은 구간이라 신호와 도로 진입 지연의 영향을 받습니다. 올림픽로는 테헤란로의 통과율을 적용한 추정 구간입니다.</p>
     </section>
     <div>
@@ -85,6 +105,8 @@
       <section class="panel">
         <h2>지도와 모의 조건</h2>
         <p id="coverage"></p><p id="foot"></p>
+        <p id="trafficSources"></p>
+        <p>좌회전 대기 차량은 정지선에서 양보하며 두 분기점의 맨 바깥쪽 차로는 진출용으로 가정했습니다. 통과 도로의 색은 모의 차량의 종류를 나타냅니다. 같은 방향의 한 구간에 여러 종류가 있으면 택시, TOPIS 기반 차량, 추가 합성 차량 순으로 표시합니다. 0.5초 간격의 기록 사이에 지난 짧은 구간은 빠질 수 있습니다.</p>
         <p>노란 띠는 도로에 맞춘 승차 위치입니다. 실제 입구별 이용 비율, 승차면 길이와 행사 당일 통제는 확인되지 않아 모델에서 가정했습니다.</p>
         <details><summary>출처와 보정 내역</summary>
         <p><a href="https://www.openstreetmap.org/copyright">OpenStreetMap · ODbL</a>의 도로와 보행로, <a href="https://topis.seoul.go.kr/map/openTaxiMap.do">서울시 TOPIS 승차대</a>와 <a href="https://topis.seoul.go.kr/refRoom/openRefRoom_2.do">지점별 교통량</a>, 서울교통빅데이터플랫폼의 <a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10146">차로 연결</a>과 <a href="https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=10382">신호 이력</a>을 가공했습니다.</p>

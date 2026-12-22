@@ -5,6 +5,7 @@ import {inView,lightState} from "./model.mjs";
 const palette={water:"#14394f",park:"#163934",building:"#223544",pitch:"#23534b",stadium:"#305054"};
 const gold="#ffd16b", mint="#54e2c5", blue="#86c9ff", violet="#c6b0ff";
 const colors={r:"#ff6865",u:"#ffc862",y:"#ffc862",g:"#50e99d",s:"#50e99d"};
+const routeColors={base:"#66c2ff",extra:"#b093ff",taxi:gold};
 
 function world(g,c) {
   g.save(); g.translate(c.w/2,c.h/2); g.scale(c.k,-c.k); g.translate(-c.x,-c.y);
@@ -67,6 +68,15 @@ function surface(g,c,data,layers) {
     g.beginPath(); path(g,j.points); g.fillStyle=asphalt; g.fill();
   }
   for(const l of roads) stroke(g,l.points,Math.max(l.width+.06,.9/k),asphalt);
+  if(layers.travel) {
+    // Colour the whole directional segment, not individual lane changes.
+    // Dim the tint up close so markings and live vehicle positions remain legible.
+    const alpha=k<.3?"a0":k<.75?"7a":"49";
+    for(const l of roads) {
+      const stream=data.traversed.get(l.edge);
+      if(stream) stroke(g,l.points,Math.max(l.width,1.45/k),routeColors[stream]+alpha);
+    }
+  }
   if(k>.65) {
     g.lineCap="butt"; g.setLineDash([3,4]);
     for(const l of roads) if(l.index) stroke(g,offset(l.points,-l.width/2),Math.max(.11,.62/k),"#a5b6bf88");
@@ -185,7 +195,13 @@ export function drawTraffic(g,c,scene,frame,layers) {
     if(!onMap(c,p.x,p.y,k*3)) continue;
     if(k<.75) {
       const taxi=p.kind==="taxi";
-      disk(g,p.x,p.y,(taxi?2.4:1.18)/k,taxi?gold:"#b4d2ecbb");
+      if(layers.travel) disk(g,p.x,p.y,(taxi?3.1:1.8)/k,"#0b1822cd");
+      disk(g,p.x,p.y,(taxi?2.4:1.18)/k,taxi?gold:layers.travel?"#f1f8ff":"#b4d2ecbb");
+    } else if (layers.travel && k<2.15) {
+      // Keep the physical footprint at street scale. Pale paint stays legible over the route tint.
+      g.save(); g.translate(p.x,p.y); g.rotate(p.angle);
+      g.fillStyle=p.kind==="taxi"?gold:"#f1f8ff";
+      g.fillRect(-2.3,-.9,4.6,1.8); g.restore();
     } else vehicle(g,p,k);
   }
   if(layers.people) for(const p of frame.people) if(onMap(c,p.x,p.y)) {

@@ -20,16 +20,30 @@ export function joinReplay(atlas,clip) {
     selected.add(id);
     atlas.lanes.forEach((l,i)=>{if(l.edge===site.edge) selected.add(i)});
   }
-  // A clip only uses a small portion of the district. Include intermediate
-  // turn lanes a vehicle can traverse between observations.
-  for(const v of clip.vehicles) for(const a of v.track) selected.add(a[1]);
+  // FCD samples establish passage, independently of which extra lanes are
+  // needed to interpolate stops or curves between observations.
+  const traversed=new Map(), priority={extra:1,base:2,taxi:3};
+  for(const v of clip.vehicles) {
+    const stream=v.kind==="taxi"?"taxi":v.id?.startsWith("d")?"extra":"base";
+    let previous=-1;
+    for(const sample of v.track) {
+      const i=sample[1];
+      if(i===previous) continue;
+      previous=i;
+      selected.add(i);
+      const {type,edge}=atlas.lanes[i];
+      if(type==="road" && priority[stream]>(priority[traversed.get(edge)]??0)) {
+        traversed.set(edge,stream);
+      }
+    }
+  }
   const geometryLanes=new Array(atlas.lanes.length);
   for(const i of selected) {
     const lane=geometryLanes[i]=atlas.lanes[i];
     for(const j of lane.next??[]) if(atlas.lanes[j]?.type==="internal") selected.add(j);
   }
   const geometry=createGeometry(geometryLanes);
-  return {...atlas,...clip,stops,geometry};
+  return {...atlas,...clip,stops,geometry,traversed};
 }
 
 export function moving(scene,t) {
@@ -70,4 +84,15 @@ export function inView(shape,c,margin=6) {
   const [west,south,east,north]=bounds.get(shape);
   const w=c.w/(2*c.k)+margin,h=c.h/(2*c.k)+margin;
   return west<=c.x+w && east>=c.x-w && south<=c.y+h && north>=c.y-h;
+}
+
+// Show the largest absolute difference in vehicles, without treating missing counts as zero.
+export function largestCountGap(rows) {
+  let largest=null, delta=-1;
+  for(const row of rows) {
+    if(row.source!=="TOPIS" || !Number.isFinite(row.count) || !Number.isFinite(row.expected)) continue;
+    const gap=Math.abs(row.count-row.expected);
+    if(gap>delta) {delta=gap;largest=row;}
+  }
+  return largest;
 }
