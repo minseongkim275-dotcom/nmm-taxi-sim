@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09131c">
+  <title>모아타 · 잠실 공연 종료 배차</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="concert.css">
+  <script type="module" src="concert.mjs"></script>
+</head>
+<body>
+  <header>
+    <h1><b>모아타</b> 잠실 공연 종료 배차</h1>
+    <ul class="facts" aria-label="실행 조건">
+      <li>반경 5km SUMO 주행 기록</li>
+      <li class="notice">합성 수요, 가상 승차대</li>
+      <li id="fact-seed">seed –</li>
+      <li id="fact-teleport">강제 이동 –</li>
+    </ul>
+    <button id="about-open" disabled>기록 안내</button>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="택시 주행 지도">
+      <div class="map" id="map">
+        <canvas id="base" aria-hidden="true"></canvas>
+        <canvas id="cars" tabindex="0" role="application" aria-label="택시 주행 지도. 방향키로 이동하고 더하기와 빼기 키로 확대·축소합니다. 스페이스 키로 재생하거나 멈춥니다."></canvas>
+
+        <div class="views" id="views" role="group" aria-label="지도 범위">
+          <button data-view="A" aria-pressed="false" disabled><i class="a"></i>A 승차대</button>
+          <button data-view="B" aria-pressed="false" disabled><i class="b"></i>B 승차대</button>
+          <button data-view="C" aria-pressed="false" disabled><i class="c"></i>C 승차대</button>
+          <button data-view="stands" aria-pressed="false" disabled>세 곳 함께</button>
+          <button data-view="all" aria-pressed="false" disabled>전체 5km</button>
+        </div>
+        <div class="tools" id="tools">
+          <button id="zoom-in" aria-label="지도 확대" disabled>＋</button>
+          <button id="zoom-out" aria-label="지도 축소" disabled>−</button>
+        </div>
+
+        <div class="legend" id="legend"><div id="legend-items" aria-label="택시 색상"></div><span class="gap" id="gap-now" hidden></span></div>
+
+        <article class="taxi" id="taxi" aria-label="선택한 택시" hidden>
+          <div class="taxi-head"><strong id="taxi-id"></strong><button id="taxi-close" aria-label="택시 선택 해제">×</button></div>
+          <p id="taxi-state"></p>
+          <p class="gap" id="taxi-gap" hidden></p>
+          <dl>
+            <div><dt>속도</dt><dd id="taxi-speed"></dd></div>
+            <div><dt>운행</dt><dd id="taxi-trip"></dd></div>
+            <div><dt>호출</dt><dd id="taxi-call"></dd></div>
+            <div><dt>출구→승차대</dt><dd id="taxi-route"></dd></div>
+            <div><dt>승객</dt><dd id="taxi-passenger"></dd></div>
+          </dl>
+          <button id="taxi-follow" aria-pressed="false">따라가기</button>
+        </article>
+
+        <div class="wait" id="wait" role="status" hidden><span id="wait-text"></span><button id="retry" hidden>다시 시도</button></div>
+        <div class="scale" id="scale"></div>
+        <a class="credit" id="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+        <div class="loading" id="loading" role="status"><span>도로망과 주행 기록을 불러오는 중입니다.</span></div>
+      </div>
+    </section>
+
+    <aside aria-label="배차 현황">
+      <section class="now" aria-labelledby="now-title">
+        <h2 id="now-title">현재까지 호출 <small id="now-clock">–</small></h2>
+        <div class="totals">
+          <div class="total"><strong id="calls-total">–</strong><span>누적 호출</span></div>
+          <div class="boarded"><strong id="calls-boarded">–</strong><span>탑승 완료</span></div>
+          <div class="assigned"><strong id="calls-assigned">–</strong><span>배정, 탑승 전</span></div>
+          <div class="unassigned"><strong id="calls-unassigned">–</strong><span>택시 미배정</span></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i class="boarded" id="bar-boarded"></i><i class="assigned" id="bar-assigned"></i><i class="unassigned" id="bar-unassigned"></i></div>
+      </section>
+
+      <section aria-labelledby="flow-title">
+        <h2 id="flow-title">A 출구 호출의 승차대 분산</h2>
+        <p class="exits" id="exits">–</p>
+        <svg id="flow" viewBox="0 0 340 122" role="img" aria-label="A 출구 호출이 배정된 승차대"></svg>
+      </section>
+
+      <section aria-labelledby="stands-title">
+        <h2 id="stands-title">승차대 현황</h2>
+        <table>
+          <thead><tr><th scope="col">승차대</th><th scope="col">사용 칸</th><th scope="col" title="이 승차대에 배정되어 아직 도착하지 않은 택시. 출발 전인 택시를 포함합니다.">배정,<br>도착 전</th><th scope="col">걷는<br>승객</th><th scope="col">도착<br>대기</th><th scope="col">누적<br>탑승</th></tr></thead>
+          <tbody id="stands"></tbody>
+        </table>
+      </section>
+
+      <section class="final" aria-labelledby="final-title">
+        <h2 id="final-title">전체 실행 결과 <small id="final-range">재생 시각과 무관</small></h2>
+        <dl id="results"></dl>
+      </section>
+    </aside>
+
+    <section class="player" aria-label="재생">
+      <button class="play" id="play" aria-label="재생" disabled>
+        <svg class="icon-play" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>
+        <svg class="icon-pause" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
+      </button>
+      <div class="clock"><strong id="clock">--:--:--</strong><span id="since">–</span></div>
+      <div class="timeline">
+        <div class="track">
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+          <input type="range" id="seek" aria-label="재생 시각" min="0" max="1" value="0" step="any" disabled>
+        </div>
+        <div class="scenes" id="scenes" role="group" aria-label="장면으로 이동"></div>
+      </div>
+      <div class="speeds" role="group" aria-label="재생 배속">
+        <button data-speed="1" aria-pressed="false" disabled>1×</button>
+        <button data-speed="4" aria-pressed="true" disabled>4×</button>
+        <button data-speed="10" aria-pressed="false" disabled>10×</button>
+        <button data-speed="30" aria-pressed="false" disabled>30×</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">이 기록에 대해</h2>
+    <p>SUMO가 1초 간격으로 계산한 택시 위치를 도로 차로를 따라 이어서 재생합니다. 실제 택시의 운행 기록이 아닙니다.</p>
+    <ul>
+      <li>호출은 합성 수요이며 A 출구에 80%를 배치했습니다. 승차대 A·B·C는 각각 2칸인 가상 고정 승차대입니다.</li>
+      <li>일반차도 SUMO에서 모의하며, 지도에는 1초 간격으로 기록한 택시만 표시합니다.</li>
+      <li>아직 도로에 나오지 않은 택시는 표시하지 않습니다. 주행 중 위치 기록이 빠진 택시는 그동안 지도에서 사라지며, 선택해 두면 ‘기록 공백’이라고 알립니다.</li>
+      <li>승차대 현황의 ‘배정, 도착 전’에는 배정되었지만 아직 출발하지 않은 택시도 들어 있습니다.</li>
+      <li>승객의 위치는 기록되지 않습니다. ‘걷는 승객’과 ‘도착 대기’는 계산된 도보 시간을 기준으로 한 인원입니다.</li>
+      <li>택시 배정이 취소되면 승객은 처음 정해진 승차대를 유지하며, 다시 배정될 때까지 ‘택시 미배정’으로 셉니다.</li>
+      <li>멀리서 볼 때는 택시를 실제 비율보다 크게 표시합니다.</li>
+    </ul>
+    <h3>실행 판정</h3>
+    <p id="verdict"></p>
+    <dl id="quality"></dl>
+    <div class="notes" id="quality-notes"></div>
+    <h3>위치 기록의 공백</h3>
+    <div id="record-notes"></div>
+    <h3>안전 기록</h3>
+    <dl id="safety"></dl>
+    <div class="notes" id="safety-notes"></div>
+    <p class="source" id="source"></p>
+    <form method="dialog"><button>닫기</button></form>
+  </dialog>
+</body>
+</html>

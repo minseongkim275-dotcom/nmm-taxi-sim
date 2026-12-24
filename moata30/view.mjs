@@ -46,19 +46,19 @@ export function screen(c, [x, y]) {
   return [c.w / 2 + (x - c.x) * c.k, c.h / 2 - (y - c.y) * c.k];
 }
 
-export function fit(w, h, points, padding = 36, minSpan = 1) {
+export function fit(w, h, points, padding = 36, minSpan = 1, maxScale = 5) {
   let west = Infinity, east = -Infinity, north = -Infinity, south = Infinity;
   for (const [x, y] of points) {
     west = Math.min(west, x); east = Math.max(east, x);
     south = Math.min(south, y); north = Math.max(north, y);
   }
-  const k = Math.min(5, Math.max(1, w - padding * 2) / Math.max(minSpan, east - west),
+  const k = Math.min(maxScale, Math.max(1, w - padding * 2) / Math.max(minSpan, east - west),
     Math.max(1, h - padding * 2) / Math.max(minSpan, north - south));
   return {w, h, k, x: (east + west) / 2, y: (north + south) / 2};
 }
 
-export function zoomAt(c, x, y, factor) {
-  const k = Math.max(Math.min(c.w, c.h) / 84000, Math.min(5, c.k * factor));
+export function zoomAt(c, x, y, factor, maxScale = 5) {
+  const k = Math.max(Math.min(c.w, c.h) / 84000, Math.min(maxScale, c.k * factor));
   const delta = 1 / c.k - 1 / k;
   return {...c, k, x: c.x + (x - c.w / 2) * delta, y: c.y - (y - c.h / 2) * delta};
 }

@@ -86,3 +86,21 @@ moata30-unit:
 	bash moata30/start.command --setup-only
 	python3 -B moata30/test_setup.py
 	node --test tests/moata30.test.mjs
+
+.PHONY: moata30-live moata30-live-prepare moata30-live-resume moata30-live-unit
+
+# ARGS="--until 2400" stops the same scenario early. RUN selects an existing run folder.
+moata30-live:
+	bash moata30/start.command --setup-only
+	moata30/.venv/bin/python -B -m moata30.live $(ARGS)
+
+moata30-live-prepare:
+	bash moata30/start.command --setup-only
+	moata30/.venv/bin/python -B -m moata30.live --prepare-only $(ARGS)
+
+moata30-live-resume:
+	@test -n "$(RUN)" || { echo "RUN=moata30/runs/<실행 폴더>를 지정하세요."; exit 2; }
+	moata30/.venv/bin/python -B -m moata30.live --resume "$(RUN)" $(ARGS)
+
+moata30-live-unit:
+	moata30/.venv/bin/python -B -m unittest moata30.test_live_dispatch moata30.test_live_fleet moata30.test_live_session
