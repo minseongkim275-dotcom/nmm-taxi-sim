@@ -10,6 +10,7 @@ import random
 
 from . import config as cfg
 
+PICKUP_GAP_M = 10.0
 SKEWED = {"A": 0.8, "B": 0.1, "C": 0.1}
 CROSSING_S = 60  # 횡단 대기 최대. 가정값
 BAND_MIX = {"outer": "far"}  # 5km 밖은 외곽 하차 도로에 내린 것으로 두고 외부 운행 시간을 더한다
@@ -235,24 +236,29 @@ def drivable(plan, path):
     return len(path) > 1 and follow_lanes(pairs, lengths, dict.fromkeys(range(8), 0.0)) == len(path)
 
 
+def pickup_spot(zone):
+    from . import registry
+
+    z = registry.ZONES[zone]
+    return z["lane"], round(z["end"] + PICKUP_GAP_M, 2)
+
+
 def event_cars(c, folk, roads, plan, paths):
-    """Private cars leaving the venue and pick-up cars passing the stands. All assumed."""
+    """Private cars leaving the venue and pick-up cars at the stands. All assumed."""
     rng = random.Random(folk["seeds"]["event_cars"])
     exits = [
         (g["start_s"] + 60 * m, n) for g in folk["gates"].values() for m, n in enumerate(g["passed"]) if n
     ]
-    attended, scale = folk["show"]["attended"], c["traffic_scale"]
-    counts = dict(
-        ev=round(attended * c["private_share"] / 2.5 * scale), pk=round(attended * c["pickup_share"] / 1.5 * scale)
-    )
+    attended = folk["show"]["attended"]
+    counts = dict(ev=round(attended * c["private_share"] / 2.5), pk=round(attended * c["pickup_share"] / 1.5))
     if not exits:
         return []
     begins = rng.choices([t for t, _ in exits], [n for _, n in exits], k=sum(counts.values()))
     far = roads["drops"]["mid"] + roads["drops"]["far"]
-    rows = []
+    rows, begins = [], iter(begins)
     for kind, count in counts.items():
         for i in range(count):
-            left = begins[len(rows) if len(rows) < len(begins) else 0] + rng.randrange(60)
+            left = next(begins) + rng.randrange(60)
             depart = left + rng.randint(300, 1200) if kind == "ev" else left - rng.randint(0, 600)
             route = None
             for _ in range(20):
@@ -267,8 +273,41 @@ def event_cars(c, folk, roads, plan, paths):
                     break
                 route = None
             if route and depart < c["end_s"]:
-                rows.append(dict(id=f"{kind}_{i:05d}", depart=max(0, depart), route=plan.names(route)))
+                row = dict(id=f"{kind}_{i:05d}", depart=max(0, depart), route=plan.names(route))
+                if kind == "pk":
+                    draw = random.Random(f"{folk['seeds']['event_cars']}/{row['id']}").random()
+                    if draw < c["pickup_stop_share"][zone]:
+                        lane, pos = pickup_spot(zone)
+                        row["stop"] = dict(lane=lane, startPos=round(pos - 5, 2), endPos=pos, duration=c["pickup_stop_s"])
+                rows.append(row)
     return rows
+
+
+def _add_rerouting(path, share):
+    from xml.etree import ElementTree as ET
+
+    tree = ET.parse(path)
+    kind = next(k for k in tree.getroot().iter("vType") if k.get("id") == "background")
+    ET.SubElement(kind, "param", key="device.rerouting.probability", value=str(share))
+    tree.write(path, encoding="utf-8")
+
+
+def _add_pickups(path, cars):
+    """Pick-up cars keep their way to the stand, and some stop there."""
+    fixed = '<param key="has.rerouting.device" value="false"/></vehicle>'
+    left = {r["id"]: r.get("stop") for r in cars if r["id"].startswith("pk_")}
+    count, lines = sum(s is not None for s in left.values()), []
+    for line in path.read_text(encoding="utf-8").splitlines(keepends=True):
+        name = line.split('"', 2)[1] if line.startswith("<vehicle ") else None
+        if name in left and "</vehicle>" in line:
+            stop = left.pop(name)
+            place = "<stop " + " ".join(f'{k}="{v}"' for k, v in stop.items()) + ' parking="false"/>' if stop else ""
+            line = line.replace("</vehicle>", place + fixed)
+        lines.append(line)
+    if left:
+        raise ValueError(f"픽업차가 경로 파일에 없습니다. {sorted(left)[:3]}")
+    path.write_text("".join(lines), encoding="utf-8")
+    return count
 
 
 def _additional(path, map_info):
@@ -332,11 +371,13 @@ def prepare(folder, c, map_folder):
     plan = RoutePlan.load(map_folder, curbs)
     cars = event_cars(c, folk, roads, plan, mapping.Paths(plan))
     count = live.write_routes(folder / "routes.rou.xml", rows + cars, [x["taxi_id"] for x in folk["taxis"]])
+    stopping = _add_pickups(folder / "routes.rou.xml", cars)
     with (folder / "routes.rou.xml").open("rb") as a, open(folder / "routes.rou.xml.gz", "wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6) as b:
             shutil.copyfileobj(a, b)
     (folder / "routes.rou.xml").unlink()
     live.write_vehicle_types(folder / "vehicles.add.xml")
+    _add_rerouting(folder / "vehicles.add.xml", c["reroute_share"])
     _additional(folder / "lab.add.xml", roads)
     live.write(folder / "config.json", c)
     (folder / "world.json").write_text(json.dumps(folk, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
@@ -347,7 +388,7 @@ def prepare(folder, c, map_folder):
         demand_group_id=folk["demand_group_id"], seeds=folk["seeds"],
         counts=dict(
             calls=len(folk["calls"]), people=sum(x["headcount"] for x in folk["calls"]), taxis=len(folk["taxis"]),
-            background=len(rows), event_cars=len(cars), vehicles=count,
+            background=len(rows), event_cars=len(cars), pickup_stops=stopping, vehicles=count,
         ),
         traffic=dict(
             source=summary["source"], source_sha256=summary["source_sha256"], scale=c["traffic_scale"],

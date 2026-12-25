@@ -11,6 +11,8 @@ from . import registry
 from .detectors import PassageBook
 
 ADDITIONAL = ("vehicles.add.xml", "lab.add.xml", "traffic.add.xml")
+SETTLE_S = 120
+STAND_S = 600
 
 
 class NoFcd:
@@ -29,13 +31,37 @@ class LabSession(SumoSession):
         self.loops = registry.loops()
         self.watched = set()
         self.raw_offset = [None, None]  # 감지 시각 − 스텝 시각의 최소·최대
+        self.touching, self.waiting, self.settled = set(), [], []
         for name in self.loops:
             sim.inductionloop.subscribe(name, (constants.LAST_STEP_VEHICLE_DATA,))
 
     def step(self):
-        obs = super().step()
+        obs = self._contacts(super().step())
         self._passages(obs)
         return obs
+
+    def _contacts(self, obs):
+        t, found = obs.time, obs.collisions
+        if self.touching and not found:
+            found = [(c.collider, c.victim) for c in self.sim.simulation.getCollisions()]
+        now = {tuple(sorted(p)) for p in found}
+        self.waiting += [(t, pair) for pair in sorted(self.touching - now)]
+        self.touching = now
+        while self.waiting and self.waiting[0][0] + SETTLE_S <= t:
+            ended, pair = self.waiting.pop(0)
+            if not any(self._stood(v) >= SETTLE_S for v in pair):
+                self.settled.append([*pair, ended])
+        obs.collisions = found
+        return obs
+
+    def _stood(self, name):
+        try:
+            return self.sim.vehicle.getWaitingTime(name)
+        except self.error:
+            return 0
+
+    def standing(self):
+        return sum(self._stood(v) > STAND_S for v in self.sim.vehicle.getIDList() if v not in self.names)
 
     def _passages(self, obs):
         t, book = obs.time, self.passages
@@ -121,7 +147,7 @@ class LabSession(SumoSession):
         self.sim.lane.setMaxSpeed(lane, speed)
 
 
-def command(net, routes, seed, end_s, port, verify=False):
+def command(net, routes, seed, end_s, port, verify=False, blocker_s=-1, reroute_s=300):
     """The verified command line of the existing runs with the lab's own files."""
     line = sumo_command(net, seed, 1, end_s, port, dict(teleport_s=-1))
     for flag in ("--fcd-output", "--device.fcd.period", "--fcd-output.attributes"):
@@ -135,6 +161,7 @@ def command(net, routes, seed, end_s, port, verify=False):
     put("--route-files", str(routes))
     put("--tripinfo-output", "trips.xml.gz")
     put("--stop-output", "stops.xml.gz")
+    line += ["--ignore-junction-blocker", str(blocker_s), "--device.rerouting.period", str(reroute_s)]
     if verify:
         line += ["--vehroute-output", "vehroutes.xml.gz", "--vehroute-output.exit-times", "true",
                  "--vehroute-output.write-unfinished", "true"]  # fmt: skip
@@ -142,7 +169,7 @@ def command(net, routes, seed, end_s, port, verify=False):
 
 
 @contextmanager
-def open_session(folder, net, routes, seed, end_s, taxis, edges, verify=False):
+def open_session(folder, net, routes, seed, end_s, taxis, edges, verify=False, blocker_s=-1, reroute_s=300):
     """One SUMO process in the run folder. Only this process is ever stopped."""
     import traci
     from sumolib.miscutils import getFreeSocketPort
@@ -154,7 +181,7 @@ def open_session(folder, net, routes, seed, end_s, taxis, edges, verify=False):
     error = traci.exceptions
     with log.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(
-            command(net, routes, seed, end_s, port, verify), stdout=output, stderr=subprocess.STDOUT, cwd=folder
+            command(net, routes, seed, end_s, port, verify, blocker_s, reroute_s), stdout=output, stderr=subprocess.STDOUT, cwd=folder
         )
         try:
             try:

@@ -83,10 +83,25 @@ class PlanTest(unittest.TestCase):
 
     def test_presets_have_the_designed_size(self):
         self.assertEqual(len(batch.plan(batch.preset("pilot48"))["jobs"]), 48)
+        self.assertEqual({k: len(batch.plan(batch.preset(k))["jobs"]) for k in ("policy", "scale")}, dict(policy=30, scale=24))
+        seeds = {}
+        for j in batch.plan(batch.preset("scale"))["jobs"]:
+            seeds.setdefault(j["settings"]["traffic_scale"], set()).add(j["seed"])
+        self.assertEqual(list(seeds.values()), [{7200, 7201, 7202, 7203}] * 6)
         first = batch.plan(batch.preset("first480"))
         self.assertEqual(len(first["jobs"]), 480)
         count = {s: len({j["family_id"] for j in first["jobs"] if j["split"] == s}) for s in ("train", "validation", "test")}
         self.assertEqual(count, dict(train=72, validation=24, test=24))
+
+    def test_every_split_sees_every_condition_evenly(self):
+        rows = {j["family_id"]: j for j in batch.plan(batch.preset("first480"))["jobs"]}.values()
+        values = dict(taxis=(40, 60, 80, 100, 120), traffic_scale=(0.35, 0.5, 0.65), usage_rate=(0.01, 0.015, 0.025),
+                      actual_end_offset_s=(0, 0, 300, 600))  # fmt: skip
+        for name, levels in values.items():
+            for s in ("train", "validation", "test"):
+                got = [j["settings"][name] for j in rows if j["split"] == s]
+                for v in levels:
+                    self.assertLessEqual(abs(got.count(v) - len(got) * levels.count(v) / len(levels)), 1, (name, s, v))
 
 
 class RunTest(unittest.TestCase):
@@ -106,7 +121,7 @@ class RunTest(unittest.TestCase):
             if kind:
                 return dict(status="failed", kind=kind, error="x")
             (attempt / "a.txt").write_text(job["run_id"])
-            return dict(status="done", physical_ok=True, issues=[], normalized_sha256="n", wall_s=1)
+            return dict(status="done", physical_ok=True, train_ok=True, policy_ok=True, issues=[], train_issues=[], normalized_sha256="n", wall_s=1)
 
         return work
 
@@ -217,7 +232,7 @@ class ReplayTest(unittest.TestCase):
     def test_kit_replays_and_scores_with_the_system_python_alone(self):
         baseline.copy_kit(self.root / "kit")
         run = lambda *a: subprocess.run(
-            ["/usr/bin/python3", "-I", "-c", f"import sys; sys.path.insert(0, {str(self.root / 'kit')!r}); "
+            ["/usr/bin/python3" if sys.platform != "win32" else sys._base_executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(self.root / 'kit')!r}); "
              "from moata_e_kit.offline import main; sys.exit(main(sys.argv[1:]))", *map(str, a)],
             capture_output=True, text=True, cwd=self.root,
         )  # fmt: skip
@@ -243,7 +258,8 @@ class ReleaseTest(unittest.TestCase):
                 write_tables(attempt / "data", run)
                 batch.write_csv(attempt / "data/entrances.csv", run.entrances, ["zone_id", "entrance_id", "free_flow_seconds"])
                 ok = job["split"] != "validation"
-                return dict(status="done", physical_ok=ok, issues=[] if ok else ["COLLISION"], normalized_sha256=job["run_id"],
+                return dict(status="done", physical_ok=ok, train_ok=ok, policy_ok=ok, issues=[] if ok else ["COLLISION"],
+                            train_issues=[] if ok else ["TAXI_COLLISION"], counts=dict(collision=2), normalized_sha256=job["run_id"],
                             demand_group_id=job["world_id"], pair_id=job["world_id"], wall_s=1)  # fmt: skip
 
             batch.execute(folder, job=work)
@@ -254,7 +270,9 @@ class ReleaseTest(unittest.TestCase):
             self.assertTrue((out / "COMPLETE.json").is_file())
             manifest = json.loads((out / "manifest.json").read_text())
             self.assertEqual(manifest["contract_version"], contract.VERSION)
-            self.assertEqual(manifest["excluded_runs"][0]["issues"], ["COLLISION"])
+            self.assertEqual(manifest["excluded_runs"][0]["issues"], ["TAXI_COLLISION"])
+            self.assertEqual(manifest["excluded_runs"][0]["collisions"], 2)
+            self.assertEqual(set(manifest["collisions"].values()), {2})
             train = {p.relative_to(out / "train").as_posix() for p in (out / "train").rglob("*.csv")}
             self.assertTrue({"zone_minutes.csv", "zone_targets.csv", "entrance_passages.csv", "entrance_targets.csv",
                              "zone_inputs.csv", "labels/zone.csv", "label_quality.csv"} <= train)  # fmt: skip
@@ -277,13 +295,16 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(m["people"], sum(m["outcomes"].values()))
 
     def test_pairs_average_inside_a_family_first(self):
-        rows = [dict(family_id=f, pair_id=p, policy_id=k, physical_ok=True, metrics=dict(x=v))
+        rows = [dict(family_id=f, pair_id=p, policy_id=k, policy_ok=p != 5, metrics=dict(x=v))
                 for f, p, k, v in (("a", 1, "P0", 1), ("a", 1, "P1", 3), ("a", 2, "P0", 1), ("a", 2, "P1", 5),
-                                   ("b", 3, "P0", 0), ("b", 3, "P1", 1), ("c", 4, "P0", 0))]  # fmt: skip
+                                   ("b", 3, "P0", 0), ("b", 3, "P1", 1), ("c", 4, "P0", 0), ("d", 5, "P0", 0), ("d", 5, "P1", 9))]  # fmt: skip
         got = evaluate.pairs(rows, "P1", "P0", ["x"])
         self.assertEqual(got["x"]["families"], dict(a=3.0, b=1.0))
         self.assertEqual(got["x"]["mean"], 2.0)
-        self.assertEqual(got["missing_pairs"], [4])
+        self.assertEqual(got["missing_pairs"], [4, 5])
+        self.assertEqual((got["x"]["worlds"], round(got["x"]["worlds_mean"], 3)), (3, 2.333))
+        self.assertEqual(evaluate.pairs(rows[:4], "P1", "P0", ["x"])["x"]["ci95"], None)
+        self.assertEqual(evaluate.pairs(rows[:4], "P1", "P0", ["x"])["x"]["worlds_ci95"], [2, 4])
 
 
 if __name__ == "__main__":

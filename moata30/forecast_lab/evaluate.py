@@ -107,25 +107,33 @@ def dispatch(events, c, end_s, metres):
     )  # fmt: skip
 
 
+def interval(values, draws):
+    if len(values) < 2:
+        return None
+    rng = random.Random(1)
+    boot = sorted(sum(rng.choices(values, k=len(values))) / len(values) for _ in range(draws))
+    return [boot[int(0.025 * draws)], boot[int(0.975 * draws) - 1]]
+
+
 def pairs(rows, policy, base, names, draws=2000):
     """policy − base in the same world, averaged inside each family, then over families."""
     worlds = {}
     for r in rows:
         worlds.setdefault(r["pair_id"], {})[r["policy_id"]] = r
-    both = {p: w for p, w in worlds.items() if all(k in w and w[k]["physical_ok"] for k in (policy, base))}
+    both = {p: w for p, w in worlds.items() if all(k in w and w[k]["policy_ok"] for k in (policy, base))}
     result = dict(missing_pairs=sorted(set(worlds) - set(both)))
     for name in names:
-        families = {}
-        for w in both.values():
+        families, each = {}, []
+        for _, w in sorted(both.items()):
             a, b = w[policy]["metrics"][name], w[base]["metrics"][name]
             if a is not None and b is not None:
                 families.setdefault(w[base]["family_id"], []).append(a - b)
+                each.append(a - b)
         means = {f: sum(v) / len(v) for f, v in sorted(families.items())}
         values = list(means.values())
-        rng = random.Random(1)
-        boot = sorted(sum(rng.choices(values, k=len(values))) / len(values) for _ in range(draws)) if len(values) > 1 else []
         result[name] = dict(
             families=means, mean=sum(values) / len(values) if values else None,
-            ci95=[boot[int(0.025 * draws)], boot[int(0.975 * draws) - 1]] if boot else None,
+            ci95=interval(values, draws), worlds=len(each), worlds_mean=sum(each) / len(each) if each else None,
+            worlds_ci95=interval(each, draws),
         )  # fmt: skip
     return result

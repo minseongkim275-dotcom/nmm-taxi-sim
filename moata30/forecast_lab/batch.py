@@ -10,6 +10,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import gzip
+from itertools import product
 import json
 from pathlib import Path
 import shutil
@@ -18,7 +19,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 
-from . import baseline, config, contract, dataset, evaluate, mapping, policies, quality, registry, split, world
+from . import baseline, collisions, config, congestion, contract, dataset, evaluate, mapping, policies, quality, registry, split, world
 from .contract import write_csv
 from .ledger import LedgerError
 from .registry import sha256
@@ -53,7 +54,10 @@ def preset(name):
         return dict(name=name, purpose="연동 확인", master_seed=7000, draws=1, policies=["P1"], families=families)
     if name == "policy":
         families = [dict(family="base", cell="policy", settings=dict(taxis=40))]
-        return dict(name=name, purpose="정책 짝비교 확인", master_seed=7500, draws=1, policies=["P0", "P1", "P2"], families=families)
+        return dict(name=name, purpose="정책 짝비교 확인", master_seed=7500, draws=10, policies=["P0", "P1", "P2"], families=families)
+    if name == "scale":
+        families = [dict(family=f"{s}", cell="scale", settings=dict(traffic_scale=s)) for s in (0.35, 0.4, 0.45, 0.5, 0.55, 0.6)]
+        return dict(name=name, purpose="배율 고르기", master_seed=7200, draws=4, same_seeds=True, policies=["P1"], families=families)
     if name == "pilot48":
         families = [
             dict(family=f"{p}-{n}-{s}", cell="pilot", settings=dict(exit_pattern=p, taxis=n, traffic_scale=s))
@@ -62,12 +66,13 @@ def preset(name):
         return dict(name=name, purpose="소규모 검증", master_seed=8000, draws=4, policies=["P1"], families=families)
     if name == "first480":
         families = []
-        for people in (5000, 10000, 15000):
-            for p in config.PATTERNS:
-                for i in range(10):
-                    s = dict(attendance=people, exit_pattern=p, taxis=(40, 60, 80, 100, 120)[i % 5],
-                             traffic_scale=(0.35, 0.5, 0.65)[i % 3])  # fmt: skip
-                    families.append(dict(family=f"{people}-{p}-{i}", cell=f"{people}-{p}", settings=s))
+        for k, (people, p) in enumerate(product((5000, 10000, 15000), config.PATTERNS)):
+            for i in range(10):
+                s = dict(attendance=people, exit_pattern=p, taxis=(40, 60, 80, 100, 120)[(i + 2 * k) % 5],
+                         traffic_scale=(0.35, 0.5, 0.65)[(2 * i + k + k // 3) % 3],
+                         actual_end_offset_s=(0, 300, 0, 600)[(i + 2 * k) % 4],
+                         usage_rate=(0.01, 0.015, 0.025)[(i + k + i // 3) % 3])  # fmt: skip
+                families.append(dict(family=f"{people}-{p}-{i}", cell=f"{people}-{p}", settings=s))
         return dict(name=name, purpose="첫 학습 묶음", master_seed=20000, draws=4, policies=["P1"], families=families)
     raise ValueError(f"모르는 묶음 {name}")
 
@@ -82,7 +87,7 @@ def plan(spec):
     number = spec["master_seed"]
     for f, made in zip(spec["families"], families):
         for draw in range(spec["draws"]):
-            seed, number = number, number + 1
+            seed, number = spec["master_seed"] + draw if spec.get("same_seeds") else number, number + 1
             if seed == 11:
                 raise ValueError("시드 11은 보존 회귀에만 씁니다.")
             c = config.scenario(**f["settings"], seed=seed)
@@ -238,18 +243,22 @@ def summarize(attempt, source, map_folder, meta):
     events, c = events_of(attempt / "run"), meta["config"]
     free = read(map_folder / "free_flow.json")["entrances"]
     table = dataset.entrance_table(free, meta["net_sha256"], registry.MAPPING)
+    folk = read(source / "world.json")
+    hits = collisions.read(attempt / "run/collisions.xml", collisions.shapes(registry.NET), events, meta["end_s"], meta.get("settled_contacts", ()))
+    cars = quality.background(attempt / "run/trips.xml.gz")
     run = SimpleNamespace(
-        events=events, passages=contract.read_csv(attempt / "run/passages.csv"), config=c, end_s=meta["end_s"],
-        entrances=table, ids={k: meta[k] for k in IDS}, folk=read(source / "world.json"),
+        events=events, collisions=hits, passages=contract.read_csv(attempt / "run/passages.csv"), config=c, end_s=meta["end_s"],
+        entrances=table, ids={k: meta[k] for k in IDS}, folk=folk,
     )  # fmt: skip
     tables = dataset.build(run)
     write_tables(attempt / "data", tables)
     write_csv(attempt / "data/entrances.csv", table, list(table[0]))
-    verdict = quality.judge(meta, events)
+    write_csv(attempt / "data/collisions.csv", collisions.table(hits), collisions.COLUMNS)
+    verdict = quality.judge(meta, events, hits, cars["cars"])
     plain = {n: [[r[k] for k in dataset.COLUMNS[n] if k not in IDS] for r in rows] for n, rows in tables.items()}
     normalized = config.digest([meta["physical_sha256"], meta["trips_sha256"], meta["passages_sha256"], plain])
     return dict(
-        status="done", **verdict, normalized_sha256=normalized, pair_id=meta["pair_id"], wall_s=meta["wall_s"],
+        status="done", **verdict, background=dict(cars, standing_600s=meta.get("standing_600s")), normalized_sha256=normalized, pair_id=meta["pair_id"], wall_s=meta["wall_s"],
         demand_group_id=meta["demand_group_id"], memory_mb=meta["memory_mb"], coverage=dataset.coverage(tables),
         metrics=evaluate.dispatch(events, c, meta["end_s"], meta["metres"]),
     )  # fmt: skip
@@ -320,11 +329,12 @@ def release(folder):
     jobs = read(folder / "plan.json")["jobs"]
     for job in jobs:
         done = finished(folder, job["run_id"])
-        if not done or not done["physical_ok"]:
-            issues = done["issues"] if done else ["FAILED" if _given_up(folder, job["run_id"]) else "NOT_RUN"]
-            excluded.append(dict(run_id=job["run_id"], split=job["split"], policy_id=job["policy_id"], issues=issues))
+        if not done or not done.get("train_ok", done["physical_ok"]):
+            issues = done.get("train_issues", done["issues"]) if done else ["FAILED" if _given_up(folder, job["run_id"]) else "NOT_RUN"]
+            excluded.append(dict(run_id=job["run_id"], split=job["split"], policy_id=job["policy_id"], issues=issues,
+                                 collisions=done["counts"]["collision"] if done else None))  # fmt: skip
             continue
-        rows.append(dict(job, demand_group_id=done["demand_group_id"], pair_id=done["pair_id"], fold=None,
+        rows.append(dict(job, demand_group_id=done["demand_group_id"], pair_id=done["pair_id"], fold=None, collisions=done["counts"]["collision"],
                          data=folder / "runs" / job["run_id"] / done["attempt"] / "data", hash=done["normalized_sha256"]))  # fmt: skip
     if not rows:
         raise ValueError("내보낼 정상 실행이 없습니다.")
@@ -358,6 +368,7 @@ def release(folder):
                 net_sha256=registry.NET_SHA256, code=code, schema_hash=config.digest(dataset.COLUMNS),
                 policy_versions=sorted({r["policy_id"] for r in rows}), planned_runs=len(jobs), released_runs=len(rows),
                 runs_by_split=dict(Counter(r["split"] for r in rows)), excluded_runs=excluded,
+                collision_rule=collisions.ASSUMED, collisions={r["run_id"]: r["collisions"] for r in rows if r["collisions"]},
                 note="수요·행동·공급은 가정값, 교통은 TOPIS 평균에 배율을 곱한 합성값. 현장 실측이 아님.",
             ),
         )  # fmt: skip
@@ -428,7 +439,9 @@ def estimate(folder):
     return dict(
         measured_runs=len(done), wall_s=dict(mean=round(mean(walls), 1), max=max(walls)),
         run_mb=round(per[0] / 1e6, 1), world_mb=round(per[1] / 1e6, 1),
-        memory_mb=dict(python=max(d["memory_mb"]["python"] for _, d in done), sumo=max(d["memory_mb"]["sumo"] for _, d in done)),
+        memory_mb={
+            k: max((d["memory_mb"][k] for _, d in done if d["memory_mb"][k] is not None), default=None) for k in ("python", "sumo")
+        },
         projection={
             n: dict(hours_one_worker=round(n * mean(walls) / 3600, 1), gb=round((n * per[0] + 480 * per[1]) / 1e9, 1))
             for n in (480, 768, 1056)
@@ -441,12 +454,13 @@ def compare(folder):
     rows = []
     for j in read(folder / "plan.json")["jobs"]:
         done = finished(folder, j["run_id"])
-        rows.append(dict(j, pair_id=j["world_id"], physical_ok=bool(done and done["physical_ok"]), metrics=done and done["metrics"],
+        rows.append(dict(j, pair_id=j["world_id"], physical_ok=bool(done and done["physical_ok"]),
+                         policy_ok=bool(done and done.get("policy_ok", done["physical_ok"])), metrics=done and done["metrics"],
                          issues=done and done["issues"]))  # fmt: skip
     names = ["unmatched_rate", "boarded_15m_rate", "limited_wait_s", "wait_p95_s", "empty_km_per_person"]
     ran = {r["policy_id"] for r in rows}
     result = dict(
-        runs=[{k: r[k] for k in ("run_id", "family_id", "pair_id", "policy_id", "physical_ok", "issues", "metrics")} for r in rows],
+        runs=[{k: r[k] for k in ("run_id", "family_id", "pair_id", "policy_id", "physical_ok", "policy_ok", "issues", "metrics")} for r in rows],
         differences={f"{a}-{b}": evaluate.pairs(rows, a, b, names) for a, b in (("P1", "P0"), ("P2", "P1")) if {a, b} <= ran},
         P3="미실행. 학습된 E 예측기가 없음.",
     )  # fmt: skip
@@ -454,12 +468,32 @@ def compare(folder):
     return result
 
 
+def congest(folder):
+    runs, scored = [], {n for n, e in registry.ENTRANCES.items() if e["scored"]}
+    for j in read(folder / "plan.json")["jobs"]:
+        done = finished(folder, j["run_id"])
+        if done:
+            good = done.get("train_ok", done["physical_ok"])
+            data = folder / "runs" / j["run_id"] / done["attempt"] / "data"
+            metres = {r["entrance_id"]: r["distance_m"] for r in contract.read_csv(data / "entrances.csv")}
+            found, cars = congestion.check(contract.read_csv(data / "entrance_targets.csv"), metres, contract.read_csv(data / "label_quality.csv")), done.get("background")
+            cars = cars or quality.background(data.parent / "run/trips.xml.gz")
+            sites = read(folder / "worlds" / j["world_id"] / "traffic_plan.json")["sites"]
+            counted = congestion.volumes(data.parent / "run/traffic.xml", sites)
+            flows = cars["long_stop_rate"] <= congestion.LONG_STOP and counted["ok"]
+            runs.append(dict(run_id=j["run_id"], seed=j["seed"], settings=j["settings"], train_ok=good, issues=done["issues"],
+                             collisions=done["counts"]["collision"], near_collisions=done.get("near_collisions"), background=cars, volumes=counted, entrances=found,
+                             ok=good and flows and set(found) == scored and all(e["ok"] for e in found.values())))  # fmt: skip
+    return dict(limits=dict(congestion.LIMITS, least=congestion.LEAST, smooth_kmh=congestion.SMOOTH_KMH, jam_kmh=congestion.JAM_KMH, long_stop=congestion.LONG_STOP, geh=congestion.GEH, geh_share=congestion.GEH_SHARE), runs=runs,
+                passed=sum(r["ok"] for r in runs))  # fmt: skip
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="모아타 E 학습 자료 묶음")
     parser.add_argument("--root", type=Path, default=config.ROOT)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("calibrate")
-    for name in ("plan", "run", "status", "estimate", "compare", "release"):
+    for name in ("plan", "run", "status", "estimate", "compare", "congest", "release"):
         p = commands.add_parser(name)
         p.add_argument("batch")
         if name == "plan":
@@ -491,7 +525,7 @@ def main(argv=None):
         elif a.command == "release":
             result = str(release(folder))
         else:
-            result = dict(status=status, estimate=estimate, compare=compare)[a.command](folder)
+            result = dict(status=status, estimate=estimate, compare=compare, congest=congest)[a.command](folder)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
