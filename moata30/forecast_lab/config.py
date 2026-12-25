@@ -67,8 +67,13 @@ _TABLE = dict(
     # 도로
     traffic_scale=(0.35, "assumed"),  # TOPIS 2025년 7·8월 평균에 곱하는 배율
     background_vph=(900, "assumed"),
+    junction_blocker_s=(-1, "assumed"),
+    reroute_share=(0.0, "assumed"),
+    reroute_period_s=(300, "assumed"),
     private_share=(0.2, "assumed"),
     pickup_share=(0.05, "assumed"),
+    pickup_stop_share=({"A": 0.2, "B": 0.1, "C": 0.2}, "assumed"),
+    pickup_stop_s=(20, "assumed"),
     # 통제와 돌발
     closures=([], "stress"),  # [{zone_id, from_s, until_s}]
     slow_lanes=([], "stress"),  # [{lane, from_s, until_s, speed}]
@@ -88,7 +93,7 @@ SHARES = ("party_mix", "request_timing", "wait_limits_s", "destination_mix", "ga
 RATIOS = (
     "turnout", "usage_rate", "early_share", "nearest_preference", "pool_consent", "no_show",
     "rep_accept", "driver_accept", "recommend_accept", "onsite_share", "late_shift_share",
-    "early_leave_share", "other_job_share", "private_share", "pickup_share", "late_report_share",
+    "early_leave_share", "other_job_share", "private_share", "pickup_share", "late_report_share", "reroute_share",
 )  # fmt: skip
 
 
@@ -111,12 +116,18 @@ def scenario(**change):
         _need(0 <= c[name] <= 1, f"{name}은 0~1")
     _need(set(c["party_mix"]) <= {"1", "2", "3"}, "일행은 1~3명")
     _need(set(c["gate_shares"]) == set(ZONES), "출구 A·B·C 필요")
+    stops = c["pickup_stop_share"]
+    _need(set(stops) == set(ZONES) and all(0 <= v <= 1 for v in stops.values()), "pickup_stop_share는 A·B·C마다 0~1")
+    _need(type(c["pickup_stop_s"]) is int and c["pickup_stop_s"] > 0, "pickup_stop_s는 1 이상 정수")
     _need(c["exit_pattern"] in PATTERNS, "퇴장 방식")
     _need(c["quote_mode"] in ("ok", "missing", "expired"), "견적 방식")
     for name in ("attendance", "gate_capacity_per_min", "taxis", "background_vph", "forecast_delay_s"):
         _need(type(c[name]) is int and c[name] >= 0, f"{name}은 0 이상 정수")
     _need(c["gate_capacity_per_min"] > 0, "출구 처리 인원은 1 이상")
     _need(0 < c["traffic_scale"] <= 1, "traffic_scale은 0 초과 1 이하")
+    blocker = c["junction_blocker_s"]
+    _need(type(blocker) is int and (blocker == -1 or blocker > 0), "junction_blocker_s는 -1 또는 1 이상 정수")
+    _need(type(c["reroute_period_s"]) is int and c["reroute_period_s"] > 0, "reroute_period_s는 1 이상 정수")
     times = [c[k] for k in ("warmup_s", "plan_end_s", "intake_until_s", "end_s")]
     _need(all(type(t) is int and t % 60 == 0 for t in times), "시각은 분 경계의 정수 초")
     _need(c["end_s"] <= 10800, "교통 프로필은 00:30까지")

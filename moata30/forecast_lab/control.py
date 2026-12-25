@@ -244,6 +244,8 @@ class LabController:
         pairs = {tuple(sorted(p)) for p in obs.collisions}
         for pair in sorted(pairs - self.colliding):
             self.book.add(t, "collision", pair[0], phase="motion", vehicles=list(pair), taxi=any(v in self.taxis for v in pair))
+        for pair in sorted(self.colliding - pairs):
+            self.book.add(t, "collision_ended", pair[0], phase="motion", vehicles=list(pair), taxi=any(v in self.taxis for v in pair))
         self.colliding = pairs
         for kind, names in (("teleport", obs.teleported), ("emergency_stop", obs.emergency)):
             for name in names:

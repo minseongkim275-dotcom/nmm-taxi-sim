@@ -19,11 +19,12 @@ $PY plan smoke                # 계획만 만든다
 $PY run smoke --workers 2     # 끊기면 같은 명령으로 이어서 한다
 $PY status smoke
 $PY estimate smoke            # 측정한 시간·용량과 480/768/1056회 추정
+$PY congest smoke             # 진입로마다 평시·정체·회복이 나왔는지
 $PY release smoke             # E에게 줄 폴더
 $PY plan policy && $PY run policy && $PY compare policy
 ```
 
-준비된 묶음은 `smoke`(5회), `policy`(P0·P1·P2 짝비교 3회), `pilot48`, `first480`이다. 48회를 넘는 묶음은 `--allow-large` 없이는 돌지 않는다. 직접 쓴 계획은 `plan 이름 --spec 계획.json`으로 넣는다.
+준비된 묶음은 `smoke`(5회), `policy`(P0·P1·P2 짝비교, 시드 10개로 30회), `scale`(배율 6개를 같은 시드 4개로 24회), `pilot48`, `first480`이다. 48회를 넘는 묶음은 `--allow-large` 없이는 돌지 않는다. 직접 쓴 계획은 `plan 이름 --spec 계획.json`으로 넣는다.
 
 ## 테스트
 
@@ -43,6 +44,7 @@ moata30/.venv/bin/python -B -m unittest discover -s moata30 -t . -p 'test_foreca
 | `control.py`, `policies.py`, `adapters.py` | 제안·확보·배정·탑승 제어, 정책 P0~P3, A·B·C·E와 견적의 모의 어댑터 |
 | `ledger.py`, `detectors.py` | 사건 원장, 진입로 양단의 차량별 통과 시각 |
 | `minutes.py`, `targets.py`, `quality.py`, `dataset.py` | 1분 집계, 정답, 당시 알던 값과 정답 품질 판정, 표 |
+| `collisions.py`, `congestion.py` | 충돌이 가리는 정답, 진입로 혼잡 판정. 값의 근거는 [근거 문서](../../docs/forecast-lab-evidence.md) |
 | `contract.py`, `baseline.py`, `exchange.py`, `replay.py`, `evaluate.py`, `offline.py` | `be-forecast.v0.1` 검사, 01 기준선, 예측 캐시, SUMO 없는 재생과 채점 |
 | `split.py`, `batch.py` | 가족 단위 분할, 누출 검사, 반복·재시도·릴리스 |
 | `regression.py` | 기존 시드 11 실행을 복사해 다시 돌리고 비교. 로컬 `runs/concert5` 기록이 필요하다 |

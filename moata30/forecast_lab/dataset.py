@@ -2,7 +2,7 @@
 
 import random
 
-from . import config, minutes, quality, targets
+from . import collisions, config, minutes, quality, targets
 from .contract import CSV_COLUMNS, HORIZONS, KEY, MINUTE
 from .registry import BAYS, ENTRANCES
 
@@ -50,6 +50,7 @@ def build(run):
     meta = dict(ids, notices=config.notices(c))
     fact = minutes.build(run.events, clock, BAYS, run.end_s, meta)
     known = minutes.build(run.events, clock, BAYS, run.end_s, meta, known=True)
+    hits = getattr(run, "collisions", ())
     index = {z: targets.by_minute(fact, z) for z in BAYS}
     scored = [t for t in config.scored_minutes(c)]
     tables = {name: [] for name in COLUMNS}
@@ -59,6 +60,10 @@ def build(run):
             at = clock.at(t)
             key = dict(ids, zone_id=zone, bucket_at=at)
             labels = targets.zone_labels(index[zone], at)
+            hurt = {h: collisions.touches(hits, None, t - collisions.INPUT_S, t + 60 * h) for h in HORIZONS}
+            for h in HORIZONS:
+                if hurt[h]:
+                    labels[f"y_waiting_people_{h}m"] = None
             tables["zone_targets.csv"].append(dict(key, **targets.zone_inputs(index[zone], at), **labels))
             tables["labels/zone.csv"].append(dict(key, **labels))
             for kind in ("new", "waiting"):
@@ -68,7 +73,8 @@ def build(run):
                     tables["label_quality.csv"].append(
                         dict(
                             key, entrance_id=None, target=f"{kind}_people", horizon_min=h, valid=int(value is not None),
-                            reason=None if value is not None else "INCOMPLETE_LEDGER" if seen else "RIGHT_CENSORED",
+                            reason=None if value is not None else "RIGHT_CENSORED" if not seen
+                            else "COLLISION" if kind == "waiting" and hurt[h] else "INCOMPLETE_LEDGER",
                             n_entered=None, n_completed=None,
                             label_ready_at=clock.at(t + 60 * h) if value is not None else None,
                         )
@@ -103,6 +109,7 @@ def _zone_inputs(tables, known, c, clock, ids):
 
 
 def _roads(tables, run, clock, scored):
+    hits = getattr(run, "collisions", ())
     book = _Rows(run.passages, clock)
     gaps = run.config["sensor_gaps"]
     for t in range(60, run.end_s + 1, 60):
@@ -130,6 +137,10 @@ def _roads(tables, run, clock, scored):
                 label = targets.travel_label(by_road.get(name, []), name, clock.at(u))
                 if u + 60 > run.end_s:
                     label.update(value=None, reason="RIGHT_CENSORED", ready_at=None)
+                elif label["value"] is not None:
+                    done = clock.sim(label["ready_at"])
+                    if collisions.touches(hits, name, t - collisions.INPUT_S, done):
+                        label.update(value=None, reason="COLLISION", ready_at=None)
                 values[f"y_travel_seconds_{h}m"] = label["value"]
                 tables["label_quality.csv"].append(
                     dict(key, target="travel_seconds", horizon_min=h, valid=int(label["value"] is not None),

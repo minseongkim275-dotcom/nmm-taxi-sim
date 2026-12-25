@@ -5,10 +5,14 @@ import json
 import os
 from pathlib import Path
 import platform
-import resource
 import shutil
 import sys
 import time
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 from . import baseline, config, contract, mapping, minutes, policies, quality, registry, session, world
 from .control import LabController, physical
@@ -84,7 +88,7 @@ def simulate(folder, world_folder, map_folder, ids, policy_name, c, *, model=Non
             book = Ledger(ids["run_id"], ids["episode_id"], ids["show_id"], clock, registry.BAYS, events.write)
             with session.open_session(
                 folder, registry.NET, world_folder / "routes.rou.xml.gz", inputs["seeds"]["sumo"], end_s,
-                [x["taxi_id"] for x in folk["taxis"]], roads["observed"], verify,
+                [x["taxi_id"] for x in folk["taxis"]], roads["observed"], verify, c["junction_blocker_s"], c["reroute_period_s"],
             ) as sim:  # fmt: skip
 
                 def observe(t):
@@ -105,7 +109,7 @@ def simulate(folder, world_folder, map_folder, ids, policy_name, c, *, model=Non
                     if log and t % 600 == 0:
                         a = book.accounts
                         log(f"{t}/{end_s}초 접수 {len(a.calls)} 탑승 {a.endings['boarded']}명 경과 {time.monotonic() - cpu:.0f}초")
-                passages, offset = sim.passages, sim.raw_offset
+                passages, offset, settled, standing = sim.passages, sim.raw_offset, sim.settled, sim.standing()
     except BaseException as error:
         write(folder / "run.json", dict(meta, stage="failed", error=f"{type(error).__name__}: {error}"[:1500]))
         raise
@@ -120,7 +124,7 @@ def simulate(folder, world_folder, map_folder, ids, policy_name, c, *, model=Non
     (folder / "traffic.add.xml").unlink()
     meta.update(
         stage="simulated", end_s=t, planned_end_s=c["end_s"], wall_s=round(time.monotonic() - cpu, 1),
-        memory_mb=_memory(), exit_only=passages.exit_only, raw_offset_s=offset, mismatches=control.mismatches,
+        memory_mb=_memory(), exit_only=passages.exit_only, raw_offset_s=offset, settled_contacts=settled, standing_600s=standing, mismatches=control.mismatches,
         metres={k: round(sum(x.metres[k] for x in control.taxis.values()), 1) for k in ("approach", "occupied", "returning", "staging")},
         physical_sha256=config.digest(physical(book.events)), trips_sha256=trips_digest(folder / "trips.xml.gz"),
         passages_sha256=registry.sha256(folder / "passages.csv"),
@@ -151,6 +155,8 @@ def trips_digest(path):
 
 
 def _memory():
+    if resource is None:
+        return dict(python=None, sumo=None)
     unit = 1e6 if sys.platform == "darwin" else 1e3
     return dict(
         python=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit),
