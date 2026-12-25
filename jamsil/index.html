@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a131c">
 <title>잠실 광역 도로망 · 교통 시뮬레이션</title>
-<link rel="stylesheet" href="style.css?v=volume-2">
+<link rel="stylesheet" href="style.css?v=road-2">
 <script type="importmap">
 {
   "imports": {
-    "./model.mjs": "./model.mjs?v=volume-2",
-    "./render.mjs": "./render.mjs?v=volume-2"
+    "./model.mjs": "./model.mjs?v=road-2",
+    "./render.mjs": "./render.mjs?v=road-2",
+    "../street/geometry.mjs": "../street/geometry.mjs?v=road-2"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=volume-2"></script>
+<script type="module" src="app.mjs?v=road-2"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -55,7 +56,7 @@
         <input id="seek" type="range" min="450" max="750" step="0.1" value="450" aria-label="재생 위치" disabled>
         <select aria-label="재생 배속" id="rate"><option value=".5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="5">5배</option><option value="10">10배</option></select>
       </div>
-      <div class="key"><span>택시</span><span>일반 차량</span><span>보행</span><span>승차 대기</span><small>드래그 이동 · 휠 확대 · 원은 TOPIS 승차장 등록점</small></div>
+      <div class="key"><span>택시</span><span>일반 차량</span><span>보행</span><span>승차 대기</span><span>정차 차량</span><small>드래그 이동 · 휠 확대 · 원은 TOPIS 승차장 등록점</small></div>
     </section>
     <aside>
       <section class="panel">
@@ -96,6 +97,7 @@
         <div><small id="pairScope">동시 비교 가능한 방향</small><b id="pairedError">–</b></div>
       </div>
       <p class="note">5분 환산 대수와 모의 대수의 차이를 절댓값으로 구해 방향별로 평균했습니다. 모형 보정에 쓴 관측치와 비교한 값입니다.</p>
+      <p class="note" id="geh"></p>
       <p class="note" id="september"></p>
       <section class="hourPanel" aria-labelledby="hourTitle">
         <div class="title">

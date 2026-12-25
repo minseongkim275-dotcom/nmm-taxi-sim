@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {lightState, joinReplay, viewport, inView, moving, viewAt} from "../jamsil/model.mjs";
+import {lightState, joinReplay, viewport, inView, moving, viewAt, walkToSlot} from "../jamsil/model.mjs";
 
 test("phase offsets use the district clock and each movement's link index",()=>{
   const controller = {offset:5, phases:[[30,"rG"],[10,"Gr"]]};
@@ -40,4 +40,22 @@ test("a crossing polyline stays visible when both endpoints are outside the view
   const fixed=viewAt(view,100,25,4);
   assert.equal(fixed.x+(100-60)/fixed.k,20);
   assert.equal(fixed.y+(50-25)/fixed.k,12.5);
+});
+
+test("a passenger walks to the assigned waiting slot instead of jumping",()=>{
+  const track=[[0,0,0,0],[.5,.6,0,0],[1,14.6,0,0],[40,14.6,0,0]];
+  const walked=walkToSlot(track);
+  for(let i=1;i<walked.length;i++) {
+    const [a,b]=[walked[i-1],walked[i]];
+    assert.ok(b[0]>a[0] && Math.hypot(b[1]-a[1],b[2]-a[2])<=1.5*(b[0]-a[0]));
+  }
+  assert.deepEqual(walked.at(-1),track.at(-1));
+  assert.deepEqual(walkToSlot(track.slice(0,2)),track.slice(0,2));
+});
+
+test("cars that start or finish inside the clip fade instead of popping",()=>{
+  const lanes=[{id:"a",edge:"a",type:"road",index:0,points:[[0,0],[100,0]]}];
+  const track=[[3,0,10,5],[6,0,25,5]];
+  const scene=joinReplay({version:"1",lanes},{version:"1",start:0,end:10,persons:[],sites:{},vehicles:[{id:"c1",kind:"car",track}]});
+  assert.deepEqual([3,3.5,4.5,5.75].map(t=>moving(scene,t).cars[0].fade),[0,.5,1,.25]);
 });

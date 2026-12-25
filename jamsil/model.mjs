@@ -10,18 +10,30 @@ export function lightState(controller,t) {
   }
 }
 
+const STROLL=1.4;
+export function walkToSlot(track) {
+  const result=[track[0]];
+  for(let i=1;i<track.length;i++) {
+    const a=result.at(-1),b=track[i],d=Math.hypot(b[1]-a[1],b[2]-a[2]);
+    if(d<=2.5*(b[0]-a[0])) {result.push(b);continue;}
+    let last=i;
+    while(last+1<track.length && track[last+1][1]===b[1] && track[last+1][2]===b[2]) last++;
+    const arrival=Math.min(track[last][0],a[0]+d/STROLL);
+    result.push([arrival,...b.slice(1)]);
+    if(track[last][0]>arrival) result.push(track[last]);
+    i=last;
+  }
+  return result;
+}
+
 export function joinReplay(atlas,clip) {
   if(!clip.version || atlas.version!==clip.version) throw Error("도로망과 재생 파일의 버전이 다릅니다. 새로고침해 주세요.");
-  const stops={}, selected=new Set();
+  const stops={};
   for(const [side,site] of Object.entries(clip.sites)) {
     const id=atlas.lanes.findIndex(l=>l.id===site.lane);
     if(id<0) throw Error("승차장에 연결된 차로를 찾을 수 없습니다.");
     stops[side]=[id,site.start,site.end];
-    selected.add(id);
-    atlas.lanes.forEach((l,i)=>{if(l.edge===site.edge) selected.add(i)});
   }
-  // FCD samples establish passage, independently of which extra lanes are
-  // needed to interpolate stops or curves between observations.
   const traversed=new Map(), priority={extra:1,base:2,taxi:3};
   for(const v of clip.vehicles) {
     const stream=v.kind==="taxi"?"taxi":v.id?.startsWith("d")?"extra":"base";
@@ -30,20 +42,21 @@ export function joinReplay(atlas,clip) {
       const i=sample[1];
       if(i===previous) continue;
       previous=i;
-      selected.add(i);
       const {type,edge}=atlas.lanes[i];
       if(type==="road" && priority[stream]>(priority[traversed.get(edge)]??0)) {
         traversed.set(edge,stream);
       }
     }
   }
-  const geometryLanes=new Array(atlas.lanes.length);
-  for(const i of selected) {
-    const lane=geometryLanes[i]=atlas.lanes[i];
-    for(const j of lane.next??[]) if(atlas.lanes[j]?.type==="internal") selected.add(j);
-  }
-  const geometry=createGeometry(geometryLanes);
-  return {...atlas,...clip,stops,geometry,traversed};
+  const geometry=createGeometry(atlas.lanes.map(lane=>{
+    const [a,b]=[lane.points[0],lane.points.at(-1)];
+    const to=atlas.lanes[lane.next?.[0]]?.points;
+    if(lane.points.some(p=>p[0]!==a[0] || p[1]!==a[1]) || !to) return lane;
+    const angle=Math.atan2(to[1][1]-to[0][1],to[1][0]-to[0][0]);
+    return {...lane,points:[[b[0]-.01*Math.cos(angle),b[1]-.01*Math.sin(angle)],b]};
+  }),{glide:3});
+  const persons=(clip.persons??[]).map(p=>({...p,track:walkToSlot(p.track)}));
+  return {...atlas,...clip,persons,stops,geometry,traversed};
 }
 
 export function moving(scene,t) {
@@ -57,7 +70,8 @@ export function moving(scene,t) {
     const speed=b ? a[3]+(b[3]-a[3])*(t-a[0])/(b[0]-a[0]) : a[3];
     if(kind==="taxi") taxis++;
     if(speed<.1) stopped++;
-    cars.push({...pose,id,kind,speed});
+    const born=track[0][0]>scene.start?t-track[0][0]:1, left=track.at(-1)[0]<scene.end?track.at(-1)[0]-t:1;
+    cars.push({...pose,id,kind,speed,fade:Math.max(0,Math.min(1,born,left))});
   }
   const people=pedestriansAt(scene,geometry,t);
   return {cars,people,taxis,stopped,t};
@@ -111,6 +125,12 @@ export function volumeSummary(rows) {
     valid:current.length,current:error(current,"count"),
     matched:paired.length,before:error(paired,"baseline"),after:error(paired,"count")
   };
+}
+
+export function gehSummary(rows) {
+  const values=rows.filter(r=>r.source==="TOPIS" && Number.isFinite(r.expected) && Number.isFinite(r.count) && r.count+r.expected>0)
+    .map(r=>Math.sqrt(24*(r.count-r.expected)**2/(r.count+r.expected)));
+  return {valid:values.length,good:values.filter(v=>v<5).length,worst:values.length?Math.max(...values):null};
 }
 
 // Only the reference changes. Do not mix September observations into the replay.

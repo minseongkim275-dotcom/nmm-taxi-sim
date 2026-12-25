@@ -71,6 +71,9 @@ def boundary_role(a, b, bounds):
     return enters(a, b), enters(b, a)
 
 
+SIGNAL_WAIT = 12
+
+
 class PickupPool:
     def __init__(self, entries):
         pairs = [(i, w) for i, w in entries if w > 0]
@@ -197,7 +200,9 @@ def build_graph(net, activity, seed, restricted):
             turn = 0 if "s" in directions else 2 if directions.intersection({"r", "R"}) else 5
             free = neighbor.getLength() / neighbor.getSpeed()
             local = neighbor.getType() in {"highway.residential", "highway.living_street"}
-            for (out, back), (wait, penalty) in zip(profiles, ((12, 1.3), (7, 1.6), (16, 1.1))):
+            for (out, back), (wait, penalty) in zip(
+                profiles, ((SIGNAL_WAIT, 1.3), (7, 1.6), (16, 1.1))
+            ):
                 cost = (free * (penalty if local else 1) + turn + wait * signal) * rng.uniform(
                     0.92, 1.08
                 )
@@ -236,6 +241,29 @@ def build_graph(net, activity, seed, restricted):
     return roads, profiles, {k: PickupPool(pools[k]) for k in ("start", "end", "in", "out")}
 
 
+def lead_time(car, net, markers):
+    total = 0
+    for i in car.find("route").get("edges").split():
+        if i in markers:
+            return total
+        edge = net.getEdge(i)
+        signal = edge.getToNode().getType().startswith("traffic_light")
+        total += edge.getLength() / edge.getSpeed() + SIGNAL_WAIT * signal
+    return None
+
+
+def advance(planned, net, markers):
+    count = 0
+    for car, before in planned.items():
+        if before is None:
+            continue
+        extra = lead_time(car, net, markers) - before
+        if extra > 0:
+            car.set("depart", f"{max(0, float(car.get('depart')) - extra):.2f}")
+            count += 1
+    return count
+
+
 # From pool, to pool, minimum and maximum straight-line separation (metres).
 TRIPS = {
     "through": ("in", "out", 2400, 7900),
@@ -253,7 +281,9 @@ def disperse(net, records, rows, seed, restricted):
     roads, profiles, pools = build_graph(net, load(net), seed, restricted)
     rng = Random(f"jamsil-district-{seed}")
     cores = bridge_cores(records, rows)
-    budget = CounterBudget(records, {r["edge"] for r in rows}, rng)
+    markers = {r["edge"] for r in rows}
+    budget = CounterBudget(records, markers, rng)
+    planned = {car: lead_time(car, net, markers) for car in records}
     counts = dict(base=len(records), extra=0)
     summary = {"generated": counts, "rates_vph": rates, "types": {}}
     lengths = {i: e.getLength() for i, e in roads.items()}
@@ -298,6 +328,8 @@ def disperse(net, records, rows, seed, restricted):
                 break
         stats["unrouted"] = target - stats["extra"] - stats["replaced"]
     summary["bridges"] = regulate(records, roads, cores, Random(f"merge-{seed}"))
+    summary["signal_wait_s"] = SIGNAL_WAIT
+    summary["advanced"] = advance(planned, net, markers)
     records.sort(key=lambda v: float(v.get("depart")))
     summary["distinct_routes"] = len({v.find("route").get("edges") for v in records})
     return summary

@@ -1,5 +1,5 @@
 import {decisionAt} from "../street/scene.mjs";
-import {hourlySeries,joinReplay,largestCountGap,moving,septemberSummary,viewAt,viewport,volumeSummary} from "./model.mjs";
+import {gehSummary,hourlySeries,joinReplay,largestCountGap,moving,septemberSummary,viewAt,viewport,volumeSummary} from "./model.mjs";
 import {drawMap,drawTraffic} from "./render.mjs";
 
 const $=id=>document.getElementById(id);
@@ -13,7 +13,7 @@ const integer=n=>Number.isFinite(n)?Math.round(n).toLocaleString("ko-KR"):"–";
 const side=s=>s==="N"?"북측":"남측";
 
 async function read(response) {
-  if(!response.ok) throw Error(response.status===409?"다른 SUMO 실행이 끝난 뒤 다시 적용해 주세요.":"재생 자료를 불러오지 못했습니다.");
+  if(!response.ok) throw Error(response.status===409?"다른 SUMO 실행이 끝난 뒤 다시 적용해 주세요.":response.status>=500?"SUMO 계산에 실패했습니다.":"재생 자료를 불러오지 못했습니다.");
   const bytes=await response.arrayBuffer(), head=new Uint8Array(bytes,0,2);
   if(head[0]===31 && head[1]===139) {
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -67,12 +67,12 @@ $("minus").onclick=()=>zoom(map.clientWidth/2,map.clientHeight/2,1/1.55);
 map.onwheel=e=>{e.preventDefault();zoom(e.offsetX,e.offsetY,Math.exp(-Math.sign(e.deltaY)*.2))};
 map.onpointerdown=e=>{
   if(!cam) return;
-  drag={cam,x:e.clientX,y:e.clientY,id:e.pointerId}; map.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId}; map.setPointerCapture(e.pointerId);
 };
 map.onpointermove=e=>{
   if(drag?.id!==e.pointerId) return;
-  const c=drag.cam;
-  change({...c,x:c.x-(e.clientX-drag.x)/c.k,y:c.y+(e.clientY-drag.y)/c.k});
+  change({...cam,x:cam.x-(e.clientX-drag.x)/cam.k,y:cam.y+(e.clientY-drag.y)/cam.k});
+  drag.x=e.clientX; drag.y=e.clientY;
 };
 map.onlostpointercapture=()=>{drag=null;};
 $("layers").onchange=$("travel").onchange=e=>{
@@ -156,6 +156,9 @@ function trafficVolume() {
   set("pairScope","이전과 비교 · 공통 "+summary.matched+"개 방향");
   set("pairedError",summary.matched?
     "이전 "+decimal(summary.before)+"대 → 현재 "+decimal(summary.after)+"대":"이전 기록 없음");
+  const geh=gehSummary(rows);
+  set("geh",geh.valid?"시간당으로 환산한 GEH가 5 미만인 방향은 "+geh.valid+"개 중 "+geh.good+"개("+Math.round(100*geh.good/geh.valid)+
+    "%)이고 가장 큰 값은 "+decimal(geh.worst)+"입니다. 통상 85% 이상이면 교통량이 맞는 것으로 봅니다. 같은 관측으로 차량을 만들었으므로 독립 검증은 아닙니다.":"");
   const sep=septemberSummary(rows);
   set("september",sep.matched?
     "같은 시연을 보정에 쓰지 않은 9월 주말 22시 평균과 비교하면 "+sep.matched+
@@ -235,7 +238,7 @@ function dashboard(frame) {
   set("gate",d?clock(d.time)+" · "+d.gate+" 출발":"이 시각까지 접수된 호출이 없습니다.");
   set("side",d?side(d.side):"–");
   if(!d) return;
-  for(const [name,key,unit] of [["보행 예상","walk_s","초"],["승객 대기","waiters","명"],["택시 대기","queued","대"],["도로 지연","approach_s","초"],["이동 중 일행","pending","팀"]]) {
+  for(const [name,key,unit] of [["보행 예상","walk_s","초"],["승객 대기","waiters","명"],["승차장 앞 빈 택시","queued","대"],["도로 지연","approach_s","초"],["이동 중 일행","pending","팀"]]) {
     row($("decision"),[name,...["N","S"].map(s=>integer(d[s][key])+unit)]);
   }
 }
@@ -293,12 +296,12 @@ $("demand").onsubmit=async e=>{
   try {
     const clip=people===500?standard:await read(await fetch("./replay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({policy:"live",people})}));
     apply(clip); set("status","");
-  } catch(e) {set("status",e.message+" 기존 기록을 유지합니다.")}
+  } catch(e) {set("status",(e instanceof TypeError?"서버에 연결할 수 없습니다.":e.message)+" 기존 기록을 유지합니다.")}
   finally {pending=false;form()}
 };
 
 try {
-  [atlas,standard]=await Promise.all(["atlas","replay"].map(name=>fetch("data/"+name+".json.gz?v=volume-2").then(read)));
+  [atlas,standard]=await Promise.all(["atlas","replay"].map(name=>fetch("data/"+name+".json.gz?v=road-2").then(read)));
   apply(standard); $("loading").hidden=true;
   tick(performance.now());
   const config=await fetch("options.json").then(r=>r.ok?r.json():null).catch(()=>null);

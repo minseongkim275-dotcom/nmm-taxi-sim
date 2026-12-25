@@ -37,8 +37,8 @@ function strokes(replay,k,travel) {
   const drawn=[];
   const g={
     fillRect(){},save(){},restore(){},translate(){},scale(){},setLineDash(){},
-    beginPath(){},moveTo(x,y){this.y=y;},lineTo(){},
-    stroke(){drawn.push([this.y,this.strokeStyle]);}
+    beginPath(){this.ys=[];},moveTo(x,y){this.ys.push(y);},lineTo(){},
+    stroke(){for(const y of this.ys) drawn.push([y,this.strokeStyle]);}
   };
   drawMap(g,{x:0,y:0,k,w:640,h:480},replay,{travel});
   return drawn;
@@ -49,7 +49,7 @@ test("the optional 5-minute layer colors sampled directions at district and lane
   for(const k of [.08,5]){
     const plain=strokes(replay,k,false);
     const extra=strokes(replay,k,true).filter(([y,color])=>!plain.some(([a,b])=>a===y && b===color));
-    assert.deepEqual(extra.map(([y])=>y).sort(),[0,1,2,3]);
+    assert.deepEqual(extra.map(([y])=>y).sort(),[0,2,3]);
     assert.equal(new Set(extra.map(([,color])=>color)).size,3);
   }
 });
@@ -60,7 +60,7 @@ test("road tint leaves a contrasting vehicle at the neighborhood scale without w
   const drawn=[];
   const g={clearRect(){},save(){},restore(){},translate(){},rotate(){},scale(){},beginPath(){},roundRect(){},fill(){},
     fillRect(x,y,w,h){drawn.push([this.fillStyle,w,h]);}};
-  drawTraffic(g,{w:500,h:300,x:0,y:0,k:1.4},{},{cars},{travel:true});
+  drawTraffic(g,{w:500,h:300,x:0,y:0,k:1.4},{lanes:[]},{cars},{travel:true});
   assert.deepEqual(drawn,[["#f1f8ff",4.6,1.8],["#ffd16b",4.6,1.8]]);
 });
 
@@ -75,4 +75,31 @@ test("largest observed-site discrepancy excludes missing observations and the pr
   ];
   assert.equal(largestCountGap(sample),sample[3]);
   assert.equal(largestCountGap(sample.slice(0,2)),null);
+});
+
+test("cars keep asphalt under them inside a junction, but footpaths are not painted as road",()=>{
+  const replay=scene(sample);
+  const turn=lanes.findIndex(l=>l.type==="internal");
+  const near=strokes(replay,5,false).filter(([y])=>y===turn);
+  assert.ok(near.length>0);
+  lanes[turn].foot=true;
+  assert.equal(strokes(scene(sample),5,false).filter(([y])=>y===turn).length,0);
+  delete lanes[turn].foot;
+});
+
+test("an overpass is painted after the road below and hides the car underneath",async()=>{
+  const {drawTraffic}=await import("../jamsil/render.mjs");
+  const roads=[
+    {id:"over_0",edge:"over",type:"road",kind:"trunk",level:1,index:0,width:3.2,points:[[-15,0],[15,0]]},
+    {id:"under_0",edge:"under",type:"road",kind:"trunk",index:0,width:3.2,points:[[-15,1],[15,1]]}
+  ];
+  const replay=joinReplay({version:"1",lanes:roads,land:[],junctions:[]},{version:"1",sites:{},vehicles:[]});
+  const order=strokes(replay,5,false).map(([y])=>y);
+  assert.ok(order.lastIndexOf(1)<order.indexOf(0));
+  const steps=[];
+  const g={clearRect(){},save(){},restore(){},translate(){},rotate(){},scale(){},beginPath(){},moveTo(){},lineTo(){},
+    stroke(){steps.push("cut");},fillRect(){steps.push("car");}};
+  const cars=[{id:"a",x:0,y:0,angle:0,level:1},{id:"b",x:0,y:1,angle:0}];
+  drawTraffic(g,{w:500,h:300,x:0,y:0,k:1.4},replay,{cars},{travel:true});
+  assert.deepEqual(steps,["car","cut","car"]);
 });

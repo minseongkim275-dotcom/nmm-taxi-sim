@@ -46,6 +46,45 @@ def approach_on_way(points, sites):
     return candidates[0] if len(candidates) == 1 else None
 
 
+STADIUM_BAYS = {"218857634": 80, "59097437": 110}
+DRIVEN = {
+    "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street"
+}
+
+
+def through_lanes(root, intersections=None):
+    sites = reference("map") if intersections is None else intersections
+    located = [(s, xy(s["lon"], s["lat"])) for s in sites]
+    positions = {n.get("id"): xy(n.get("lon"), n.get("lat")) for n in root.findall("node")}
+    found = defaultdict(dict)
+    for way in root.findall("way"):
+        values = tags(way)
+        if not values.get("name") or values.get("highway") not in ("primary", "secondary", "tertiary"):
+            continue
+        if any(values.get(k, "no") not in ("no", "0") for k in ("bridge", "tunnel", "layer")):
+            continue
+        shape = [positions[n.get("ref")] for n in way.findall("nd") if n.get("ref") in positions]
+        if len(shape) < 2:
+            continue
+        if values.get("oneway") == "-1":
+            shape.reverse()
+        oneway = values.get("oneway") in ("yes", "1", "true", "-1")
+        for points in [shape] if oneway else [shape, shape[::-1]]:
+            for site, center in located:
+                distance, last = min((math.dist(p, center), i) for i, p in enumerate(points))
+                if distance > 23 or not last:
+                    continue
+                match = approach_on_way(points[: last + 1], [(site, center)])
+                if match and site["approaches"][match[1]]["through"]:
+                    key = values["name"], values["highway"], oneway
+                    found[key][match[:2]] = site["approaches"][match[1]]["through"]
+    return {
+        key: sorted(values.values())[(len(values) - 1) // 2]
+        for key, values in found.items()
+        if len(values) > 1
+    }
+
+
 def approach_start(points):
     # Do not extend turn bays over a long upstream link. Reuse a real shape
     # point so the boundary cannot detach a crossing or break a shared node.
@@ -57,14 +96,14 @@ def approach_start(points):
     return 0
 
 
-def stadium_split(root, way, shape, nodes):
-    """Add one point on the existing south approach when its OSM nodes are too far apart."""
+def stadium_split(root, way, shape, nodes, reach):
+    """Add one point on an existing approach when its OSM nodes are too far apart."""
     refs = way.findall("nd")
     length = 0
     for i in range(len(shape) - 2, -1, -1):
         gap = math.dist(shape[i], shape[i + 1])
-        if length + gap > 80:
-            fraction = (80 - length) / gap
+        if length + gap > reach:
+            fraction = (reach - length) / gap
             a, b = (nodes[refs[j].get("ref")] for j in (i, i + 1))
             key = str(max(map(int, nodes)) + 1)
             point = ET.Element("node", id=key)
@@ -72,6 +111,7 @@ def stadium_split(root, way, shape, nodes):
                 coord = float(b.get(axis)) + fraction * (float(a.get(axis)) - float(b.get(axis)))
                 point.set(axis, f"{coord:.9f}")
             root.insert(next(j for j, item in enumerate(root) if item.tag == "way"), point)
+            nodes[key] = point
             way.insert(list(way).index(refs[i + 1]), ET.Element("nd", ref=key))
             return i + 1
         length += gap
@@ -81,12 +121,18 @@ def stadium_split(root, way, shape, nodes):
 def add_controls(nodes, positions, degree, sites, signals):
     """Add a signal only at a road junction near a measured controller."""
     added = []
+    sites = [
+        (s, center)
+        for s, center in sites
+        if "(연등)" not in s.get("name", "") or signals.get(s["id"], {}).get("cycle_s")
+    ]
     junctions = {i: positions[i] for i, n in degree.items() if n >= 3}
     occupied = [
         positions[i] for i, node in nodes.items() if tags(node).get("highway") == "traffic_signals"
     ]
     for site, center in sites:
-        if not signals.get(site["id"], {}).get("cycle_s"):
+        seen = signals.get(site["id"], {})
+        if not seen.get("cycle_s") and not seen.get("observations"):
             continue
         if any(math.dist(center, p) < 26 for p in occupied):
             continue
@@ -102,7 +148,43 @@ def add_controls(nodes, positions, degree, sites, signals):
             continue
         ET.SubElement(nodes[i], "tag", k="highway", v="traffic_signals")
         occupied.append(positions[i])
-        added.append(dict(id=site["id"], node=i, distance_m=round(distance, 1)))
+        added.append(
+            dict(
+                id=site["id"],
+                node=i,
+                distance_m=round(distance, 1),
+                cycle_observed=bool(seen.get("cycle_s")),
+            )
+        )
+    return added
+
+
+def crossing_controls(nodes, positions, degree, names):
+    occupied = [
+        positions[i] for i, node in nodes.items() if tags(node).get("highway") == "traffic_signals"
+    ]
+    marked = [
+        (positions[i], names[i])
+        for i, node in nodes.items()
+        if names.get(i)
+        and (
+            tags(node).get("crossing:signals") == "yes"
+            or tags(node).get("crossing") == "traffic_signals"
+        )
+    ]
+    added = []
+    for i, count in degree.items():
+        if count < 3 or len(names[i]) < 2 or "highway" in tags(nodes[i]):
+            continue
+        if any(math.dist(positions[i], p) < 26 for p in occupied):
+            continue
+        near = [roads & names[i] for p, roads in marked if math.dist(positions[i], p) < 30]
+        near = [roads for roads in near if roads]
+        if len(near) < 2 or len(set().union(*near)) < 2:
+            continue
+        ET.SubElement(nodes[i], "tag", k="highway", v="traffic_signals")
+        occupied.append(positions[i])
+        added.append(i)
     return added
 
 
@@ -117,12 +199,23 @@ def patch_osm(src_osm, dst_osm, intersections=None):
     nodes = {node.get("id"): node for node in root.findall("node")}
     positions = {i: xy(node.get("lon"), node.get("lat")) for i, node in nodes.items()}
     protected = {m.get("ref") for m in root.findall("relation/member") if m.get("type") == "way"}
-    degree = Counter()
     possible = defaultdict(list)
     ways = root.findall("way")
     last_id = max(int(w.get("id")) for w in ways)
+    streets = Counter()
+    names = defaultdict(set)
     for way in ways:
         values = tags(way)
+        if values.get("highway", "").removesuffix("_link") in DRIVEN and not any(
+            values.get(k, "no") not in ("no", "0") for k in ("bridge", "tunnel", "layer")
+        ):
+            refs = [n.get("ref") for n in way.findall("nd")]
+            if len(refs) > 1 and all(i in positions for i in refs):
+                streets.update(refs[:-1])
+                streets.update(refs[1:])
+                if values.get("name"):
+                    for i in refs:
+                        names[i].add(values["name"])
         if values.get("highway") not in ("primary", "secondary", "tertiary", "trunk"):
             continue
         if any(values.get(k, "no") not in ("no", "0") for k in ("bridge", "tunnel", "layer")):
@@ -130,8 +223,6 @@ def patch_osm(src_osm, dst_osm, intersections=None):
         refs = [n.get("ref") for n in way.findall("nd")]
         if len(refs) < 2 or not all(i in positions for i in refs):
             continue
-        degree.update(refs[:-1])
-        degree.update(refs[1:])
         if values.get("oneway") not in ("yes", "1", "true"):
             continue
         shape = [positions[i] for i in refs]
@@ -141,6 +232,7 @@ def patch_osm(src_osm, dst_osm, intersections=None):
             possible[key, side].append((way, values, shape, lanes, distance))
     matches = []
     added_ways = []
+    assumed_bays = {}
     for (key, side), candidates in possible.items():
         if len(candidates) != 1:
             continue
@@ -159,12 +251,11 @@ def patch_osm(src_osm, dst_osm, intersections=None):
             ):
                 continue
             index = approach_start(shape)
-            if (
-                index is None
-                and (key, side, way.get("id")) == ("126", "S", "218857634")
-                and way.get("id") not in protected
-            ):
-                index = stadium_split(root, way, shape, nodes)
+            reach = STADIUM_BAYS.get(way.get("id")) if key == "126" else None
+            if reach and way.get("id") not in protected:
+                index = stadium_split(root, way, shape, nodes, reach)
+                if index is not None:
+                    assumed_bays[way.get("id")] = reach
             if index is None or (index and way.get("id") in protected):
                 continue
             if index:
@@ -195,15 +286,18 @@ def patch_osm(src_osm, dst_osm, intersections=None):
     # Keep all ways before turn-restriction relations.
     split_at = next((i for i, item in enumerate(root) if item.tag == "relation"), len(root))
     root[split_at:split_at] = added_ways
-    added = add_controls(nodes, positions, degree, located, signals)
+    added = add_controls(nodes, positions, streets, located, signals)
+    crossing_nodes = crossing_controls(nodes, positions, streets, names)
     write(tree, src_osm, dst_osm)
     return dict(
         changed=sum(m["changed"] for m in matches),
         matched=len(matches),
         matches=matches,
         split_ways=len(added_ways),
+        assumed_bay_lengths_m=assumed_bays,
         signals_added=len(added),
         signal_nodes=added,
+        crossing_signal_nodes=crossing_nodes,
     )
 
 

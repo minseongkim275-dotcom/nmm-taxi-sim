@@ -91,8 +91,13 @@ function sameGrade(a, b) {
  * lanes[i] = {points: [[x,y],...], length, next: [laneId,...], edge, level?}.
  * Include junction lanes in next. No interpolation between disconnected roads.
  */
-export function createGeometry(lanes, { maxSpeed = 60, maxGap = 1.5 } = {}) {
+export function createGeometry(lanes, { maxSpeed = 60, maxGap = 1.5, glide = 0 } = {}) {
   const network = lanes.map(prepare);
+  const sides = new Map();
+  for (const lane of network) if (lane?.edge != null && lane.index != null) {
+    if (!sides.has(lane.edge)) sides.set(lane.edge, []);
+    sides.get(lane.edge).push(lane);
+  }
   for (const lane of network) if (lane) {
     lane.single = makePath([lane]);
     lane.links = [];
@@ -135,6 +140,63 @@ export function createGeometry(lanes, { maxSpeed = 60, maxGap = 1.5 } = {}) {
     return lane && Number.isFinite(s) ? along(lane, s * lane.scale) : null;
   }
 
+  const neighbours = lane => (sides.get(lane.edge) ?? []).filter(o => Math.abs(o.index - lane.index) === 1);
+  const ease = f => f * f * (3 - 2 * f);
+
+  function sideStep(a, b, start, end, budget, f) {
+    const options = [...neighbours(a).map(from => [from, b]), ...neighbours(b).map(to => [a, to])];
+    for (const [from, to] of options) {
+      const u = start * from.arc / a.arc, v = end * to.arc / b.arc;
+      const path = pathBetween(from, to, budget - (from.arc - u) - v);
+      if (!path) continue;
+      const finish = path.length - to.arc + v;
+      if (finish - u > budget || finish - u < -0.5) continue;
+      const p = onPath(path, lerp(u, finish, f));
+      const [real, beside, share] = from !== a
+        ? [along(a, start), along(from, u), 1 - ease(f)] : [along(b, end), along(to, v), ease(f)];
+      if (Math.hypot(real.x - beside.x, real.y - beside.y) > Math.max(a.width ?? 3.2, b.width ?? 3.2) * 1.5) continue;
+      return { change: { ...p, x: p.x + (real.x - beside.x) * share, y: p.y + (real.y - beside.y) * share } };
+    }
+    return null;
+  }
+
+  function drift(track, index, t) {
+    const place = j => track[j][2] / network[track[j][1]].length;
+    const next = track[index + 1];
+    const f = next ? (t - track[index][0]) / (next[0] - track[index][0]) : 0;
+    const total = { x: 0, y: 0, turn: 0 };
+    for (let k = index; k >= 0 && t - track[k][0] <= 2 * glide; k--) shift(k);
+    for (let k = index + 1; k < track.length - 1 && track[k][0] - t <= 2 * glide; k++) shift(k);
+    return total;
+
+    function shift(k) {
+      if (k + 1 >= track.length) return;
+      const a = network[track[k][1]], b = network[track[k + 1][1]];
+      if (!a || !b || a === b || a.edge == null || a.edge !== b.edge) return;
+      const middle = (track[k][0] + track[k + 1][0]) / 2;
+      let lo = k, hi = k + 1;
+      const wanted = (j, edge) => {
+        const wait = Math.abs(track[j][0] - middle);
+        return wait <= glide / 2 || (wait <= glide * 1.5 && Math.abs(track[edge][2] - track[j][2]) < 8);
+      };
+      while (lo && track[lo - 1][1] === track[k][1] && wanted(lo - 1, k)) lo--;
+      while (hi + 1 < track.length && track[hi + 1][1] === track[k + 1][1] && wanted(hi + 1, k + 1)) hi++;
+      if (t < track[lo][0] || t > track[hi][0]) return;
+      const from = place(lo), span = place(hi) - from, metres = span * (a.arc + b.arc) / 2;
+      if (metres < 2) return;
+      const here = next ? lerp(place(index), place(index + 1), f) : place(index);
+      const share = Math.max(0, Math.min(1, (here - from) / span));
+      const raw = index < k ? 0 : index > k ? 1 : ease(f);
+      const p = along(a, here * a.arc), q = along(b, here * b.arc);
+      const dx = q.x - p.x, dy = q.y - p.y;
+      if (Math.hypot(dx, dy) > Math.max(a.width ?? 3.2, b.width ?? 3.2) * 1.5) return;
+      total.x += dx * (ease(share) - raw);
+      total.y += dy * (ease(share) - raw);
+      const side = Math.cos(p.angle) * dy - Math.sin(p.angle) * dx;
+      total.turn += Math.max(-0.3, Math.min(0.3, Math.atan(6 * share * (1 - share) * side / metres)));
+    }
+  }
+
   function interval(left, right, f) {
     const a = network[left[1]], b = network[right[1]];
     if (!a || !b || !Number.isFinite(left[2]) || !Number.isFinite(right[2])) return null;
@@ -158,7 +220,7 @@ export function createGeometry(lanes, { maxSpeed = 60, maxGap = 1.5 } = {}) {
       return { change: mixPose(p, q, f * f * (3 - 2 * f)) };
     }
     const path = pathBetween(a, b, budget - (a.arc - start) - end);
-    if (!path) return null;
+    if (!path) return glide ? sideStep(a, b, start, end, budget, f) : null;
     const finish = path.length - b.arc + end;
     if (finish - start > budget || finish - start < -0.5) return null;
     return { path, d: lerp(start, finish, f) };
@@ -209,6 +271,10 @@ export function createGeometry(lanes, { maxSpeed = 60, maxGap = 1.5 } = {}) {
     if (!state.change) {
       const rear = behind(track, state.index, state.path, state.d - length);
       if (Math.hypot(p.y - rear.y, p.x - rear.x) > EPS) p.angle = Math.atan2(p.y - rear.y, p.x - rear.x);
+    }
+    if (glide) {
+      const { x, y, turn } = drift(track, state.index, t);
+      p.x += x; p.y += y; p.angle += turn;
     }
     // The rigid body is anchored to the observed front bumper. lane and s
     // continue to refer to that bumper; x and y now refer to the centre.

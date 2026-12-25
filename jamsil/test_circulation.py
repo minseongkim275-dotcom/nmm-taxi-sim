@@ -37,6 +37,29 @@ class CirculationTest(unittest.TestCase):
         actual = Counter(x for v in base for x in v[0].get("edges").split() if x in budget.markers)
         self.assertEqual(actual, Counter(m=1, n=2, back=1))
 
+    def test_distant_trips_leave_early_enough_to_keep_their_time_at_the_counter(self):
+        from unittest.mock import Mock
+
+        from .circulation import advance, lead_time
+
+        def road(length, node):
+            return Mock(
+                **{
+                    "getLength.return_value": length,
+                    "getSpeed.return_value": 10,
+                    "getToNode.return_value.getType.return_value": node,
+                }
+            )
+
+        roads = Mock()
+        roads.getEdge = {"far": road(500, "traffic_light"), "near": road(100, "priority"), "m": road(50, "priority")}.__getitem__
+        cars = [car("c0", "near m"), car("c1", "near m"), car("c2", "near")]
+        planned = {c: lead_time(c, roads, {"m"}) for c in cars}
+        self.assertEqual(list(planned.values()), [10, 10, None])
+        cars[0].find("route").set("edges", "far near m")
+        self.assertEqual(advance(planned, roads, {"m"}), 1)
+        self.assertEqual([float(c.get("depart")) for c in cars], [38, 100, 100])
+
     def test_directed_cost_and_unreachable_path(self):
         arcs = {"a": [("x", 10), ("b", 1)], "b": [("x", 2), ("a", 4)], "x": [("y", 3)], "y": []}
         reverse = {k: [] for k in arcs}

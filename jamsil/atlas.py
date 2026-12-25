@@ -10,7 +10,62 @@ from .network import DATA, ROOT
 from .service import NET, encode
 
 
-def topology(root):
+def heights(osm):
+    result = {}
+    for way in osm.findall("way"):
+        t = {x.get("k"): x.get("v") for x in way.findall("tag")}
+        try:
+            level = int(t["layer"])
+        except (KeyError, ValueError):
+            level = (t.get("bridge", "no") != "no") - (t.get("tunnel", "no") not in ("no", "building_passage"))
+        if level:
+            result[way.get("id")] = level
+    return result
+
+
+def nearest(values):
+    return min(values, key=lambda v: (abs(v), v), default=0)
+
+
+def describe_turns(lanes):
+    before = [[] for _ in lanes]
+    for i, lane in enumerate(lanes):
+        for j in lane["next"]:
+            before[j].append(i)
+
+    def ends(start, graph):
+        seen, stack, found = {start}, [start], []
+        while stack:
+            for j in graph(stack.pop()):
+                if j in seen:
+                    continue
+                seen.add(j)
+                if lanes[j]["type"] == "internal":
+                    stack.append(j)
+                else:
+                    found.append(lanes[j])
+        return found
+
+    for i, lane in enumerate(lanes):
+        if lane["type"] != "internal":
+            continue
+        sides = ends(i, lambda n: before[n]), ends(i, lambda n: lanes[n]["next"])
+        near = [l for side in sides for l in side]
+        if any(l["type"] == "road" for l in near) and all(
+            l["type"] in ("road", "service") for l in near
+        ):
+            lane["kind"] = next(l["kind"] for l in near if l["type"] == "road")
+        elif any(l["type"] == "service" for l in near):
+            lane["kind"] = "service"
+        else:
+            lane["foot"] = True
+        level = nearest([l.get("level", 0) for l in near])
+        if level:
+            lane["level"] = level
+
+
+def topology(root, layers=None):
+    layers = layers or {}
     lanes, crossings = [], []
     for edge in root.findall("edge"):
         function = edge.get("function")
@@ -18,6 +73,13 @@ def topology(root):
             continue
         if function == "crossing":
             crossings.append(edge.get("id"))
+        category = (edge.get("type") or "").removeprefix("highway.").removesuffix("_link")
+        ways = {
+            way
+            for param in edge.iterfind("lane/param[@key='origId']")
+            for way in param.get("value").split()
+        } or {edge.get("id").lstrip("-").split("#")[0]}
+        level = max((layers.get(way, 0) for way in ways), key=abs, default=0)
         for lane in edge.findall("lane"):
             foot = lane.get("allow", "").startswith("pedestrian") or edge.get("type") in (
                 "highway.footway",
@@ -25,7 +87,7 @@ def topology(root):
                 "highway.steps",
                 "highway.pedestrian",
             )
-            kind = function or ("sidewalk" if foot else "road")
+            kind = function or ("service" if category == "service" else "sidewalk" if foot else "road")
             entry = dict(
                 id=lane.get("id"),
                 edge=edge.get("id"),
@@ -36,8 +98,12 @@ def topology(root):
                 points=points(lane),
                 next=[],
             )
-            if kind == "road" and edge.get("name"):
+            if kind in ("road", "service") and edge.get("name"):
                 entry["name"] = edge.get("name")
+            if kind in ("road", "service"):
+                entry["kind"] = category
+            if level:
+                entry["level"] = level
             lanes.append(entry)
     ids = {l["id"]: i for i, l in enumerate(lanes)}
     lights = {
@@ -57,11 +123,20 @@ def topology(root):
             target = a if a is not None else b
             if target is not None:
                 lights[c.get("tl")]["links"].append([target, int(c.get("linkIndex")), c.get("dir")])
-    junctions = [
-        dict(points=points(j))
-        for j in root.findall("junction")
-        if j.get("type") != "internal" and j.get("shape") and len(j.get("shape").split()) > 2
-    ]
+    describe_turns(lanes)
+    junctions = []
+    for j in root.findall("junction"):
+        if j.get("type") == "internal" or len((j.get("shape") or "").split()) < 3:
+            continue
+        near = [lanes[ids[i]] for i in (j.get("incLanes") or "").split() if i in ids]
+        drive = [l for l in near if l["type"] in ("road", "service")]
+        entry = dict(points=points(j))
+        if near and not drive:
+            entry["foot"] = True
+        level = nearest([l.get("level", 0) for l in drive or near])
+        if level:
+            entry["level"] = level
+        junctions.append(entry)
     return dict(lanes=lanes, lights=lights, crossings=crossings, junctions=junctions)
 
 
@@ -71,7 +146,9 @@ def build():
 
     net = sumolib.net.readNet(str(NET))
     with gzip.open(NET) as source:
-        data = topology(ET.parse(source).getroot())
+        root = ET.parse(source).getroot()
+    with gzip.open(DATA / "roads.osm.gz") as source:
+        data = topology(root, heights(ET.parse(source).getroot()))
     data["version"] = hashlib.sha256(NET.read_bytes()).hexdigest()[:16]
     data["land"] = polygons(net)
     data["center"] = net.convertLonLat2XY(127.0736, 37.5159)

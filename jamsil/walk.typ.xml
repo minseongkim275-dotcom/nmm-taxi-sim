@@ -1,0 +1,4 @@
+<types>
+    <type id="highway.service" numLanes="1" speed="5.56" priority="1" oneway="false" allow="pedestrian"/>
+    <type id="highway.path" numLanes="1" speed="5.56" priority="1" oneway="false" width="2" allow="pedestrian"/>
+</types>

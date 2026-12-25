@@ -11,6 +11,7 @@ EXITS = {
     "S": ("1078761924", 2),
     "W": ("218899419", 4),
 }
+SLIP = "1078761923#0"
 APPROACHES = {"N": "59097437", "E": "476471362", "S": "218857634", "W": "59097448"}
 
 
@@ -72,7 +73,7 @@ def configure(src, dst, connection_file, site):
     south = ways["218899423"]
     rest = separate_exit(south, 1, len(site["exits"]["S"]), next_id)
     root.insert(split_at, rest)
-    approaches = {s: key + "#0" for s, key in APPROACHES.items()}
+    approaches = {s: key + ("#1" if s == "N" else "#0") for s, key in APPROACHES.items()}
     movements = links(site, approaches, exits)
     ET.ElementTree(movements).write(connection_file, encoding="utf-8")
     tree.write(dst, encoding="utf-8")
@@ -90,7 +91,8 @@ def overrides(net, desired):
     existing = {
         key(c)
         for c in net.iterfind("connection")
-        if c.get("from") in approaches and c.get("fromLane") != "0"
+        if (c.get("from") in approaches and c.get("fromLane") != "0")
+        or (c.get("from") == SLIP and c.get("dir") != "r")
     }
     result = ET.Element("connections")
     for action, changes in [("delete", existing - wanted), ("connection", wanted - existing)]:

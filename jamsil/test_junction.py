@@ -42,3 +42,13 @@ class JunctionTest(unittest.TestCase):
         result = overrides(root, desired)
         self.assertEqual([e.get("to") for e in result.findall("delete")], ["uturn"])
         self.assertEqual([e.get("fromLane") for e in result.findall("connection")], ["2"])
+
+    def test_slip_road_only_turns_right(self):
+        from jamsil.junction import SLIP, overrides
+
+        root = ET.fromstring(f"""<net>
+        <connection from="{SLIP}" fromLane="0" to="south" toLane="1" dir="r"/>
+        <connection from="{SLIP}" fromLane="0" to="west" toLane="4" dir="l"/>
+        </net>""")
+        result = overrides(root, ET.Element("connections"))
+        self.assertEqual([(e.tag, e.get("to")) for e in result], [("delete", "west")])

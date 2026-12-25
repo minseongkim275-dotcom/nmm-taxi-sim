@@ -5,6 +5,12 @@ import {inView,lightState} from "./model.mjs";
 const palette={water:"#14394f",park:"#163934",building:"#223544",pitch:"#23534b",stadium:"#305054"};
 const gold="#ffd16b", mint="#54e2c5", blue="#86c9ff", violet="#c6b0ff";
 const colors={r:"#ff6865",u:"#ffc862",y:"#ffc862",g:"#50e99d",s:"#50e99d"};
+const rank={trunk:3,primary:3,secondary:2,tertiary:1,service:-1};
+const roadStyle=[["#33434f",.4],["#4a5b6d",.55],["#5c7183",.9],["#71889b",1.3],["#879fb3",1.7]];
+const footColor="#26363f", caseColor="#0c1820", stoppedColor="#ff9d85";
+const grade=l=>rank[l.kind]??0;
+const roadColor=(l,k)=>k<.75?roadStyle[grade(l)+1][0]:l.kind==="service"?"#3f505e":"#566b7e";
+const roadWidth=(l,k)=>Math.max(l.width+.06,roadStyle[grade(l)+1][1]/k);
 const routeColors={base:"#66c2ff",extra:"#b093ff",taxi:gold};
 
 function world(g,c) {
@@ -16,6 +22,38 @@ function path(g,points) {
 }
 function stroke(g,points,width,color) {
   g.beginPath(); path(g,points); g.lineWidth=width; g.strokeStyle=color; g.stroke();
+}
+function strokes(g,lanes,width,color,line=l=>l.points) {
+  const groups=new Map();
+  for(const l of lanes) {
+    const w=width(l),c=color(l),key=c+w;
+    if(!groups.has(key)) groups.set(key,{w,c,lines:[]});
+    groups.get(key).lines.push(line(l));
+  }
+  for(const {w,c,lines} of groups.values()) for(let i=0;i<lines.length;i+=400) {
+    g.beginPath(); for(const p of lines.slice(i,i+400)) path(g,p);
+    g.lineWidth=w; g.strokeStyle=c; g.stroke();
+  }
+}
+const streets=new WeakMap();
+function layout(data) {
+  if(streets.has(data.lanes)) return streets.get(data.lanes);
+  const first=new Map(), last=new Map();
+  for(const l of data.lanes) if(l.type==="road") {
+    if(!(first.get(l.edge)?.index<=l.index)) first.set(l.edge,l);
+    if(!(last.get(l.edge)?.index>l.index)) last.set(l.edge,l);
+  }
+  const opposite=id=>id.startsWith("-")?id.slice(1):"-"+id;
+  const centre=[...last.values()].filter(l=>grade(l)>0 && first.has(opposite(l.edge)));
+  const signalled=new Set(Object.values(data.lights??{}).flatMap(c=>c.links.map(([i])=>data.lanes[i])));
+  const stops=[...signalled].filter(l=>l.type==="road" && l.points.length>1).map(l=>{
+    const [x,y]=l.points.at(-1),[ax,ay]=l.points.at(-2),t=Math.atan2(y-ay,x-ax),h=l.width/2;
+    return {points:[[x-Math.sin(t)*h,y+Math.cos(t)*h],[x+Math.sin(t)*h,y-Math.cos(t)*h]]};
+  });
+  const above=data.lanes.filter(l=>l.level>0 && (l.type==="road" || l.type==="internal" && !l.foot));
+  const result={first,centre,stops,above};
+  streets.set(data.lanes,result);
+  return result;
 }
 function disk(g,x,y,r,color) {
   g.beginPath(); g.arc(x,y,r,0,2*Math.PI); g.fillStyle=color; g.fill();
@@ -58,29 +96,36 @@ function surface(g,c,data,layers) {
     }
   }
   g.lineCap="round"; g.lineJoin="round";
-  const visible=data.lanes.filter(l=>l.type!=="internal" && inView(l,c));
-  const roads=visible.filter(l=>l.type==="road");
-  const sidewalks=visible.filter(l=>l.type==="sidewalk");
-  if(k>.3) for(const l of sidewalks) stroke(g,l.points,Math.max(l.width,1/k),"#45525a");
-  for(const l of roads) stroke(g,l.points,Math.max(l.width+.7,1.35/k),"#556575");
-  const asphalt="#344453";
-  for(const j of data.junctions) if(inView(j,c)) {
-    g.beginPath(); path(g,j.points); g.fillStyle=asphalt; g.fill();
-  }
-  for(const l of roads) stroke(g,l.points,Math.max(l.width+.06,.9/k),asphalt);
-  if(layers.travel) {
-    // Colour the whole directional segment, not individual lane changes.
-    // Dim the tint up close so markings and live vehicle positions remain legible.
-    const alpha=k<.3?"a0":k<.75?"7a":"49";
-    for(const l of roads) {
-      const stream=data.traversed.get(l.edge);
-      if(stream) stroke(g,l.points,Math.max(l.width,1.45/k),routeColors[stream]+alpha);
+  const {first,centre,stops}=layout(data);
+  const visible=data.lanes.filter(l=>inView(l,c) && (k>.3 || l.type==="road" || l.type==="service"));
+  const roads=visible.filter(l=>l.type==="road" || l.type==="service").sort((a,b)=>grade(a)-grade(b));
+  const turns=visible.filter(l=>l.type==="internal" && !l.foot);
+  const near=data.junctions.filter(j=>inView(j,c));
+  if(k>.6) strokes(g,visible.filter(l=>l.type==="sidewalk"),l=>Math.max(l.width,.8/k),()=>footColor);
+  const levels=[...new Set([0,...roads.map(l=>l.level??0)])].sort((a,b)=>a-b);
+  for(const level of levels) {
+    const group=roads.filter(l=>(l.level??0)===level);
+    g.lineCap="butt";
+    strokes(g,group,l=>roadWidth(l,k)+(level>0?3:1.4)/k,()=>caseColor);
+    g.lineCap="round";
+    for(const j of near) if((j.level??0)===level && (!j.foot || k>.6)) {
+      g.beginPath(); path(g,j.points); g.fillStyle=j.foot?footColor:roadStyle[k<.75?1:2][0]; g.fill();
     }
+    const inner=turns.filter(l=>(l.level??0)===level);
+    strokes(g,inner,l=>l.width+.7,l=>roadColor(l,k));
+    strokes(g,group,l=>roadWidth(l,k),l=>roadColor(l,k));
+    g.lineCap="butt";
+    if(k>.65) {
+      g.setLineDash([3,4]);
+      strokes(g,group.filter(l=>l.type==="road" && first.get(l.edge)!==l),()=>Math.max(.11,.62/k),()=>"#d5e0e6b0",l=>offset(l.points,-l.width/2));
+      g.setLineDash([]);
+      strokes(g,centre.filter(l=>(l.level??0)===level && inView(l,c)),()=>Math.max(.16,.8/k),()=>"#d8ab3f",l=>offset(l.points,l.width/2));
+    }
+    if(layers.travel) strokes(g,group.filter(l=>first.get(l.edge)===l && data.traversed.has(l.edge)),
+      ()=>Math.max(.5,.8/k),l=>routeColors[data.traversed.get(l.edge)]+(k<.3?"80":"b0"));
   }
+  if(k>1.5) strokes(g,stops.filter(l=>inView(l,c)),()=>Math.max(.4,1/k),()=>"#dce6ec");
   if(k>.65) {
-    g.lineCap="butt"; g.setLineDash([3,4]);
-    for(const l of roads) if(l.index) stroke(g,offset(l.points,-l.width/2),Math.max(.11,.62/k),"#a5b6bf88");
-    g.setLineDash([]);
     for(const l of visible) if(l.type==="crossing") {
       g.setLineDash([.6,.55]); stroke(g,l.points,Math.min(5,l.width),"#bfcaca99"); g.setLineDash([]);
     }
@@ -98,22 +143,11 @@ function surface(g,c,data,layers) {
     g.setLineDash([1,.5]); stroke(g,offset([[p.x,p.y],[q.x,q.y]],-1.54),.26,gold); g.setLineDash([]);
   }
   g.restore();
-  // Sparse street names use the projected centre-line, avoiding repeated text.
-  const named=new Set();
-  for(const l of roads.sort((a,b)=>b.length-a.length)) {
-    if(!l.name || named.has(l.name) || l.length*k<125 || l.length<40 || k>9 || named.size>10) continue;
-    const a=l.points[0],b=l.points.at(-1);
-    const p=toScreen(c,(a[0]+b[0])/2,(a[1]+b[1])/2);
-    if(p.x<45||p.y<28||p.x>c.w-45||p.y>c.h-28) continue;
-    let angle=Math.atan2(a[1]-b[1],b[0]-a[0]);
-    if(Math.abs(angle)>Math.PI/2) angle+=Math.PI;
-    named.add(l.name);
-    g.save(); g.translate(p.x,p.y); g.rotate(angle); label(g,0,0,l.name,"#9eb2bd",false); g.restore();
-  }
+  return roads.filter(l=>l.type==="service" || first.get(l.edge)===l);
 }
 
 export function drawMap(g,c,data,layers) {
-  surface(g,c,data,layers);
+  const roads=surface(g,c,data,layers);
   const used=[];
   function pin(x,y,title,color,above=true,force=false,spacing=23) {
     if(!onMap(c,x,y,0)) return;
@@ -138,7 +172,7 @@ export function drawMap(g,c,data,layers) {
     }
   }
   if(layers.signals) for(const item of data.official) {
-    if((c.k<.75 && item.id!=="126") || !onMap(c,item.x,item.y)) continue;
+    if(item.name.includes("(연등)") || (c.k<.75 && item.id!=="126") || !onMap(c,item.x,item.y)) continue;
     pin(item.x,item.y,item.name,violet);
   }
   if(layers.access) for(const p of data.features) {
@@ -152,10 +186,49 @@ export function drawMap(g,c,data,layers) {
     if(p.kind==="taxi" && c.k>2.5 && ["S-17","S-50"].includes(p.id)) {
       const pos=toScreen(c,p.x,p.y);
       g.strokeStyle=gold; g.lineWidth=2; g.beginPath(); g.arc(pos.x,pos.y,5,0,2*Math.PI); g.stroke();
-      if(c.k>5 && pos.x>50 && pos.x<c.w-50) label(g,pos.x,pos.y+(p.id==="S-17"?-20:20),"TOPIS 등록점",gold);
+      if(c.k>5 && pos.x>50 && pos.x<c.w-170) label(g,pos.x+62,pos.y,"TOPIS 등록점",gold);
     }
   }
+  drawNames(g,c,roads,used);
+}
 
+function drawNames(g,c,roads,used) {
+  const named=new Map();
+  for(const l of roads) {
+    if(!l.name) continue;
+    if(!named.has(l.name)) named.set(l.name,{length:0,rank:-1,lanes:[]});
+    const s=named.get(l.name);
+    s.length+=l.length; s.rank=Math.max(s.rank,grade(l)); s.lanes.push(l);
+  }
+  let shown=0;
+  for(const [name,s] of [...named].sort(([,a],[,b])=>b.rank-a.rank || b.length-a.length)) {
+    if(shown>=20) break;
+    if(s.length*c.k<[300,260,220,160,120][s.rank+1] || (c.k<.75 && s.rank<1)) continue;
+    const pose=namePose(c,s.lanes,name,used);
+    if(!pose) continue;
+    g.save(); g.translate(pose.x,pose.y); g.rotate(pose.angle);
+    label(g,0,0,name,s.rank>1?"#eef4f7":"#b9c8d1",false); g.restore();
+    used.push(pose.box); shown++;
+  }
+}
+
+function namePose(c,lanes,name,used) {
+  for(const l of lanes.sort((a,b)=>b.length-a.length).slice(0,12)) for(const share of [.5,.3,.7,.15,.85]) {
+    let left=share*l.points.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-l.points[i][0],p[1]-l.points[i][1]),0), i=1;
+    for(;i<l.points.length-1;i++) {
+      const d=Math.hypot(l.points[i][0]-l.points[i-1][0],l.points[i][1]-l.points[i-1][1]);
+      if(d>=left) break;
+      left-=d;
+    }
+    const [ax,ay]=l.points[i-1],[bx,by]=l.points[i],f=Math.min(1,left/(Math.hypot(bx-ax,by-ay)||1));
+    const p=toScreen(c,ax+f*(bx-ax),ay+f*(by-ay));
+    if(p.x<45||p.y<28||p.x>c.w-45||p.y>c.h-28) continue;
+    let angle=Math.atan2(ay-by,bx-ax);
+    if(Math.abs(angle)>Math.PI/2) angle+=Math.PI;
+    const half=name.length*6+4, w=Math.abs(Math.cos(angle))*half+8, h=Math.abs(Math.sin(angle))*half+9;
+    if(used.some(([x,y,uw,uh=11])=>Math.abs(x-p.x)<uw+w && Math.abs(y-p.y)<uh+h)) continue;
+    return {...p,angle,box:[p.x,p.y,w,h]};
+  }
 }
 
 function drawSignals(g,c,scene,t) {
@@ -167,19 +240,19 @@ function drawSignals(g,c,scene,t) {
       if(l.type!=="road" && l.type!=="crossing") continue;
       const n=offsets.get(i)??0;
       offsets.set(i,n+1);
-      const [x,y]=l.points.at(l.type==="crossing"?0:-1);
+      const [[ax,ay],[x,y]]=l.type==="crossing"?[l.points[1],l.points[0]]:l.points.slice(-2);
       if(!onMap(c,x,y)) continue;
-      const [ax,ay]=l.points.at(-2);
       const angle=Math.atan2(y-ay,x-ax);
       const color=colors[state[index]?.toLowerCase()];
       if(!color) continue;
       const size=Math.max(.52,1.15/c.k);
-      const pos=1+n*size*2.6;
+      const pos=-(1+n*size*2.6);
       const px=x-pos*Math.cos(angle),py=y-pos*Math.sin(angle);
       disk(g,px,py,size*1.33,"#0b151d"); disk(g,px,py,size,color);
-      if(c.k>5 && l.type==="road") {
+      if(state[index]==="g" && l.type==="road") disk(g,px,py,size*.5,"#0b151d");
+      if(c.k>5 && l.type==="road" && l.length>10) {
         g.save(); g.translate(x-8*Math.cos(angle),y-8*Math.sin(angle)); g.rotate(angle);
-        const turn=dir==="s"?0:dir==="l"||dir==="L"?1:-1;
+        const turn=dir==="s"?0:"lLt".includes(dir)?1:-1;
         stroke(g,[[-2,0],[0,0],[1.6,turn*.85]],.19,"#becbd6");
         g.rotate(turn*.49); stroke(g,[[1.1,.5],[1.8,0],[1.1,-.5]],.19,"#becbd6"); g.restore();
       }
@@ -191,19 +264,31 @@ export function drawTraffic(g,c,scene,frame,layers) {
   g.clearRect(0,0,c.w,c.h); world(g,c);
   if(layers.signals) drawSignals(g,c,scene,frame.t);
   const k=c.k;
-  for(const p of frame.cars) {
+  const {above}=layout(scene), covers=k>.3?[...new Set(above.map(l=>l.level))].sort((a,b)=>a-b):[];
+  const cover=upTo=>{
+    while(covers.length && covers[0]<=upTo) {
+      const level=covers.shift();
+      g.save(); g.globalCompositeOperation="destination-out"; g.globalAlpha=1;
+      strokes(g,above.filter(l=>l.level===level && inView(l,c)),l=>roadWidth(l,k),()=>"#000");
+      g.restore();
+    }
+  };
+  for(const p of [...frame.cars].sort((a,b)=>(a.level??0)-(b.level??0))) {
     if(!onMap(c,p.x,p.y,k*3)) continue;
+    cover(p.level??0);
+    g.globalAlpha=(p.fade??1)*(p.level<0?.45:1);
+    const stopped=p.speed<.1 && p.kind!=="taxi";
     if(k<.75) {
-      const taxi=p.kind==="taxi";
-      if(layers.travel) disk(g,p.x,p.y,(taxi?3.1:1.8)/k,"#0b1822cd");
-      disk(g,p.x,p.y,(taxi?2.4:1.18)/k,taxi?gold:layers.travel?"#f1f8ff":"#b4d2ecbb");
+      const taxi=p.kind==="taxi",r=taxi?2.4:k<.3?.8:1.18;
+      if(layers.travel) disk(g,p.x,p.y,(r+(k<.3 && !taxi?.35:.62))/k,"#0b1822cd");
+      disk(g,p.x,p.y,r/k,taxi?gold:stopped?stoppedColor:layers.travel?"#f1f8ff":"#b4d2ecbb");
     } else if (layers.travel && k<2.15) {
-      // Keep the physical footprint at street scale. Pale paint stays legible over the route tint.
       g.save(); g.translate(p.x,p.y); g.rotate(p.angle);
-      g.fillStyle=p.kind==="taxi"?gold:"#f1f8ff";
+      g.fillStyle=p.kind==="taxi"?gold:stopped?stoppedColor:"#f1f8ff";
       g.fillRect(-2.3,-.9,4.6,1.8); g.restore();
     } else vehicle(g,p,k);
   }
+  g.globalAlpha=1;
   if(layers.people) for(const p of frame.people) if(onMap(c,p.x,p.y)) {
     const radius=Math.max(.25,1.25/k);
     disk(g,p.x,p.y,radius,"#0f202b");

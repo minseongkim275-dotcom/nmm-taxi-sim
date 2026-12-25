@@ -127,6 +127,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="routes.js"></script>
 <script src="params/registry.js"></script>
 <script src="params/controls.js"></script>
 <script src="engine.js"></script>
@@ -147,12 +148,16 @@ map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-
 const overlay = new deck.MapboxOverlay({ interleaved: true, layers: [],
   getTooltip: ({ object }) => object && object.tip && { text: object.tip, style: { background: "rgba(12,17,28,.92)", color: "#e5e7eb", fontSize: "12px", borderRadius: "8px" } } });
 map.addControl(overlay);
-map.on("load", () => {
+map.on("style.load", () => {
   const src = Object.entries(map.getStyle().sources).find(([, s]) => s.type === "vector")?.[0];
   if (src) map.addLayer({ id: "bld3d", type: "fill-extrusion", source: src, "source-layer": "building", minzoom: 12.5,
     paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["get", "render_height"], 0, "#1c2533", 60, "#2b3a52", 200, "#3b5274"],
              "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
              "fill-extrusion-opacity": 0.85 } });
+  for (const { id, type, minzoom, layout, "source-layer": layer } of map.getStyle().layers) {
+    if (type === "line" && layer === "transportation" && !/rail|path|pedestrian/.test(id)) map.setPaintProperty(id, "line-color", "#334155");
+    if (type === "symbol" && layout?.["symbol-placement"] === "line") map.setLayerZoomRange(id, minzoom ?? 0, 18);
+  }
 });
 
 // ---------- 시뮬 실행 ----------
@@ -182,12 +187,7 @@ function simulate() {
 }
 
 // ---------- 화면용 데이터 ----------
-function route(a, b) {
-  if (a === b) return [ptOf(a)];
-  const k = a < b ? `${a}-${b}` : `${b}-${a}`, r = G.routes[k];
-  if (!r) return [ptOf(a), ptOf(b)]; // 경로 모양이 없으면 직선
-  return a < b ? r : [...r].reverse();
-}
+const route = (a, b) => a === b ? [ptOf(a)] : SIM_ROUTES[`${a}-${b}`];
 function spread(path, ts, coords, t0, t1) {
   const cum = [0];
   for (let i = 1; i < coords.length; i++) { const k = Math.cos(coords[i][1] * Math.PI / 180);

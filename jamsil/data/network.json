@@ -7,16 +7,185 @@
     "maxspeed": 162,
     "turn:lanes": 45,
     "speeds_default": 2823,
-    "lanes_imputed": 167,
+    "lanes_imputed": 134,
+    "lanes_from_seoul": 80,
     "curb_sidewalks": 34,
+    "shared_paths": 207,
+    "closed_to_cars": 3,
+    "widths_removed": 4,
     "shared_crossings": 45,
+    "lanes_continued": 18,
     "restrictions": 96,
     "signals_osm": 78,
     "ways": 4833
   },
+  "through_lanes": [
+    {
+      "name": "남부순환로",
+      "highway": "primary",
+      "oneway": true,
+      "lanes": 4
+    },
+    {
+      "name": "도곡로",
+      "highway": "secondary",
+      "oneway": false,
+      "lanes": 3
+    },
+    {
+      "name": "도산대로",
+      "highway": "secondary",
+      "oneway": true,
+      "lanes": 5
+    },
+    {
+      "name": "뚝섬로",
+      "highway": "secondary",
+      "oneway": false,
+      "lanes": 1
+    },
+    {
+      "name": "백제고분로",
+      "highway": "secondary",
+      "oneway": true,
+      "lanes": 3
+    },
+    {
+      "name": "봉은사로",
+      "highway": "secondary",
+      "oneway": false,
+      "lanes": 3
+    },
+    {
+      "name": "봉은사로",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 3
+    },
+    {
+      "name": "봉은사로",
+      "highway": "tertiary",
+      "oneway": true,
+      "lanes": 1
+    },
+    {
+      "name": "봉은사로86길",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "삼성로",
+      "highway": "secondary",
+      "oneway": true,
+      "lanes": 3
+    },
+    {
+      "name": "삼전로",
+      "highway": "secondary",
+      "oneway": false,
+      "lanes": 3
+    },
+    {
+      "name": "삼전로",
+      "highway": "secondary",
+      "oneway": true,
+      "lanes": 2
+    },
+    {
+      "name": "삼학사로",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "석촌호수로",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "송파대로",
+      "highway": "primary",
+      "oneway": true,
+      "lanes": 5
+    },
+    {
+      "name": "아차산로",
+      "highway": "secondary",
+      "oneway": true,
+      "lanes": 2
+    },
+    {
+      "name": "아차산로36길",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "역삼로",
+      "highway": "secondary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "역삼로107길",
+      "highway": "tertiary",
+      "oneway": true,
+      "lanes": 2
+    },
+    {
+      "name": "영동대로",
+      "highway": "primary",
+      "oneway": true,
+      "lanes": 4
+    },
+    {
+      "name": "올림픽로",
+      "highway": "primary",
+      "oneway": true,
+      "lanes": 4
+    },
+    {
+      "name": "자양로",
+      "highway": "primary",
+      "oneway": true,
+      "lanes": 3
+    },
+    {
+      "name": "잠실로",
+      "highway": "secondary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "테헤란로",
+      "highway": "primary",
+      "oneway": true,
+      "lanes": 4
+    },
+    {
+      "name": "테헤란로114길",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 1
+    },
+    {
+      "name": "테헤란로87길",
+      "highway": "tertiary",
+      "oneway": false,
+      "lanes": 2
+    },
+    {
+      "name": "학동로",
+      "highway": "secondary",
+      "oneway": true,
+      "lanes": 3
+    }
+  ],
   "approaches": {
     "changed": 32,
-    "matched": 50,
+    "matched": 52,
     "matches": [
       {
         "id": "3005",
@@ -33,7 +202,7 @@
         "side": "NW",
         "way": "46618900",
         "lanes": 5,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 11.9,
         "unassigned_lane_ids": []
@@ -43,7 +212,7 @@
         "side": "N",
         "way": "59097437",
         "lanes": 5,
-        "previous": "2",
+        "previous": "3",
         "changed": true,
         "distance_m": 11.6,
         "unassigned_lane_ids": []
@@ -85,7 +254,7 @@
         "side": "S",
         "way": "70998427",
         "lanes": 7,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 11.8,
         "unassigned_lane_ids": []
@@ -105,7 +274,7 @@
         "side": "W",
         "way": "179976384",
         "lanes": 3,
-        "previous": null,
+        "previous": "1",
         "changed": true,
         "distance_m": 1.9,
         "unassigned_lane_ids": []
@@ -115,7 +284,7 @@
         "side": "E",
         "way": "179976401",
         "lanes": 2,
-        "previous": null,
+        "previous": "1",
         "changed": true,
         "distance_m": 3.0,
         "unassigned_lane_ids": []
@@ -125,7 +294,7 @@
         "side": "N",
         "way": "218683622",
         "lanes": 8,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 20.4,
         "unassigned_lane_ids": []
@@ -135,7 +304,7 @@
         "side": "N",
         "way": "218683625",
         "lanes": 6,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 6.3,
         "unassigned_lane_ids": []
@@ -145,7 +314,7 @@
         "side": "E",
         "way": "218722046",
         "lanes": 4,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 12.1,
         "unassigned_lane_ids": []
@@ -155,7 +324,7 @@
         "side": "N",
         "way": "218790197",
         "lanes": 7,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 16.3,
         "unassigned_lane_ids": []
@@ -165,7 +334,7 @@
         "side": "S",
         "way": "218857634",
         "lanes": 6,
-        "previous": "2",
+        "previous": "3",
         "changed": true,
         "distance_m": 13.8,
         "unassigned_lane_ids": [
@@ -209,7 +378,7 @@
         "side": "S",
         "way": "218971531",
         "lanes": 5,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 6.8,
         "unassigned_lane_ids": []
@@ -229,7 +398,7 @@
         "side": "N",
         "way": "219076295",
         "lanes": 4,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 7.1,
         "unassigned_lane_ids": []
@@ -239,7 +408,7 @@
         "side": "N",
         "way": "219835825",
         "lanes": 4,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 6.2,
         "unassigned_lane_ids": []
@@ -249,9 +418,19 @@
         "side": "W",
         "way": "219835826",
         "lanes": 4,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 17.4,
+        "unassigned_lane_ids": []
+      },
+      {
+        "id": "29",
+        "side": "S",
+        "way": "219835828",
+        "lanes": 3,
+        "previous": "3",
+        "changed": false,
+        "distance_m": 12.1,
         "unassigned_lane_ids": []
       },
       {
@@ -259,7 +438,7 @@
         "side": "N",
         "way": "417733899",
         "lanes": 3,
-        "previous": null,
+        "previous": "2",
         "changed": true,
         "distance_m": 8.4,
         "unassigned_lane_ids": []
@@ -269,7 +448,7 @@
         "side": "N",
         "way": "443035110",
         "lanes": 4,
-        "previous": null,
+        "previous": "3",
         "changed": true,
         "distance_m": 8.6,
         "unassigned_lane_ids": []
@@ -299,7 +478,7 @@
         "side": "W",
         "way": "475472109",
         "lanes": 3,
-        "previous": null,
+        "previous": "5",
         "changed": true,
         "distance_m": 6.3,
         "unassigned_lane_ids": []
@@ -309,7 +488,7 @@
         "side": "E",
         "way": "475472111",
         "lanes": 6,
-        "previous": null,
+        "previous": "5",
         "changed": true,
         "distance_m": 8.9,
         "unassigned_lane_ids": []
@@ -363,7 +542,7 @@
         "side": "S",
         "way": "517706836",
         "lanes": 5,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 20.0,
         "unassigned_lane_ids": []
@@ -385,7 +564,7 @@
         "side": "N",
         "way": "522490657",
         "lanes": 8,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 19.6,
         "unassigned_lane_ids": []
@@ -405,7 +584,7 @@
         "side": "N",
         "way": "579996455",
         "lanes": 6,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 23.0,
         "unassigned_lane_ids": []
@@ -421,11 +600,21 @@
         "unassigned_lane_ids": []
       },
       {
+        "id": "23016",
+        "side": "S",
+        "way": "911080729",
+        "lanes": 2,
+        "previous": "2",
+        "changed": false,
+        "distance_m": 2.4,
+        "unassigned_lane_ids": []
+      },
+      {
         "id": "44",
         "side": "W",
         "way": "988283553",
         "lanes": 6,
-        "previous": null,
+        "previous": "5",
         "changed": true,
         "distance_m": 8.0,
         "unassigned_lane_ids": []
@@ -517,7 +706,7 @@
         "side": "E",
         "way": "1532571901",
         "lanes": 6,
-        "previous": null,
+        "previous": "5",
         "changed": true,
         "distance_m": 12.1,
         "unassigned_lane_ids": []
@@ -527,130 +716,446 @@
         "side": "S",
         "way": "1535477214",
         "lanes": 7,
-        "previous": "3",
+        "previous": "4",
         "changed": true,
         "distance_m": 14.6,
         "unassigned_lane_ids": []
       }
     ],
     "split_ways": 25,
-    "signals_added": 22,
+    "assumed_bay_lengths_m": {
+      "59097437": 110,
+      "218857634": 80
+    },
+    "signals_added": 68,
     "signal_nodes": [
+      {
+        "id": "1123",
+        "node": "355063396",
+        "distance_m": 1.8,
+        "cycle_observed": true
+      },
       {
         "id": "126",
         "node": "732440640",
-        "distance_m": 11.6
+        "distance_m": 11.6,
+        "cycle_observed": true
+      },
+      {
+        "id": "1499",
+        "node": "1805724039",
+        "distance_m": 16.0,
+        "cycle_observed": true
+      },
+      {
+        "id": "1500",
+        "node": "765257853",
+        "distance_m": 7.7,
+        "cycle_observed": true
+      },
+      {
+        "id": "160",
+        "node": "9880582282",
+        "distance_m": 11.8,
+        "cycle_observed": true
       },
       {
         "id": "1680",
         "node": "414685092",
-        "distance_m": 4.3
+        "distance_m": 4.3,
+        "cycle_observed": true
+      },
+      {
+        "id": "1698",
+        "node": "1853555271",
+        "distance_m": 21.9,
+        "cycle_observed": true
+      },
+      {
+        "id": "1885",
+        "node": "732439757",
+        "distance_m": 2.3,
+        "cycle_observed": true
       },
       {
         "id": "1980",
         "node": "14191167434",
-        "distance_m": 8.1
+        "distance_m": 8.1,
+        "cycle_observed": true
       },
       {
         "id": "1981",
         "node": "14191167436",
-        "distance_m": 7.6
+        "distance_m": 7.6,
+        "cycle_observed": true
+      },
+      {
+        "id": "20026",
+        "node": "597262594",
+        "distance_m": 4.6,
+        "cycle_observed": true
       },
       {
         "id": "2003",
         "node": "765257944",
-        "distance_m": 5.1
+        "distance_m": 5.1,
+        "cycle_observed": true
+      },
+      {
+        "id": "20030",
+        "node": "2279487915",
+        "distance_m": 8.5,
+        "cycle_observed": true
+      },
+      {
+        "id": "20690",
+        "node": "4186302819",
+        "distance_m": 4.0,
+        "cycle_observed": true
+      },
+      {
+        "id": "21037",
+        "node": "13703134231",
+        "distance_m": 7.5,
+        "cycle_observed": true
       },
       {
         "id": "2129",
         "node": "436859330",
-        "distance_m": 10.8
+        "distance_m": 10.8,
+        "cycle_observed": true
       },
       {
         "id": "2130",
         "node": "732441246",
-        "distance_m": 15.9
+        "distance_m": 15.9,
+        "cycle_observed": true
+      },
+      {
+        "id": "21679",
+        "node": "1853555570",
+        "distance_m": 2.7,
+        "cycle_observed": true
+      },
+      {
+        "id": "21681",
+        "node": "436825006",
+        "distance_m": 11.3,
+        "cycle_observed": true
+      },
+      {
+        "id": "21691",
+        "node": "1430635632",
+        "distance_m": 14.7,
+        "cycle_observed": true
+      },
+      {
+        "id": "22003",
+        "node": "1805727485",
+        "distance_m": 1.8,
+        "cycle_observed": true
+      },
+      {
+        "id": "22129",
+        "node": "6705591114",
+        "distance_m": 2.4,
+        "cycle_observed": true
       },
       {
         "id": "2214",
         "node": "733859260",
-        "distance_m": 11.9
+        "distance_m": 11.9,
+        "cycle_observed": true
       },
       {
         "id": "2215",
         "node": "875533131",
-        "distance_m": 13.3
+        "distance_m": 13.3,
+        "cycle_observed": true
       },
       {
         "id": "2216",
-        "node": "872558200",
-        "distance_m": 7.5
+        "node": "917142666",
+        "distance_m": 4.2,
+        "cycle_observed": true
       },
       {
         "id": "22947",
         "node": "3828399236",
-        "distance_m": 1.0
+        "distance_m": 1.0,
+        "cycle_observed": true
+      },
+      {
+        "id": "22966",
+        "node": "3828399511",
+        "distance_m": 10.0,
+        "cycle_observed": true
+      },
+      {
+        "id": "23009",
+        "node": "917142602",
+        "distance_m": 3.7,
+        "cycle_observed": true
       },
       {
         "id": "23016",
         "node": "4659739480",
-        "distance_m": 2.4
+        "distance_m": 2.4,
+        "cycle_observed": true
+      },
+      {
+        "id": "23024",
+        "node": "4183857882",
+        "distance_m": 1.8,
+        "cycle_observed": true
+      },
+      {
+        "id": "23272",
+        "node": "732440843",
+        "distance_m": 6.2,
+        "cycle_observed": true
+      },
+      {
+        "id": "2410",
+        "node": "917142659",
+        "distance_m": 2.5,
+        "cycle_observed": true
+      },
+      {
+        "id": "26",
+        "node": "595760170",
+        "distance_m": 5.4,
+        "cycle_observed": true
+      },
+      {
+        "id": "2661",
+        "node": "8555546046",
+        "distance_m": 6.0,
+        "cycle_observed": false
+      },
+      {
+        "id": "2671",
+        "node": "4186494526",
+        "distance_m": 1.6,
+        "cycle_observed": true
+      },
+      {
+        "id": "28",
+        "node": "2279487922",
+        "distance_m": 8.0,
+        "cycle_observed": true
+      },
+      {
+        "id": "2818",
+        "node": "732439391",
+        "distance_m": 11.4,
+        "cycle_observed": true
       },
       {
         "id": "2949",
         "node": "4643770714",
-        "distance_m": 11.8
+        "distance_m": 11.8,
+        "cycle_observed": true
       },
       {
         "id": "2972",
         "node": "2280678844",
-        "distance_m": 16.6
+        "distance_m": 16.6,
+        "cycle_observed": true
+      },
+      {
+        "id": "30",
+        "node": "2279487914",
+        "distance_m": 8.7,
+        "cycle_observed": true
       },
       {
         "id": "3003",
         "node": "875533115",
-        "distance_m": 4.2
+        "distance_m": 4.2,
+        "cycle_observed": true
+      },
+      {
+        "id": "3004",
+        "node": "872558252",
+        "distance_m": 7.1,
+        "cycle_observed": true
       },
       {
         "id": "3005",
         "node": "595750354",
-        "distance_m": 3.0
+        "distance_m": 3.0,
+        "cycle_observed": true
       },
       {
         "id": "3016",
         "node": "2282833722",
-        "distance_m": 7.5
+        "distance_m": 7.5,
+        "cycle_observed": true
       },
       {
         "id": "3022",
         "node": "734690994",
-        "distance_m": 6.8
+        "distance_m": 6.8,
+        "cycle_observed": true
+      },
+      {
+        "id": "3023",
+        "node": "894391794",
+        "distance_m": 9.8,
+        "cycle_observed": true
+      },
+      {
+        "id": "3024",
+        "node": "3828399226",
+        "distance_m": 6.9,
+        "cycle_observed": true
+      },
+      {
+        "id": "3046",
+        "node": "355126399",
+        "distance_m": 6.7,
+        "cycle_observed": false
       },
       {
         "id": "3048",
         "node": "3828399480",
-        "distance_m": 6.2
+        "distance_m": 6.2,
+        "cycle_observed": true
+      },
+      {
+        "id": "33009",
+        "node": "355063175",
+        "distance_m": 1.9,
+        "cycle_observed": true
+      },
+      {
+        "id": "3338",
+        "node": "5200495070",
+        "distance_m": 2.9,
+        "cycle_observed": true
+      },
+      {
+        "id": "3629",
+        "node": "5403582009",
+        "distance_m": 7.2,
+        "cycle_observed": true
+      },
+      {
+        "id": "39",
+        "node": "596857351",
+        "distance_m": 18.6,
+        "cycle_observed": true
+      },
+      {
+        "id": "40",
+        "node": "4180006699",
+        "distance_m": 11.5,
+        "cycle_observed": true
+      },
+      {
+        "id": "4042",
+        "node": "355063399",
+        "distance_m": 1.5,
+        "cycle_observed": false
+      },
+      {
+        "id": "4165",
+        "node": "765870482",
+        "distance_m": 6.7,
+        "cycle_observed": true
       },
       {
         "id": "42",
         "node": "595748075",
-        "distance_m": 6.3
+        "distance_m": 6.3,
+        "cycle_observed": true
+      },
+      {
+        "id": "43",
+        "node": "2279499552",
+        "distance_m": 17.0,
+        "cycle_observed": true
+      },
+      {
+        "id": "4316",
+        "node": "596866908",
+        "distance_m": 3.6,
+        "cycle_observed": true
+      },
+      {
+        "id": "4383",
+        "node": "1430639109",
+        "distance_m": 1.3,
+        "cycle_observed": false
       },
       {
         "id": "44",
         "node": "2279499521",
-        "distance_m": 7.1
+        "distance_m": 7.1,
+        "cycle_observed": true
+      },
+      {
+        "id": "4620",
+        "node": "2650141054",
+        "distance_m": 5.4,
+        "cycle_observed": true
+      },
+      {
+        "id": "4635",
+        "node": "7536151781",
+        "distance_m": 6.7,
+        "cycle_observed": true
+      },
+      {
+        "id": "4973",
+        "node": "2152737481",
+        "distance_m": 13.4,
+        "cycle_observed": false
+      },
+      {
+        "id": "691",
+        "node": "2619561038",
+        "distance_m": 5.2,
+        "cycle_observed": true
+      },
+      {
+        "id": "7742",
+        "node": "1430648102",
+        "distance_m": 6.4,
+        "cycle_observed": true
+      },
+      {
+        "id": "7748",
+        "node": "2152737507",
+        "distance_m": 10.2,
+        "cycle_observed": false
       },
       {
         "id": "800",
         "node": "4659748181",
-        "distance_m": 8.0
+        "distance_m": 8.0,
+        "cycle_observed": true
       }
+    ],
+    "crossing_signal_nodes": [
+      "414684379",
+      "355063181",
+      "2280678854",
+      "997781129",
+      "436824999",
+      "1906684735",
+      "732441243",
+      "5403582156",
+      "3734588280",
+      "5034061187",
+      "2927282422",
+      "5034061186"
     ]
   },
   "junction": {
     "approaches": {
-      "N": "59097437#0",
+      "N": "59097437#1",
       "E": "476471362#0",
       "S": "218857634#0",
       "W": "59097448#0"
@@ -724,10 +1229,9 @@
   },
   "exit_lane_model": {
     "908608594": 1,
-    "475470487": 2,
-    "1595174756#9": 3
+    "1595174756#9": 1
   },
-  "left_turn_stop_lines": 8235,
+  "left_turn_stop_lines": 4863,
   "ignored_restrictions": [
     "11955920",
     "11955921",
@@ -762,10 +1266,131 @@
     "6594610",
     "6927649"
   ],
+  "median_stops": [
+    "2279499538",
+    "3619134818",
+    "596857572"
+  ],
+  "alternate_merges": [
+    "1019335973",
+    "11119040796",
+    "11125576997",
+    "11125577002",
+    "13439284476",
+    "13518715304",
+    "13671771048",
+    "13703134227",
+    "14013817190",
+    "14013841967",
+    "14489001727",
+    "1906684726",
+    "2122450938",
+    "436762264",
+    "4643770718",
+    "4659803352",
+    "595748068",
+    "596482696",
+    "596500140",
+    "596510003",
+    "596857324",
+    "597181433",
+    "597181468",
+    "597181501",
+    "597181673",
+    "597181981",
+    "600372008",
+    "600372011",
+    "600372029",
+    "601728826",
+    "601728847",
+    "601728849",
+    "614825229",
+    "732241493",
+    "732244571",
+    "732439594",
+    "732440442",
+    "732440592",
+    "732441155",
+    "732441758",
+    "732442278",
+    "732746725",
+    "733125890",
+    "733126135",
+    "733126321",
+    "733127308",
+    "733127315",
+    "845975934",
+    "845975968",
+    "845976275",
+    "8552747667",
+    "9429745799",
+    "997781116",
+    "997967721"
+  ],
+  "stop_lines_set_back": {
+    "-174699417#0": 4.6,
+    "-31755403#1": 7.5,
+    "-417954853#1": 4.6,
+    "-443013508#1": 4.5,
+    "-75761784#1": 4.3,
+    "-75761789#1": 3.6,
+    "-906148136#1": 8.9,
+    "1022445074": 7.6,
+    "129527351#4": 6.9,
+    "170335447#1": 3.2,
+    "174373422#2": 4.7,
+    "218971531#0": 4.9,
+    "443035110#0": 7.2,
+    "59097448#0": 6.4,
+    "61225067#0": 5.6,
+    "900203744#0": 10.2,
+    "908608597#1": 9.1,
+    "993264236#0": 5.6
+  },
   "signals": {
-    "changed": 38,
-    "matched": 38,
+    "changed": 71,
+    "matched": 71,
     "matches": [
+      {
+        "id": "2215",
+        "tls": "cluster_2280678854_875533131_9889607742_9889607745",
+        "distance_m": 0.5,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3024",
+        "tls": "cluster_3828399226_7513254338",
+        "distance_m": 1.3,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "23024",
+        "tls": "4183857882",
+        "distance_m": 1.8,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "30",
+        "tls": "cluster_2279487913_2279487914",
+        "distance_m": 1.9,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "33009",
+        "tls": "355063175",
+        "distance_m": 1.9,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
       {
         "id": "3003",
         "tls": "cluster_595760135_875533115",
@@ -783,11 +1408,35 @@
         "changed": true
       },
       {
+        "id": "22129",
+        "tls": "6705591114",
+        "distance_m": 2.4,
+        "previous_s": 120,
+        "cycle_s": 169,
+        "changed": true
+      },
+      {
         "id": "126",
         "tls": "seoul126",
         "distance_m": 2.7,
         "previous_s": 120,
         "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "3023",
+        "tls": "cluster_13358779118_13358779148_13358779149_8502719486_#1more",
+        "distance_m": 2.8,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3629",
+        "tls": "cluster_5403582009_5403582010_5403582124_5403582125",
+        "distance_m": 2.9,
+        "previous_s": 120,
+        "cycle_s": 160,
         "changed": true
       },
       {
@@ -807,6 +1456,14 @@
         "changed": true
       },
       {
+        "id": "3338",
+        "tls": "5200495070",
+        "distance_m": 2.9,
+        "previous_s": 120,
+        "cycle_s": 180,
+        "changed": true
+      },
+      {
         "id": "1691",
         "tls": "cluster_11076288675_436839042_5837290901_5837290903_#4more",
         "distance_m": 3.0,
@@ -823,14 +1480,6 @@
         "changed": true
       },
       {
-        "id": "2214",
-        "tls": "cluster_2280678849_2280678850_733859234_733859260_#5more",
-        "distance_m": 3.3,
-        "previous_s": 120,
-        "cycle_s": 160,
-        "changed": true
-      },
-      {
         "id": "33005",
         "tls": "cluster_595750353_595750392_6718773109",
         "distance_m": 3.6,
@@ -839,13 +1488,28 @@
         "changed": true
       },
       {
+        "id": "23009",
+        "tls": "917142602",
+        "distance_m": 3.7,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "2410",
+        "tls": "cluster_11492300203_917142659",
+        "distance_m": 3.7,
+        "previous_s": 120,
+        "cycle_s": 110,
+        "changed": true
+      },
+      {
         "id": "3048",
         "tls": "cluster_13917078819_3828399480_3828399481",
         "distance_m": 3.9,
         "previous_s": 120,
         "cycle_s": 160,
-        "changed": true,
-        "separate_approaches": true
+        "changed": true
       },
       {
         "id": "2949",
@@ -864,6 +1528,30 @@
         "changed": true
       },
       {
+        "id": "691",
+        "tls": "cluster_2619561038_4700510834",
+        "distance_m": 4.4,
+        "previous_s": 120,
+        "cycle_s": 150,
+        "changed": true
+      },
+      {
+        "id": "20690",
+        "tls": "cluster_13897991541_13897991575_4186302819_732436935",
+        "distance_m": 4.5,
+        "previous_s": 120,
+        "cycle_s": 180,
+        "changed": true
+      },
+      {
+        "id": "21679",
+        "tls": "cluster_13906093993_1853555570",
+        "distance_m": 4.8,
+        "previous_s": 120,
+        "cycle_s": 140,
+        "changed": true
+      },
+      {
         "id": "23016",
         "tls": "cluster_13925231400_13925231402_436876608_4659739480",
         "distance_m": 4.8,
@@ -872,11 +1560,27 @@
         "changed": true
       },
       {
-        "id": "3023",
-        "tls": "cluster_13358779118_13358779134_13358779148_13358779149_#3more",
-        "distance_m": 6.0,
+        "id": "1885",
+        "tls": "cluster_13897991453_732439757",
+        "distance_m": 5.2,
+        "previous_s": 120,
+        "cycle_s": 149,
+        "changed": true
+      },
+      {
+        "id": "26",
+        "tls": "595760170",
+        "distance_m": 5.4,
         "previous_s": 120,
         "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "22003",
+        "tls": "cluster_13897991473_1805727485",
+        "distance_m": 6.0,
+        "previous_s": 120,
+        "cycle_s": 150,
         "changed": true
       },
       {
@@ -888,11 +1592,43 @@
         "changed": true
       },
       {
+        "id": "21037",
+        "tls": "cluster_10181047539_10181047540_13703134231_732438797",
+        "distance_m": 6.3,
+        "previous_s": 120,
+        "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "7742",
+        "tls": "1430648102",
+        "distance_m": 6.4,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
         "id": "3002",
         "tls": "cluster_13917078834_595750358_595750359",
         "distance_m": 6.8,
         "previous_s": 120,
         "cycle_s": 159,
+        "changed": true
+      },
+      {
+        "id": "2214",
+        "tls": "cluster_2280678849_2280678850_733859234_733859260_#6more",
+        "distance_m": 7.0,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "3004",
+        "tls": "cluster_13917078836_872558252_917142757",
+        "distance_m": 7.1,
+        "previous_s": 120,
+        "cycle_s": 160,
         "changed": true
       },
       {
@@ -920,16 +1656,32 @@
         "changed": true
       },
       {
-        "id": "2216",
-        "tls": "872558200",
+        "id": "4620",
+        "tls": "cluster_2650141054_4666458088",
+        "distance_m": 7.4,
+        "previous_s": 120,
+        "cycle_s": 130,
+        "changed": true
+      },
+      {
+        "id": "1500",
+        "tls": "cluster_13897991478_765257853",
         "distance_m": 7.5,
         "previous_s": 120,
-        "cycle_s": 160,
+        "cycle_s": 150,
         "changed": true
       },
       {
         "id": "3016",
         "tls": "cluster_13925231412_1814908735_2282833722_4646498111_#1more",
+        "distance_m": 7.7,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "20026",
+        "tls": "cluster_13917078831_597262594_6225367279",
         "distance_m": 7.7,
         "previous_s": 120,
         "cycle_s": 160,
@@ -944,11 +1696,35 @@
         "changed": true
       },
       {
+        "id": "2216",
+        "tls": "cluster_917142666_9889594812_9889594816",
+        "distance_m": 7.8,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "20030",
+        "tls": "cluster_2279487915_2279487916_596866919_6225367283_#1more",
+        "distance_m": 8.0,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
         "id": "1980",
         "tls": "cluster_14191167434_14191167435_4666472127_5965529939_#1more",
         "distance_m": 8.3,
         "previous_s": 120,
         "cycle_s": 190,
+        "changed": true
+      },
+      {
+        "id": "28",
+        "tls": "cluster_2279487922_596857332_6225367277_6225367278",
+        "distance_m": 8.4,
+        "previous_s": 120,
+        "cycle_s": 160,
         "changed": true
       },
       {
@@ -968,11 +1744,27 @@
         "changed": true
       },
       {
-        "id": "23023",
-        "tls": "cluster_13358779135_13358779153_4636880944",
-        "distance_m": 9.8,
+        "id": "22966",
+        "tls": "3828399511",
+        "distance_m": 9.9,
         "previous_s": 120,
         "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "40",
+        "tls": "cluster_13917078848_4180006699_6225367263",
+        "distance_m": 10.4,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "23272",
+        "tls": "cluster_13897991543_732440843",
+        "distance_m": 10.7,
+        "previous_s": 120,
+        "cycle_s": 180,
         "changed": true
       },
       {
@@ -981,6 +1773,38 @@
         "distance_m": 11.0,
         "previous_s": 120,
         "cycle_s": 169,
+        "changed": true
+      },
+      {
+        "id": "4635",
+        "tls": "cluster_13897991498_7536151781",
+        "distance_m": 11.3,
+        "previous_s": 120,
+        "cycle_s": 130,
+        "changed": true
+      },
+      {
+        "id": "2671",
+        "tls": "cluster_13897991578_4186494526_765257847",
+        "distance_m": 11.3,
+        "previous_s": 120,
+        "cycle_s": 180,
+        "changed": true
+      },
+      {
+        "id": "2818",
+        "tls": "732439391",
+        "distance_m": 11.4,
+        "previous_s": 120,
+        "cycle_s": 180,
+        "changed": true
+      },
+      {
+        "id": "160",
+        "tls": "9880582282",
+        "distance_m": 11.8,
+        "previous_s": 120,
+        "cycle_s": 160,
         "changed": true
       },
       {
@@ -1016,14 +1840,6 @@
         "changed": true
       },
       {
-        "id": "2215",
-        "tls": "875533131",
-        "distance_m": 13.3,
-        "previous_s": 120,
-        "cycle_s": 160,
-        "changed": true
-      },
-      {
         "id": "1981",
         "tls": "cluster_12364251898_13894970950_14191167427_14191167428_#3more",
         "distance_m": 15.5,
@@ -1032,11 +1848,43 @@
         "changed": true
       },
       {
+        "id": "23023",
+        "tls": "13358779153",
+        "distance_m": 16.2,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "43",
+        "tls": "2279499552",
+        "distance_m": 17.0,
+        "previous_s": 120,
+        "cycle_s": 160,
+        "changed": true
+      },
+      {
+        "id": "1499",
+        "tls": "cluster_13897991477_1805724039_4700510829",
+        "distance_m": 17.3,
+        "previous_s": 120,
+        "cycle_s": 150,
+        "changed": true
+      },
+      {
         "id": "1682",
         "tls": "11076288634",
         "distance_m": 17.5,
         "previous_s": 120,
         "cycle_s": 170,
+        "changed": true
+      },
+      {
+        "id": "39",
+        "tls": "596857351",
+        "distance_m": 18.6,
+        "previous_s": 120,
+        "cycle_s": 160,
         "changed": true
       },
       {

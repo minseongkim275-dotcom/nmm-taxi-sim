@@ -69,3 +69,11 @@ test("September is a separate hourly reference for the same five-minute replay",
   assert.equal(september.after,2);
   assert.equal(first.expected,99);
 });
+
+test("GEH uses hourly volumes and skips proxies and missing counts",()=>{
+  const rows=[counter("A",100,100,null),counter("B",150,120,null),counter("C",90,null,null),
+    {...counter("D",10,500,null),source:"proxy"}];
+  const {valid,good,worst}=model.gehSummary(rows);
+  assert.deepEqual([valid,good],[2,1]);
+  assert.ok(Math.abs(worst-Math.sqrt(2*(1440-1800)**2/(1440+1800)))<1e-9);
+});

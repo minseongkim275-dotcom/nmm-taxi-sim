@@ -6,7 +6,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-from jamsil.official.apply import patch_osm, patch_signals, add_controls
+from jamsil.official.apply import (
+    add_controls,
+    crossing_controls,
+    patch_osm,
+    patch_signals,
+    through_lanes,
+)
 from jamsil.official.load import cycle_seconds, make_approaches, signals, CARDINAL, KINDS
 
 
@@ -66,6 +72,34 @@ class StadiumConnectionsTest(unittest.TestCase):
                 [66, 7],
             ],
         )
+
+
+class ThroughLanesTest(unittest.TestCase):
+    def road(self, extra=""):
+        return ET.fromstring(f"""<osm>
+        <node id="a" lat="37.498" lon="127"/><node id="b" lat="37.5" lon="127"/>
+        <node id="c" lat="37.502" lon="127"/><node id="d" lat="37.504" lon="127"/>
+        <way id="1"><nd ref="a"/><nd ref="b"/><nd ref="c"/><nd ref="d"/>
+        <tag k="highway" v="secondary"/><tag k="name" v="역삼로"/>{extra}</way></osm>""")
+
+    def sites(self, *lanes):
+        side = lambda bearing, n: dict(bearing_deg=bearing, lanes=n + 1, through=n)
+        return [
+            dict(id=str(i), name="", lon=127, lat=37.5 + i * 0.002,
+                 approaches={"S": side(180, n), "N": side(0, n)})
+            for i, n in enumerate(lanes)
+        ]
+
+    def test_middle_of_a_way_counts_and_the_lower_median_is_used(self):
+        key = ("역삼로", "secondary", False)
+        self.assertEqual(through_lanes(self.road(), self.sites(2, 3)), {key: 2})
+        self.assertEqual(through_lanes(self.road(), self.sites(2)), {key: 2})
+
+    def test_bridges_and_unregistered_roads_are_not_guessed(self):
+        self.assertEqual(
+            through_lanes(self.road('<tag k="bridge" v="yes"/>'), self.sites(2, 2)), {}
+        )
+        self.assertEqual(through_lanes(self.road(), []), {})
 
 
 class SourceTest(unittest.TestCase):
@@ -186,6 +220,22 @@ class PatchTest(unittest.TestCase):
         added = add_controls(nodes, positions, degree, sites, timing)
         self.assertEqual(added[0]["node"], "b")
         self.assertFalse(add_controls(nodes, positions, degree, sites, timing))
+
+    def test_signal_needs_marked_crossings_on_two_roads_of_the_junction(self):
+        def added(second, shared=False):
+            crossing = '<tag k="highway" v="crossing"/><tag k="crossing:signals" v="yes"/>'
+            root = ET.fromstring(
+                f"<osm><node id='j'/><node id='a'>{crossing}</node><node id='b'>{crossing}</node></osm>"
+            )
+            nodes = {n.get("id"): n for n in root}
+            positions = {"j": (0, 0), "a": (20, 0), "b": (0, 20)}
+            names = {"j": {"A", "B"}, "a": {"A", "B"} if shared else {"A"}, "b": {second}}
+            return crossing_controls(nodes, positions, {"j": 4, "a": 2, "b": 2}, names)
+
+        self.assertEqual(added("B"), ["j"])
+        self.assertEqual(added("A"), [])
+        self.assertEqual(added("C"), [])
+        self.assertEqual(added("C", shared=True), [])
 
     def test_stadium_south_split_leaves_unknown_turns_unassigned(self):
         self.src.write_text("""<osm>

@@ -101,11 +101,16 @@ def _original_ways(edge):
 
 def _bridge_ways():
     with gzip.open(OSM) as source:
-        return {
-            way.get("id")
-            for way in ET.parse(source).findall("way")
-            if way.find("tag[@k='bridge'][@v='yes']") is not None
-        }
+        ways = ET.parse(source).findall("way")
+    bridges = {w.get("id") for w in ways if w.find("tag[@k='bridge'][@v='yes']") is not None}
+    ends = defaultdict(set)
+    for way in ways:
+        name = way.find("tag[@k='name']")
+        if name is not None:
+            refs = [n.get("ref") for n in way.findall("nd")]
+            for ref in (refs[0], refs[-1]):
+                ends[ref, name.get("v")].add(way.get("id"))
+    return bridges.union(*(ids for ids in ends.values() if ids & bridges))
 
 
 def _extend(path, reserved, local_ways=None):

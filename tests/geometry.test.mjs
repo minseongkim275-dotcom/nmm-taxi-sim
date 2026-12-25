@@ -233,3 +233,29 @@ test("crossing audit counts entries, excludes unknown starts and allows clearing
   assert.equal(violation.examples.non_green[0].id, "late");
   assert.equal(violation.ok, false);
 });
+
+test("a lane change on the same step as a turn stays visible and reaches both observations", () => {
+  const lanes = [
+    { edge: "in", index: 0, points: [[0, 0], [20, 0]] },
+    { edge: "in", index: 1, points: [[0, 3.2], [20, 3.2]], next: [2] },
+    { edge: "out", index: 1, points: [[20, 3.2], [40, 3.2]] },
+  ];
+  const track = [[0, 0, 16], [.5, 2, 4]];
+  assert.equal(createGeometry(lanes).at(track, .25), null);
+  const g = createGeometry(lanes, { glide: 3 });
+  near(g.at(track, 0).y, 0);
+  near(g.at(track, .5).y, 3.2);
+  const middle = g.at(track, .25);
+  near(middle.x, 20); near(middle.y, 1.6);
+});
+
+test("glide spreads a lane change over the distance driven and never moves a standing car sideways", () => {
+  const lanes = [0, 1].map(index => ({ edge: "e", index, points: [[0, index * 3.2], [200, index * 3.2]] }));
+  const g = createGeometry(lanes, { glide: 3 });
+  const drive = Array.from({ length: 13 }, (_, i) => [i / 2, i < 6 ? 0 : 1, 10 + i * 5]);
+  const ys = Array.from({ length: 61 }, (_, i) => g.vehicleAt(drive, i / 10).y);
+  assert.ok(ys.every((y, i) => !i || Math.abs(y - ys[i - 1]) < .35));
+  near(ys[0], 0); near(ys[60], 3.2);
+  const stopped = [[0, 0, 50], [5, 0, 50], [5.5, 1, 50.5], [9, 1, 50.5]];
+  near(g.vehicleAt(stopped, 3).y, 0);
+});

@@ -46,6 +46,20 @@ class FlowTest(unittest.TestCase):
         edges[1].getToNode.return_value.getType.return_value = "traffic_light"
         self.assertEqual(flows._extend((marker,), {marker}, {"bridge"}), tuple(edges[2:4]))
 
+    def test_bridge_stream_includes_the_same_road_right_before_the_bridge(self):
+        import gzip
+
+        osm = """<osm>
+        <way id="1"><nd ref="a"/><nd ref="b"/><tag k="name" v="영동대로"/></way>
+        <way id="2"><nd ref="b"/><nd ref="c"/><tag k="name" v="영동대로"/><tag k="bridge" v="yes"/></way>
+        <way id="3"><nd ref="b"/><nd ref="d"/><tag k="name" v="옆길"/></way>
+        <way id="4"><nd ref="z"/><nd ref="a"/><tag k="name" v="영동대로"/></way></osm>"""
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "roads.osm.gz"
+            path.write_bytes(gzip.compress(osm.encode()))
+            with patch.object(flows, "OSM", path):
+                self.assertEqual(flows._bridge_ways(), {"1", "2"})
+
     def test_match_by_name_and_direction_even_if_opposite_side_is_closer(self):
         backward = edge("송파대로", [(0, 100), (0, 0)])
         forward = edge("송파대로", [(10, 0), (10, 100)])
